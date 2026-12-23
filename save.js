@@ -1,7 +1,7 @@
 // Chess Quest: the one door to saved progress.
 //   Save.json('learn', {})   Save.set('learn', {...})
 // Rules: add new keys to KEYS. Never change what an existing key holds in place: bump SCHEMA and add a step
-// to MIGRATE (everything is copied to 'chess:backup' first; a step has to be safe to run on settings that already had it, since Bring It Back can repeat it). Test flags (?lesson, ?free, ?game, ?quest, ?daily, ?run, ?train, ?skills, ?engine, ?time, ?hour, ?intro) call Save.off().
+// to MIGRATE (everything is copied to 'chess:backup' first; a step has to be safe to run on settings that already had it, since Bring It Back can repeat it). Test flags (?lesson, ?free, ?game, ?quest, ?daily, ?run, ?train, ?skills, ?story, ?stories, ?engine, ?time, ?hour, ?intro) call Save.off().
 export const KEYS = {
   learn: 'chess:learn', // { rook: [2, 4, null], ... } fewest moves used on each step of each lesson (lessons.js); null = not done yet
   game: 'chess:game',   // { robot: 'tock' (the level, by its key in levels.js), moves: ['e2e4', ...], side: 'b' } the full game being played, or null. side = your colour; games kept before you could play Black have none, and were White
@@ -24,6 +24,7 @@ export const KEYS = {
   secret: 'chess:secret', // { found: true, four: { won, lost, drawn, level } } the game behind Old Tock's key, once it's found, and how it stands (four.js); liars: from Liar's Dice, taken out in December 2026, left alone; jack: { taught, gears, best, won, lost, tied, bet } Blackjack (jack.js); cups: { best, plays } Cups (cups.js); colors: { taught, won, lost, level } Colors (colors.js); chimes: { best: notes in the longest tune played back, plays } Chimes (chimes.js). level: how tightly he is wound for it
   checkers: 'chess:checkers', // { score: { won, lost, drawn, level }, game: { g: 64 numbers, who, opener, quiet } | null, opener } Checkers, and the game being played (checkers.js)
   news: 'chess:news',   // ['voice', ...] the ids of the What's New lines already seen, for the dot on the start card (news.js)
+  stories: 'chess:stories', // { told: how many of Old Tock's stories he has heard to the end, in order, since: games and trainings finished since the last one } (stories.js)
   hall: 'chess:hall',   // { time: 'auto' | 'day' | 'night', clocks, music: 0..4 } the hall's look and background volumes (hall.js). Older saves also hold fire and rain, which nothing reads now
 };
 export const SCHEMA = 2;
