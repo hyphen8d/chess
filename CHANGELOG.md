@@ -11,6 +11,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **GitHub** in the corner of the start card opens the game's code and notes in a new tab.
 - **Say hello:** the start card has an email address for questions, ideas and bugs.
 - **A sixth secret game** behind the key on Old Tock's head: Chimes. He taps a tune on five brass bells and you play it back, one note longer every time.
+- **Start Fresh** in Settings takes your progress on this device back to zero, as if you had never played. It asks twice, your settings stay, and **Bring It Back** undoes it.
 
 ## Beta 3
 

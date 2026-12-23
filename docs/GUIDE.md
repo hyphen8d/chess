@@ -55,6 +55,8 @@ The home menu has three big choices, **Play**, **Challenges** and **Lessons**, w
 
 On each device, in its own browser: the fewest moves you used on each lesson step, your ranks and the challenge set you're on, the days you solved the Daily Puzzle, your best Beat The Clock run, your chess set, your table height, Robot Voice on or off, Big Board or Table View, the hall's time of day and volumes, the game you're in the middle of, your wins at each level, what is engraved on your trophies, the colour you like to play, the last finished game for review, and Old Tock's notebook: how every skill is going and every finished game, and your trainings ([`save.js`](../save.js)). Test links never save progress.
 
+**Starting again.** **Start Fresh** in Settings takes all of that progress back to zero on the device you're on, as if you had never played. It asks twice. Your settings stay: the coach, the voice, the chess set, the table height, the view and the hall. Old Tock keeps one copy of the old progress, and **Bring It Back** on the same page swaps it in again. Starting fresh a second time replaces that copy.
+
 ## Old Tock's secret
 
 <details>

@@ -533,6 +533,16 @@ function check(name, t) {
         out.push(await t.page.evaluate((old) => { const H = window.__chess.hall; return [H.time, H.shown, H.volume('music'), JSON.parse(localStorage.getItem('chess:backup')).data['chess:hall'] === old].join(' '); }, old)); check('chess hall', t); await t.page.close();
       }
       out.join() === 'auto day 3 true,auto night 3 true,night night 3 true' ? ok('chess: old times of day become Auto, Night stays, Auto follows the clock') : fail(`chess hall: ${out}`);
+      // Start Fresh: all progress goes, settings and the other games' saves stay, the page loads again, and Bring It Back undoes it
+      const had = { 'chess:schema': '2', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}', 'chess:secret': '{"found":true}', 'chess:daily': '{"days":{"20444":2}}', 'chess:learn': '{"rook":[2]}', 'chess:set': '"marble"', 'chess:voice': 'false', 'stomp:best': '7' };
+      const t = await open(browser, base, '', { seed: had }), press = (label) => t.page.evaluate((l) => window.__chess.ui.model.buttons.find(b => b.label === l).on(), label), all = () => t.page.evaluate(() => ({ ...localStorage }));
+      const settings = async () => { await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.evaluate(() => { window.__chess.begin('screen'); window.__chess.play.settings(); }); }, again = async (label) => { await settle(t.page, 900); await Promise.all([t.page.waitForNavigation({ timeout: 60000 }), press(label)]); };
+      const PROGRESS = ['chess:wins', 'chess:secret', 'chess:daily', 'chess:learn'], STAY = ['chess:set', 'chess:voice', 'stomp:best'], same = (s, ks) => ks.every(k => s[k] === had[k]);
+      await settings(); await press('Start Fresh'); await press('Start Fresh'); await press('Yes, Start Fresh'); await press('Keep My Progress'); const kept = await all(); // that yes came too fast, like a double tap
+      await press('Start Fresh'); await press('Start Fresh'); await again('Yes, Start Fresh'); const gone = await all();
+      await settings(); await press('Start Fresh'); await press('Bring It Back'); await again('Yes, Bring It Back'); const back = await all();
+      same(kept, [...PROGRESS, ...STAY]) && !PROGRESS.some(k => k in gone) && same(gone, STAY) && same(back, [...PROGRESS, ...STAY]) ? ok('Start Fresh clears progress only, and Bring It Back returns it') : fail(`Start Fresh: ${JSON.stringify({ kept, gone, back })}`);
+      check('start fresh', t); await t.page.close();
     }
   } finally { await browser.close(); srv.close(); }
   console.log(fails.length ? `\n${fails.length} problem(s)` : '\nall good');

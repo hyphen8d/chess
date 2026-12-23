@@ -131,7 +131,8 @@ ambience.js       clock ticks and the music box
 kit.js            shape and texture helpers, bake() merges a model into a few draw calls
 engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest()
 sfx.js            WebAudio wood clicks, coins and chimes
-save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:hall)
+save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
+fresh.js          Start Fresh in Settings: asks twice, resets all progress on this device and keeps one copy (chess:kept) for Bring It Back
 daynight.js       is it day or night, by the device's own clock and the time of year
 version.js        the version shown on the start card
 assets/           Lilita One, the font of the headings and buttons
