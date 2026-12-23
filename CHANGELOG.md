@@ -2,12 +2,13 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
-## Beta 5
+## RC 1.0
 
-*Being built.*
+*December 2026.* The release candidate for 1.0: everything meant for 1.0 is in, and this is the last round of trying it out.
 
 ### New
 
+- **Old Tock remembers your games.** Now and then he brings one up as a new game begins: the queen you took, the pawn that beat him, a skill that used to trip you up and no longer does, your fiftieth game. Once in a while he says something in the middle of a game or at the end of one, too. It's always true, it never gives a move away, and he mentions a mistake only once you've fixed it. He remembers games finished on this device since December 22, 2026.
 - **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
 - **Save A Copy and Load A Copy,** under **My Progress** in Settings. All your progress goes into one picture file you can keep, or take to another device. On an iPad this matters: Safari may clear a game that hasn't been played for a week.
 

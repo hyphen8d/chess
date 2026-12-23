@@ -18,7 +18,7 @@ export function simpleMove(game, rnd = Math.random) { const ms = game.moves({ ve
 // why a game is a draw, in his words
 export const drawWhy = (game) => (game.isStalemate() ? 'Stalemate: no legal move, but no check.' : game.isThreefoldRepetition() ? 'The same position came up three times.' : game.isInsufficientMaterial() ? 'Nobody can win from here.' : 'Fifty moves each, with no capture and no pawn move.');
 
-export function createMatch({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, reactions, inVR, practise, party, shake, trophies, book, train, stories }) {
+export function createMatch({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, reactions, inVR, practise, party, shake, trophies, book, train, stories, memory }) {
   let id = 'tock', robot = LEVELS.tock, me = 'w'; const seen = new Map(); // seen: what the engine said about each position of this game, for the review
   let game = null, turn = 0, note = null, rules = null, before = null, find = null, again = null; // find: the last of your moves the coach liked. again: ?win= only, false = play the first win's celebration, true = a later one's. turn: goes up whenever something changes, so a late answer can tell it is late
   const wins = (who = id) => ({ won: 0, lost: 0, drawn: 0, ...save.json('wins', {})[who] }), open_ = (i) => i <= 0 || !save.writing || wins(LADDER[i - 1]).won > 0; // beat one level to open the next (test links: all of them)
@@ -75,12 +75,12 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   const look = (fen) => engine.think(fen, { depth: DEPTH, lines: 1 }).then(r => { seen.set(fen, r); return { fen, r }; }).catch(() => null);
   // your move is on the board: say something useful about it, or hold everything if it is a big mistake
   async function weigh(m) {
-    const t = turn, seen = before, fen = game.fen(), on = () => { if (t === turn && game) { turn++; soon(reactions.moved(m, game), go); } };
+    const t = turn, seen = before, fen = game.fen(), on = (busy) => { if (t === turn && game) { turn++; const wait = reactions.moved(m, game), old = memory.during(game, me, busy); if (old) ui.say(old); soon(old ? 2.8 : wait, go); } }; // busy: he has just said why it was a good move
     if (!seen || game.isCheckmate()) return on();
     if (!game.isGameOver()) soon(0.6, card); // still waiting for the engine: say that he's thinking
     const [a, b] = await Promise.all([seen, game.isGameOver() ? { r: { lines: [] } } : look(fen)]); if (t !== turn || !game) return; if (!a || !b || a.fen !== m.before) return on();
     const j = judge(a.fen, m.lan, a.r, b.r); api.last = j;
-    if (j.grade !== 'blunder') { if (j.why && (j.grade === 'best' || j.grade === 'good')) find = m; if ((j.grade === 'best' || j.grade === 'good') && j.why) { tock.react('nod'); ui.say(j.why); } else if (j.grade === 'best' && Math.random() < 0.25) ui.say(pick(['Precisely the move I feared.', 'Oh, that is a good one.', 'Tidy.'])); return on(); }
+    if (j.grade !== 'blunder') { if (j.why && (j.grade === 'best' || j.grade === 'good')) find = m; if ((j.grade === 'best' || j.grade === 'good') && j.why) { tock.react('nod'); ui.say(j.why); } else if (j.grade === 'best' && Math.random() < 0.25) ui.say(pick(['Precisely the move I feared.', 'Oh, that is a good one.', 'Tidy.'])); return on(!!j.why && j.grade !== 'ok' && j.grade !== 'slip'); }
     turn++; book.caught(a.fen, m, a.r, b.r, j.loss); tock.react('no'); sfx.no(); ui.say('Wait. Are you sure about that one?');
     ui.show({ kicker: `COACH ${TOCK.toUpperCase()}`, title: 'Look Again', body: [j.why], buttons: [{ label: 'Take Back', kind: 'gold', on: () => { game.undo(); board.sync(game); note = null; keep(); ui.say('Good. Take another look.'); go(); } }, { label: 'Keep It', on: () => { ui.say('As you wish.'); go(); } }] });
   }
@@ -92,14 +92,14 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   const count = (kind, by, who = id) => { const w = wins(who); w[kind] += by; save.set('wins', { ...save.json('wins', {}), [who]: w }); return w; };
   function over() {
     control.use(null); const mate = game.isCheckmate(), won = mate && game.turn() !== me, kind = won ? 'won' : mate ? 'lost' : 'drawn', first = won && (again == null ? !wins().won : !again), w = count(kind, 1), next = LADDER[LADDER.indexOf(id) + 1], say = robot.say; save.set('game', null);
-    const moves = game.history({ verbose: true }).map(m => m.lan), rec = { robot: id, moves, side: me, result: kind }; save.set('review', rec); book.finished(rec, seen); const trained = train().over(game, me), last = game.history({ verbose: true }).at(-1); if (won) trophies.award(id, last, Math.ceil(moves.length / 2));
+    const moves = game.history({ verbose: true }).map(m => m.lan), rec = { robot: id, moves, side: me, result: kind }; save.set('review', rec); book.finished(rec, seen); const old = memory.ending(id, first), trained = train().over(game, me), last = game.history({ verbose: true }).at(-1); if (won) trophies.award(id, last, Math.ceil(moves.length / 2));
     const why = drawWhy(game);
-    const good = mate && !won ? praise(game, me, find) : ''; if (!won) { if (mate) party.lost(`${say.wins} ${good}`); else { tock.react('nod'); ui.say(say.draw); } }
+    const good = mate && !won ? praise(game, me, find) : ''; if (!won) { if (mate) party.lost(old || `${say.wins} ${good}`); else { tock.react('nod'); ui.say(say.draw); } }
     const card = () => { shake.offer(kind); ui.show({ kicker: VS(), title: won ? 'You Won!' : mate ? `${robot.name} Wins` : 'Draw', tone: won ? 'win' : mate ? 'him' : null, body: [mate ? `Checkmate in *${Math.ceil(moves.length / 2)}* moves.` : why, ...(good ? [`What you did well: ${good[0].toLowerCase()}${good.slice(1)}`] : []), first && next ? `*${LEVELS[next].label}* is open. He plays smarter there.` : first ? 'You have beaten every level!' : `Won ${w.won}, lost ${w.lost}, drawn ${w.drawn}.`],
       buttons: (trained ? (b) => b : stories().offer)([...(trained ? [trained] : []), { label: 'Review Game', kind: trained ? 'blue' : 'gold', icon: 'chat', on: () => review.open(rec, seen) }, ...(won && next ? [{ label: `Next: ${LEVELS[next].label}`, kind: first && !trained ? 'gold' : 'blue', on: () => open(true, next) }] : []), { label: 'Play Again', kind: trained || (won && first && next) ? 'blue' : 'gold', on: () => open(true, id) }, { label: `Play As ${COLOUR[other()]}`, icon: 'king', on: () => { like(other()); open(true, id); } },
         ...(won ? [] : [{ label: 'Take Back', on: () => { count(kind, -1); save.set('review', null); book.undo(); if (!trained) stories().undo(); back(); } }]), { label: 'Menu', on: () => menu() }]) }); };
     if (!won) return card(); // a win is celebrated first, then the card comes
-    party.win({ id, first, king: kingOf(game.turn()), line: pick(say.beaten), done: card }); ui.show({ kicker: VS(), title: 'Checkmate!', tone: 'win', body: [inVR() ? 'Pinch to skip.' : 'Tap to skip.'], buttons: [] });
+    party.win({ id, first, king: kingOf(game.turn()), line: old || pick(say.beaten), done: card }); ui.show({ kicker: VS(), title: 'Checkmate!', tone: 'win', body: [inVR() ? 'Pinch to skip.' : 'Tap to skip.'], buttons: [] });
   }
   // the ladder: every level, with the ones you have not reached yet greyed out
   function ladder(words = '') {
@@ -128,7 +128,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     rules = rulesFor(game, { after(m) { control.use(null); keep(); note = said('You', m); ui.say(''); turn++; weigh(m); },
       wrong(a) { tock.react('no'); ui.say(game.inCheck() ? 'Your king is in check. Move him, block it, or take the attacker.' : game.moves({ square: a }).length ? `The ${NAME[game.get(a).type]} cannot go there. Try a glowing square.` : 'That one is stuck for now. Try another piece.'); } });
     if (old) { ui.say('Welcome back. I kept the board just as it was.'); return go(); }
-    const hi = `${greet(wins().won ? 'again' : 'hello')} *Good luck!*`; ui.say(hi); tock.react(me === 'w' ? 'nod' : 'luck'); // he bows his head to you: on the words themselves, or at once if the first move is his
+    const hi = `${memory.greet({ id, me }) || greet(wins().won ? 'again' : 'hello')} *Good luck!*`; ui.say(hi); tock.react(me === 'w' ? 'nod' : 'luck'); // he bows his head to you: on the words themselves, or at once if the first move is his
     if (me === 'w') { go(); soon(Math.max(0.6, plan(hi).words.at(-2) - 0.15), () => tock.react('luck')); } else { card(); control.use(null); soon(1.3, go); }
   }
   const review = createReview({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, practise, again: (r) => { const going = savedRobot(); going ? swap(r, going) : open(true, r); } }); // an unfinished game is never thrown away without asking

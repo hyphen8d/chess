@@ -23,7 +23,7 @@ const PARTS = [
   ['game'],
   ['secret', 'scarf', 'trouble', 'progress guard'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
-  ['notebook', 'train', 'skills', 'pokes', 'lessons'],
+  ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
 ];
 const PART = process.argv[2];
 if (PART && !PARTS.some((_, i) => PART === `${i + 1}/${PARTS.length}`)) { console.error(`unknown part ${PART}: there are ${PARTS.length} (see PARTS)`); process.exit(1); }
@@ -370,6 +370,24 @@ function check(name, t) {
       check(name, t); await t.page.close();
     }
 
+    if (mine('recall')) {
+      // Old Tock brings up past games: only from kept ones, at most every second new game, about a queen you take again, and never on a test link
+      const name = 'recall', g = (moves, result, n) => ({ at: Date.now() - n * 864e5, robot: 'tock', moves, side: 'w', result, slips: [[0, 'move', 200, null]] }), q = 'e2e4 e7e5 g1f3 d8h4 f3h4 b8c6 f1c4', seed = { 'chess:schema': '2', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}', 'chess:games': JSON.stringify([g('f2f3 e7e5 g2g4 d8h4', 'lost', 5), g(q, 'won', 4), g(q, 'won', 3)]) };
+      console.log(name); const t = await open(browser, base, '', { seed });
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); await t.page.click('#btnScreen');
+        const a = await t.page.evaluate(async () => {
+          const C = window.__chess, M = C.play.match, heard = []; const say = C.ui.say; C.ui.say = (s) => { if (s) heard.push(s); return say(s); };
+          const wait = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }, out = {}; localStorage.setItem('chess:coach', 'false');
+          M.open(true, 'tock', 'w'); out.first = heard.at(-1); M.open(true, 'tock', 'w'); out.second = heard.at(-1);
+          M.open(true, 'tock', 'w', ['e2e4', 'e7e5', 'g1f3', 'd8h4']); await wait(() => C.control.game); C.control.tap('f3'); C.control.tap('h4'); await wait(() => heard.some(s => s.startsWith('Not again!'))); out.queen = heard.filter(s => s.startsWith('Not again!')).length; out.kept = JSON.parse(localStorage.getItem('chess:recall')); return out;
+        });
+        a.first.startsWith('Two games, two queens lost.') && a.first.endsWith('*Good luck!*') && a.second.startsWith('Again?') && a.queen === 1 && a.kept.last.join() === '2,39' ? ok('he remembers the last games, not every time, and his queen when you take her again') : fail(`${name}: ${JSON.stringify(a)}`);
+        const l = await open(browser, base, '?recall=5'); await l.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await l.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); await l.page.click('#btnScreen');
+        const b = await l.page.evaluate(() => [document.getElementById('say').textContent, localStorage.getItem('chess:recall')]); check('?recall=5', l); await l.page.close(); b[0].includes('jumpy ones') && b[1] === null ? ok('?recall=5 says line 5 and saves nothing') : fail(`${name}: ${JSON.stringify(b)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
     if (mine('train')) {
       // the gold Train button: the rusty skill is picked, the two missed puzzles come first, and it counts once, after ten moves or when the game ends
       const name = 'train', day = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5), good = [day - 1, 2, 'q', 700], log = { free: [good, good], escape: [good, good], save: [good, good], mate: [good, good], fork: [[day - 9, 0, 'q', 700], [day - 9, 1, 'q', 700]] }, mate4 = ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6'];

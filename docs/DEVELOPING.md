@@ -40,6 +40,7 @@ None of these save.
 - [`?cups=1`](https://hyphen8d.github.io/chess/?cups=1) opens Cups
 - [`?colors=1`](https://hyphen8d.github.io/chess/?colors=1) opens Colors
 - [`?chimes=1`](https://hyphen8d.github.io/chess/?chimes=1) opens Chimes
+- [`?recall=7`](https://hyphen8d.github.io/chess/?recall=7) starts a game with one of his lines about past games (1 to 44), with made-up numbers
 - [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
 
 ## Run it locally
@@ -63,6 +64,7 @@ robots.js         on hold, not in the game: names, looks and words for other rob
 brain.js          pickMove(): how Old Tock chooses from the engine's list, overlooking things the way people do (measured with tools/ladder/play.mjs, which plays the levels against each other)
 review.js         game review: Old Tock winds the game back and shows your mistakes, the better moves and your best moves
 notebook.js       what Old Tock remembers: how every skill is going, from puzzles and real games, and every finished game (up to 500)
+remember.js       what he says about past games: the 44 lines (LINES), when each one is true, and how rarely he speaks (EVERY, RECENT)
 train.js          Train: picks the skill (SKILLS, needOf()) and the goal (GOALS, goalFor()), runs the three steps and keeps score(). PLAN sets how long each part is
 skills.js         My Skills: which gear, what its card says, and how many lamps (LAMPS). stateOf() in train.js decides rusty or humming
 machine.js        the skill machine itself: gears, name plates, lamps and jewels in six draw calls, and touching a gear

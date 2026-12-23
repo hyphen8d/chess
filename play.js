@@ -18,6 +18,7 @@ import { createCelebration } from './celebrate.js';
 import { createTrophies } from './trophies.js';
 import { createSparks } from './sparks.js';
 import { createNotebook } from './notebook.js';
+import { createMemory } from './remember.js';
 import { createTrain } from './train.js';
 import { createGames } from './games.js';
 import { createMachine } from './machine.js';
@@ -173,10 +174,11 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   }
 
   const book = createNotebook({ save: Save, engine, resting: () => ['menu', 'none', 'settings', 'lessons', 'lesson', 'ladder', 'trophies', 'quest', 'train', 'skills'].includes(view) }); // he reads your games when nothing else needs the engine
-  const parts = { board, ui, control, tock, sfx, engine, later, save: Save, inVR, rulesFor, apply, enter, menu, closer, reactions, party, shake, trophies, book, train: () => train, stories: () => stories, practise: (...a) => quest.practise(...a) }; match = createMatch(parts); quest = createQuest({ ...parts, run: () => run_ }); daily = createDaily({ ...parts, quest }); run_ = createRun({ ...parts, quest, clock }); train = createTrain({ ...parts, quest, match, start: START, skills: () => skills, stage: (on) => { view = on ? 'trained' : 'game'; } }); skills = createSkills({ ...parts, quest, machine });
+  const memory = createMemory({ save: Save, book }); // and now and then he brings one of them up
+  const parts = { memory, board, ui, control, tock, sfx, engine, later, save: Save, inVR, rulesFor, apply, enter, menu, closer, reactions, party, shake, trophies, book, train: () => train, stories: () => stories, practise: (...a) => quest.practise(...a) }; match = createMatch(parts); quest = createQuest({ ...parts, run: () => run_ }); daily = createDaily({ ...parts, quest }); run_ = createRun({ ...parts, quest, clock }); train = createTrain({ ...parts, quest, match, start: START, skills: () => skills, stage: (on) => { view = on ? 'trained' : 'game'; } }); skills = createSkills({ ...parts, quest, machine });
   games = createGames({ ...parts, scene, camera, renderer, sparks, hall, soon });
   { const page = createPage({ scene, sfx }), plate = createPlate({ scene, sfx }); let was = view; control.panels.push(page, plate);
     stories = createStories({ ...parts, scene, camera, renderer, voice, hall, home, start: START, match: () => match, page, plate, stage: (on) => { if (on) was = view; view = on ? 'story' : was; } }); }
-  const play = { menu, stories, storytime(one, told) { stories.pretend(one == null ? +told || 12 : one - 1); stories.open(); if (one != null) stories.again(Math.min(11, Math.max(0, one - 1))); }, games, knock: () => games.knock(play.resting), get resting() { return RESTING.has(view); }, settings, tray, closer, reactions, party, shake, trophies, sparks, book, lessons, lesson, free, match, quest, questCheck, daily, dailyCheck, run: run_, train, skills, engineTest, leave() { enter('none'); ui.hide(); }, frame: null, game: null, speed: null, get view() { return view; }, get at() { return at; }, get learn() { return learn; } };
+  const play = { menu, stories, storytime(one, told) { stories.pretend(one == null ? +told || 12 : one - 1); stories.open(); if (one != null) stories.again(Math.min(11, Math.max(0, one - 1))); }, games, knock: () => games.knock(play.resting), get resting() { return RESTING.has(view); }, settings, tray, closer, reactions, party, shake, trophies, sparks, book, memory, lessons, lesson, free, match, quest, questCheck, daily, dailyCheck, run: run_, train, skills, engineTest, leave() { enter('none'); ui.hide(); }, frame: null, game: null, speed: null, get view() { return view; }, get at() { return at; }, get learn() { return learn; } };
   return play;
 }
