@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf', 'trouble', 'progress guard'],
+  ['secret', 'scarf', 'trouble', 'progress guard', 'help'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
 ];
@@ -625,6 +625,27 @@ function check(name, t) {
       check(name, t); await t.page.close();
     }
 
+    if (mine('help')) {
+      // How It Works: every page fits an iPad on its side and leads on, in the headset too. Pointers: once each, never for what you've used or for someone who has played, and nothing on a test link
+      const name = 'help'; console.log(name); const t = await open(browser, base, '');
+      const start = async (l) => { await l.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await l.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); await l.page.click('#btnScreen'); await l.page.evaluate(() => window.__chess.fly.stop()); };
+      try {
+        await t.page.setViewportSize({ width: 1024, height: 690 }); await start(t); await t.page.click('#card button >> text="Help"');
+        const h = await t.page.evaluate(() => { const C = window.__chess, H = C.play.help, main = document.getElementById('main'), out = { n: H.PAGES.length, tall: [], key: false }; for (const p of H.PAGES) { H.page(p.id); if (main.scrollHeight > main.clientHeight + 1) out.tall.push(p.id); if (/secret|his head|wind-up/i.test(document.getElementById('card').innerText)) out.key = true; }
+          H.page('moving'); for (let i = 1; i < 6; i++) [...document.querySelectorAll('#acts button')].find(b => b.textContent === 'Next').click(); out.last = C.ui.model.title; C.ui.setVR(true); for (const p of H.PAGES) H.page(p.id); C.ui.setVR(false); H.page('menu'); C.ui.model.tiles[2].on(); out.went = C.play.view; C.play.menu(); return out; });
+        h.n === 6 && !h.tall.length && !h.key && h.last === 'Something Wrong?' && h.went === 'quest' ? ok('How It Works: six pages that fit, and the menu page leads on') : fail(`${name}: ${JSON.stringify(h)}`);
+        const point = () => { const C = window.__chess, P = C.pointers, said = []; window.heard = said; const say = C.ui.say; C.ui.say = (s) => { said.push(s); return say(s); }; const real = P.update; P.update = () => {}; // this test owns his patience
+          window.wait_ = (secs) => { said.length = 0; C.voice.skip(); C.voice.say(''); real(0); for (let i = 0; i < secs * 2; i++) { real(0.5); C.voice.say(''); } return said.join('|'); }; window.until_ = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }; };
+        await t.page.evaluate(point); const a = await t.page.evaluate(async () => { const C = window.__chess, M = C.play.match, out = []; M.open(true, 'tock', 'w'); await until_(() => C.control.game); out.push(wait_(6), wait_(20), wait_(30), wait_(60)); out.push(localStorage.getItem('chess:shown'));
+          M.open(true, 'tock', 'w', ['e2e4', 'd7d5', 'g1f3', 'd5e4', 'b1c3', 'e4f3']); await until_(() => C.control.game); out.push(wait_(4), document.querySelector('.ping')?.textContent, wait_(60)); return out; });
+        /^\*Drag\*/.test(a[0]) && a[1] === '' && /\*Hint\*/.test(a[2]) && a[3] === '' && a[4] === '{"move":1,"hint":1}' && /\*Take Back\*/.test(a[5]) && a[6] === 'Take Back' && a[7] === '' ? ok('he points out moving, Hint and Take Back, once each') : fail(`${name}: pointers ${JSON.stringify(a)}`);
+        const v = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}' } }); await start(v); await v.page.evaluate(point);
+        const b = await v.page.evaluate(async () => { const C = window.__chess, out = []; C.play.match.open(true, 'tock', 'w', ['e2e4', 'd7d5', 'g1f3', 'd5e4', 'b1c3', 'e4f3']); await until_(() => C.control.game); out.push(wait_(60)); C.play.menu(); out.push(wait_(60)); C.play.menu(); out.push(wait_(60)); return out; }); check(name, v); await v.page.close();
+        b[0] === '' && /\*My Progress\*/.test(b[1]) && b[2] === '' ? ok('someone who has played hears only about keeping a copy') : fail(`${name}: played before ${JSON.stringify(b)}`);
+        const l = await open(browser, base, '?game=1'); await start(l); await l.page.evaluate(point); const c = await l.page.evaluate(async () => { await until_(() => window.__chess.control.game); return [wait_(60), localStorage.getItem('chess:shown')]; }); check(name, l); await l.page.close(); c[0] === '' && c[1] === null ? ok('quiet on a test link') : fail(`${name}: test link ${JSON.stringify(c)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
     if (mine('trouble')) {
       // things that go wrong on a real device: the chess engine never arrives, the game doesn't load, a call stops the sound, the graphics are taken away
       console.log('trouble');

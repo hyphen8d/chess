@@ -8,7 +8,7 @@
 //
 // Test flags (nothing is saved): ?lesson=knight opens one lesson, ?free=1 the Free Board, ?game=1 a new game (1 to 6: the level; add &side=black to play Black), ?quest=pawn (knight, bishop, rook, queen, king, or place for the placement round) a set of challenges, ?daily=5 the Daily Puzzle as if it were day 5 of a streak,
 // ?run=1 Beat The Clock, ?train=1 a training, ?skills=1 the skill machine (?skills=fork one gear), ?engine=1 the engine speed test, ?time=night (day, auto) the time of day in the hall (add &sky=1 for a shooting star every few seconds at night), ?hour=21 what the clock says for Auto, ?set=marble (wood, robot, holo) a chess set, ?intro=1 the full swoop into the seat every time,
-// ?win=3 one move from beating Level 3 for the first time (1 to 6; add &again=1 for a later win's shorter celebration), ?four=1 Four In A Row, ?checkers=1 Checkers, ?blackjack=1 Blackjack, ?cups=1 Cups, ?colors=1 Colors, ?chimes=1 Chimes, ?story=2 one of his stories (1 to 12), ?stories=5 the stories page with that many told. ?recall=7 a new game that begins with one of his lines about past games (1 to 44, remember.js), ?scarf=1 Old Tock's holiday scarf on any date (0: without it).
+// ?win=3 one move from beating Level 3 for the first time (1 to 6; add &again=1 for a later win's shorter celebration), ?four=1 Four In A Row, ?checkers=1 Checkers, ?blackjack=1 Blackjack, ?cups=1 Cups, ?colors=1 Colors, ?chimes=1 Chimes, ?story=2 one of his stories (1 to 12), ?stories=5 the stories page with that many told. ?recall=7 a new game that begins with one of his lines about past games (1 to 44, remember.js), ?scarf=1 Old Tock's holiday scarf on any date (0: without it), ?help=1 How It Works (?help=trouble one page of it), ?pointers=1 the buttons he points out, as if you were new.
 import * as THREE from 'three';
 import { reflections } from './room.js';
 import { createHall } from './hall.js';
@@ -31,9 +31,10 @@ import { createSecret } from './secret.js';
 import { createPokes } from './poke.js';
 import { createScarf } from './scarf.js';
 import { createGuard } from './guard.js';
+import { createPointers } from './pointers.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
-if (['lesson', 'free', 'game', 'side', 'quest', 'daily', 'run', 'train', 'skills', 'engine', 'time', 'hour', 'set', 'sky', 'intro', 'win', 'four', 'checkers', 'blackjack', 'cups', 'colors', 'chimes', 'story', 'stories', 'scarf', 'recall'].some(f => Q.has(f))) Save.off();
+if (['lesson', 'free', 'game', 'side', 'quest', 'daily', 'run', 'train', 'skills', 'engine', 'time', 'hour', 'set', 'sky', 'intro', 'win', 'four', 'checkers', 'blackjack', 'cups', 'colors', 'chimes', 'story', 'stories', 'scarf', 'recall', 'help', 'pointers'].some(f => Q.has(f))) Save.off();
 
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -45,7 +46,7 @@ renderer.domElement.addEventListener('webglcontextrestored', () => { scene.envir
 
 const sfx = createSfx(), engine = createEngine();
 const hall = createHall({ scene, renderer, time: Q.get('time'), often: Q.has('sky') }), board = createBoard(scene), tock = createTock(scene), scarf = createScarf({ scene, tock, wear: Q.get('scarf') });
-const ui = createUI({ scene, card: $('card'), bubble: $('say'), onPress: () => sfx.click(), onSay: (s) => voice.say(s), onLayout: () => screen?.layout(), swap: () => screen?.swap() });
+const ui = createUI({ scene, card: $('card'), bubble: $('say'), onPress: (b) => { sfx.click(); pointers.pressed(b); }, onSay: (s) => voice.say(s), onLayout: () => screen?.layout(), swap: () => screen?.swap() });
 const voice = createVoice({ sfx, tock, reveal: (n) => ui.reveal(n) }); // a tap or a pinch anywhere shows the rest of what he's saying
 addEventListener('pointerdown', (e) => { play.stories.tap(e); voice.skip(); if (e.target === renderer.domElement) play.shake.press(); play.party.skip(); }, true); addEventListener('keydown', () => play.party.skip()); for (const i of [0, 1]) renderer.xr.getController(i).addEventListener('selectstart', () => { sfx.wake(); if (!(control.hands[i].over?.i >= 0)) play.stories.tap(); voice.skip(); play.party.skip(i); });
 const control = createControl({ renderer, scene, camera, dolly, board, ui, sfx });
@@ -64,7 +65,7 @@ const secret = createSecret({ tock, mug: () => screen.mug, face: $('face'), onKn
 let mode = 'menu', placed = false; screen = createScreen({ renderer, scene, camera, dolly, tock, clock, play, ui, save: Save, mode: () => mode, fly, low: () => scarf.on ? 0.075 : 0 }); fly.settle = () => screen.frame(); const around = createAround({ renderer, camera, screen, play, mode: () => mode });
 function begin(m) {
   mode = m; if (m === 'vr') fly.stop(); sfx.start(); hall.sound.start(sfx.ctx); document.body.classList.toggle('playing', m === 'screen'); $('start').style.display = 'none'; ui.setVR(m === 'vr'); control.setMode(m); placed = false; if (m === 'screen') screen.frame(); else screen.tidy();
-  const l = LESSONS.findIndex(x => x.id === Q.get('lesson')); if (Q.has('engine')) play.engineTest(); else if (Q.has('free')) play.free(); else if (Q.has('recall')) { play.memory.pretend(Q.get('recall')); play.match.open(true); } else if (Q.has('game')) play.match.open(true, Q.get('game'), { black: 'b', white: 'w' }[Q.get('side')]); else if (Q.has('win')) play.match.almost(Q.get('win') || 1, Q.has('again')); else if (Q.has('quest')) play.quest.begin(Q.get('quest')); else if (Q.has('daily')) { play.daily.pretend(+Q.get('daily') || 1); play.daily.open(); } else if (Q.has('run')) play.run.open(); else if (Q.has('train')) play.train.open(); else if (Q.has('skills')) play.skills.open(Q.get('skills')); else if (Q.has('four')) play.games.four.open(); else if (Q.has('checkers')) play.games.checkers.open(); else if (Q.has('blackjack')) play.games.jack.open(); else if (Q.has('cups')) play.games.cups.open(); else if (Q.has('colors')) play.games.colors.open(); else if (Q.has('chimes')) play.games.chimes.open(); else if (Q.has('story') || Q.has('stories')) play.storytime(Q.get('story'), Q.get('stories')); else if (l >= 0) play.lesson(l); else { play.menu(true); if (m === 'screen') fly.swoop(); }
+  const l = LESSONS.findIndex(x => x.id === Q.get('lesson')); if (Q.has('engine')) play.engineTest(); else if (Q.has('help')) play.help.page(Q.get('help')); else if (Q.has('free')) play.free(); else if (Q.has('recall')) { play.memory.pretend(Q.get('recall')); play.match.open(true); } else if (Q.has('game')) play.match.open(true, Q.get('game'), { black: 'b', white: 'w' }[Q.get('side')]); else if (Q.has('win')) play.match.almost(Q.get('win') || 1, Q.has('again')); else if (Q.has('quest')) play.quest.begin(Q.get('quest')); else if (Q.has('daily')) { play.daily.pretend(+Q.get('daily') || 1); play.daily.open(); } else if (Q.has('run')) play.run.open(); else if (Q.has('train')) play.train.open(); else if (Q.has('skills')) play.skills.open(Q.get('skills')); else if (Q.has('four')) play.games.four.open(); else if (Q.has('checkers')) play.games.checkers.open(); else if (Q.has('blackjack')) play.games.jack.open(); else if (Q.has('cups')) play.games.cups.open(); else if (Q.has('colors')) play.games.colors.open(); else if (Q.has('chimes')) play.games.chimes.open(); else if (Q.has('story') || Q.has('stories')) play.storytime(Q.get('story'), Q.get('stories')); else if (l >= 0) play.lesson(l); else { play.menu(true); if (m === 'screen') fly.swoop(); }
 }
 function leave() { mode = 'menu'; fly.stop(); hall.sound.stop(); timers.length = 0; document.body.classList.remove('playing'); play.leave(); control.setMode('off'); ui.setVR(false); $('start').style.display = ''; screen.frame(); guard.look(); }
 // sit the player at the table: head at EYE, facing Old Tock (at the start, and when they recentre)
@@ -79,6 +80,7 @@ async function enterVR() {
   } catch (e) { $('xrnote').textContent = 'Could not start VR: ' + e.message; }
 }
 $('btnVR').onclick = enterVR; $('btnScreen').onclick = () => begin('screen'); $('btnMenu').onclick = leave;
+const pointers = createPointers({ save: Save, ui, voice, control, play, screen, fly, around, inVR: () => mode === 'vr', test: Q.has('pointers') });
 const news = createNews({ save: Save, button: $('btnNews'), card: $('news'), start: $('start') });
 const guard = createGuard({ save: Save, ui, play, note: $('savenote'), mode: () => mode });
 if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { document.body.classList.remove('novr'); $('btnVR').disabled = false; $('xrnote').textContent = ''; } }).catch(() => {});
@@ -91,10 +93,10 @@ renderer.setAnimationLoop((now) => {
   clock.update(dt); play.tray.update(dt); play.closer.update(dt); play.run.update(dt); play.games.update(dt); secret.update(dt, fly.flying); play.skills.machine.update(dt);
   if (mode === 'vr' && !placed && camera.position.lengthSq() > 0.01 && ++since > 3) { since = 0; placed = true; play.closer.on ? play.closer.recentre() : seat(); }
   for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
-  dolly.updateMatrixWorld(); control.update(); board.update(dt, time); camera.getWorldPosition(you); voice.update(now); play.reactions.update(dt); play.party.update(dt); play.shake.update(dt); play.stories.update(dt); tock.update(dt, play.stories.gaze() || fly.gaze() || screen.gaze() || you); pokes.update(dt, fly.flying); scarf.update(dt); fly.update(raw / 1000, mode); around.update(raw / 1000); hall.update(dt, camera);
+  dolly.updateMatrixWorld(); control.update(); board.update(dt, time); camera.getWorldPosition(you); voice.update(now); play.reactions.update(dt); play.party.update(dt); play.shake.update(dt); play.stories.update(dt); tock.update(dt, play.stories.gaze() || fly.gaze() || screen.gaze() || you); pokes.update(dt, fly.flying); scarf.update(dt); fly.update(raw / 1000, mode); around.update(raw / 1000); pointers.update(dt); hall.update(dt, camera);
   if (screen.face()) renderer.render(scene, camera);
 });
 screen.frame(); board.set({ a1: 'R', b1: 'N', c1: 'B', d1: 'Q', e1: 'K', f1: 'B', g1: 'N', h1: 'R', a2: 'P', b2: 'P', c2: 'P', d2: 'P', e2: 'P', f2: 'P', g2: 'P', h2: 'P', a8: 'r', b8: 'n', c8: 'b', d8: 'q', e8: 'k', f8: 'b', g8: 'n', h8: 'r', a7: 'p', b7: 'p', c7: 'p', d7: 'p', e7: 'p', f7: 'p', g7: 'p', h7: 'p' });
 
-window.__chess = { around, pokes, scarf, renderer, scene, camera, dolly, board, tock, hall, ui, voice, control, play, screen, fly, news, engine, LESSONS, lessonCheck, begin, leave, seat, get lift() { return lift; }, get mode() { return mode; } };
+window.__chess = { around, pointers, pokes, scarf, renderer, scene, camera, dolly, board, tock, hall, ui, voice, control, play, screen, fly, news, engine, LESSONS, lessonCheck, begin, leave, seat, get lift() { return lift; }, get mode() { return mode; } };
 window.loading?.done(); // the start card's own watch (index.html)

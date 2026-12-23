@@ -20,7 +20,7 @@ export function createControl({ renderer, scene, camera, dolly, board, ui, sfx }
   function lift(s, hand = null) { const o = board.things[s]; if (!o) return; board.hold(o); held = { from: s, o, hand }; sel = null; showTargets(s); sfx.pick(); api.onLift?.(s); }
   function putDown(to) { // drop what is held (or chosen) on a square
     const from = held ? held.from : sel, wasHeld = !!held; held = null; sel = null; board.hover(null); board.unmark(); if (!from) return false;
-    if (to && to !== from && game.targets(from).includes(to)) { if (!wasHeld) game.fast = false; else game.fast = true; if (game.drop(from, to)) return true; }
+    if (to && to !== from && game.targets(from).includes(to)) { if (!wasHeld) game.fast = false; else game.fast = true; if (game.drop(from, to)) { api.onMove?.(); return true; } }
     else if (to && to !== from) { sfx.no(); game.wrong?.(from, to); }
     board.home(from); return false;
   }
@@ -105,7 +105,7 @@ export function createControl({ renderer, scene, camera, dolly, board, ui, sfx }
     update() { if (mode === 'vr') updateVR(); },
     buzz(s, ms) { for (const h of hands) buzz(h, s, ms); }, // both controllers, for celebrate.js. Bare hands have nothing to shake
     knuckles(h, out) { if (mode !== 'vr' || !h.src) return []; const J = h.src.hand && h.fingers.hand.joints; if (!J) return h.glove.visible ? [out.copy(h.tip)] : []; return ['index', 'middle', 'ring'].flatMap(f => ['phalanx-proximal', 'phalanx-intermediate'].map(k => J[`${f}-finger-${k}`])).filter(Boolean).map(j => new THREE.Vector3().setFromMatrixPosition(j.matrixWorld)); }, // where a hand would bump a fist
-    tap: tapSquare, hands, panels, get held() { return held; }, get selected() { return sel; }, get game() { return game; }, onLift: null,
+    tap: tapSquare, hands, panels, get held() { return held; }, get selected() { return sel; }, get game() { return game; }, onLift: null, onMove: null,
   };
   return api;
 }

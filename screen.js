@@ -45,7 +45,7 @@ export function createScreen({ renderer, scene, camera, dolly, tock, clock, play
     const r = body.contains('faced') ? slot.getBoundingClientRect() : null; window_ = r && r.width > 4 ? [r.left, r.top, r.width, r.height] : null;
     if (window_) mug.position.set(0, 1.36, 0.35), fit(mug, HEAD.map(([x, y, z]) => [x, y < 1.3 ? y - low() : y, z]), [0, 0, r.width, r.height], r.width, r.height); if (show) play.games.framed?.placed?.(vw, vh); key = now(); fly.aim();
   }
-  const now = () => [mode(), play.view, table, play.closer.on, panel.offsetWidth, panel.offsetHeight, panel.classList.contains('long')].join();
+  const now = () => [mode(), play.view, table, play.closer.on, panel.offsetWidth, panel.offsetHeight, panel.classList.contains('long'), slot.offsetTop].join();
   function tidy() { clock.root.visible = mode() !== 'screen'; } // on a screen the panel has Hint and Take Back
   // a keyboard: H hint, Z take back, V swaps the view, M or Escape the menu (or the list you came from)
   const KEYS = { h: ['hint'], z: ['back'], m: ['home', 'list'], Escape: ['home', 'list'] };

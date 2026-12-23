@@ -2,6 +2,19 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## 1.0
+
+*Still being built.*
+
+### New
+
+- **Help, on the menu.** It opens How It Works: six short pages of pictures and few words about moving a piece, the buttons in a game, what is on the menu, the settings, keeping your progress, and what to do when something is wrong. The words fit what you play on: touch, a mouse, or your hands in the headset.
+- **Old Tock points things out.** The first time a button would help, he says so, once: how to move a piece, Hint when you've been thinking for a while, Take Back when he takes a piece, Look Around, and keeping your progress safe. He never mentions one you've already used, and if you've finished games before, he skips the basics.
+
+### Fixed
+
+- **On an upright iPad,** the hall behind Old Tock's face no longer slips out of its frame when the page around it changes height.
+
 ## RC 1.0
 
 *December 2026.* The release candidate for 1.0: everything meant for 1.0 is in, and this is the last round of trying it out.

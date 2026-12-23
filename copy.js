@@ -21,7 +21,7 @@ export function gist(data) { // what there is, in a few words
 }
 export const when = (at) => new Date(at).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
 
-const APPLE = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), ALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+export const APPLE = /iPad|iPhone/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), ALONE = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
 async function picture(copy) {
   const c = document.createElement('canvas'), g = c.getContext('2d'), face = new Image(); c.width = 800; c.height = 420; face.src = new URL('tock-face.jpg', document.baseURI).href; await face.decode().catch(() => {}); await document.fonts?.load('40px "Lilita One"').catch(() => {});
   g.fillStyle = '#c8923c'; g.fillRect(0, 0, 800, 420); g.fillStyle = '#2d1b13'; g.fillRect(12, 12, 776, 396); g.save(); g.beginPath(); g.arc(180, 210, 125, 0, 7); g.fillStyle = '#c8923c'; g.fill(); g.beginPath(); g.arc(180, 210, 115, 0, 7); g.clip(); if (face.naturalWidth) g.drawImage(face, 65, 95, 230, 230); g.restore();
