@@ -12,13 +12,15 @@
 // It can also have better and fixed lists, like Beta 2.
 // pic: a small picture for the version's biggest change, 760 x 340. A new picture needs a new file name, or browsers show the old one.
 export const NEWS = [
-  { version: 'Beta 4', building: true,
+  { version: 'Beta 4', date: 'December 2026', pic: 'news-story.jpg', alt: 'Old Tock starting a story about the picture on the wall',
     new: [
       ['stories', 'Old Tock tells stories.', 'Finish a game, then press Hear A Story.'],
       ['shake', 'Shake hands after a game.', 'Old Tock holds out his hand. Tap to shake it.'],
       ['poke', 'Poke Old Tock.', 'Between games, try his mustache. Then try it again.'],
       ['ring', 'Something new rings in the hall.', 'Old Tock says his secret has grown.'],
-    ] },
+      ['scarf', 'A holiday scarf.', 'Old Tock wears it through December 26. Look for the trees!'],
+    ],
+    note: 'Plus a new hat by the door. Someone on the wall has one just like it.' },
   { version: 'Beta 3', date: 'December 2026', pic: 'news-voice.jpg', alt: 'Old Tock saying Good evening!',
     new: [
       ['train', 'Train with Old Tock.', 'Press the gold button, then see your gears spin in My Skills.'],

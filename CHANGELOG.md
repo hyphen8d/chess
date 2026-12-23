@@ -4,7 +4,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 ## Beta 4
 
-*Being built.*
+*December 2026.* Old Tock tells stories, shakes your hand, and minds being poked.
 
 ### New
 
