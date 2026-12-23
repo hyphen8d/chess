@@ -13,6 +13,10 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **A sixth secret game** behind the key on Old Tock's head: Chimes. He taps a tune on five brass bells and you play it back, one note longer every time.
 - **Start Fresh** in Settings takes your progress on this device back to zero, as if you had never played. It asks twice, your settings stay, and **Bring It Back** undoes it.
 
+### Better
+
+- **The top hat by the door** is now the very hat Dad wears in his portrait, purple band, gold gears and all.
+
 ## Beta 3
 
 *December 2026.* Old Tock comes to life, trains you, and has a hall worth exploring.
