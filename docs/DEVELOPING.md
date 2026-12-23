@@ -38,6 +38,7 @@ None of these save.
 - [`?blackjack=1`](https://hyphen8d.github.io/chess/?blackjack=1) opens Blackjack
 - [`?cups=1`](https://hyphen8d.github.io/chess/?cups=1) opens Cups
 - [`?colors=1`](https://hyphen8d.github.io/chess/?colors=1) opens Colors
+- [`?chimes=1`](https://hyphen8d.github.io/chess/?chimes=1) opens Chimes
 
 ## Run it locally
 
@@ -78,6 +79,7 @@ colors.js         Colors: the table, the flow of a game, the practice game, and 
 colorsmind.js     its rules, and how Old Tock plays it. LEVELS sets how sharp he is and how often he forgets the bell
 colorcards.js     how its cards look, and all of them in the room in one go
 colorhand.js      your hand of cards on a screen: tap to lift, tap to play, drag, or hover with a mouse
+chimes.js         Chimes: the five bells and their sound, the tune, his hands tapping it. BEAT sets how fast a tune is
 jack.js           Blackjack: the felt, the gears, the flow of a hand
 jackmind.js       its rules, and the advice for a hint
 cards.js          the pack of cards, drawn on one picture and in one go. Any card game can use it
