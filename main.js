@@ -44,7 +44,7 @@ const sfx = createSfx(), engine = createEngine();
 const hall = createHall({ scene, renderer, time: Q.get('time'), often: Q.has('sky') }), board = createBoard(scene), tock = createTock(scene);
 const ui = createUI({ scene, card: $('card'), bubble: $('say'), onPress: () => sfx.click(), onSay: (s) => voice.say(s), onLayout: () => screen?.layout(), swap: () => screen?.swap() });
 const voice = createVoice({ sfx, tock, reveal: (n) => ui.reveal(n) }); // a tap or a pinch anywhere shows the rest of what he's saying
-addEventListener('pointerdown', () => { voice.skip(); play.party.skip(); }, true); addEventListener('keydown', () => play.party.skip()); for (const i of [0, 1]) renderer.xr.getController(i).addEventListener('selectstart', () => { voice.skip(); play.party.skip(i); });
+addEventListener('pointerdown', (e) => { voice.skip(); if (e.target === renderer.domElement) play.shake.press(); play.party.skip(); }, true); addEventListener('keydown', () => play.party.skip()); for (const i of [0, 1]) renderer.xr.getController(i).addEventListener('selectstart', () => { voice.skip(); play.party.skip(i); });
 const control = createControl({ renderer, scene, camera, dolly, board, ui, sfx });
 const clock = createClock({ scene, ui }); control.panels.push(clock); // its Hint and Take Back buttons can be pressed like the card's
 let screen = null; const timers = [], later = (secs, fn) => timers.push({ t: secs, fn });
@@ -87,7 +87,7 @@ renderer.setAnimationLoop((now) => {
   clock.update(dt); play.tray.update(dt); play.closer.update(dt); play.run.update(dt); play.games.update(dt); secret.update(dt, fly.flying); play.skills.machine.update(dt);
   if (mode === 'vr' && !placed && camera.position.lengthSq() > 0.01 && ++since > 3) { since = 0; placed = true; play.closer.on ? play.closer.recentre() : seat(); }
   for (let i = timers.length - 1; i >= 0; i--) if ((timers[i].t -= dt) <= 0) timers.splice(i, 1)[0].fn();
-  dolly.updateMatrixWorld(); control.update(); board.update(dt, time); camera.getWorldPosition(you); voice.update(now); play.reactions.update(dt); play.party.update(dt); tock.update(dt, fly.gaze() || screen.gaze() || you); pokes.update(dt, fly.flying); fly.update(raw / 1000, mode); around.update(raw / 1000); hall.update(dt, camera);
+  dolly.updateMatrixWorld(); control.update(); board.update(dt, time); camera.getWorldPosition(you); voice.update(now); play.reactions.update(dt); play.party.update(dt); play.shake.update(dt); tock.update(dt, fly.gaze() || screen.gaze() || you); pokes.update(dt, fly.flying); fly.update(raw / 1000, mode); around.update(raw / 1000); hall.update(dt, camera);
   if (screen.face()) renderer.render(scene, camera);
 });
 screen.frame(); board.set({ a1: 'R', b1: 'N', c1: 'B', d1: 'Q', e1: 'K', f1: 'B', g1: 'N', h1: 'R', a2: 'P', b2: 'P', c2: 'P', d2: 'P', e2: 'P', f2: 'P', g2: 'P', h2: 'P', a8: 'r', b8: 'n', c8: 'b', d8: 'q', e8: 'k', f8: 'b', g8: 'n', h8: 'r', a7: 'p', b7: 'p', c7: 'p', d7: 'p', e7: 'p', f7: 'p', g7: 'p', h7: 'p' });

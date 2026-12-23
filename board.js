@@ -6,6 +6,7 @@ import { TOP } from './room.js';
 import { canvasTexture, grain, seeded, roundedBox, merge } from './kit.js';
 import { makePiece, makeCoin, createFlock, SETS, HEIGHT } from './pieces.js';
 import { SQUARES, COLORS, LIVE, createSparks } from './holo.js';
+import { createLively } from './lively.js';
 
 export const SQ = 0.06;                 // one square, metres
 export const Y0 = TOP + 0.034;          // where the pieces stand
@@ -46,29 +47,30 @@ export function createBoard(scene) {
   const mats = Object.fromEntries(Object.entries(MARK).map(([k, [c, o]]) => [k, new THREE.MeshBasicMaterial({ color: c, vertexColors: k === 'dot' || k === 'ring', transparent: true, opacity: o, depthWrite: false, toneMapped: false })]));
   const put = (o, s, y = 0) => o.position.set(sqX(s), Y0 + y, sqZ(s));
   const go = (o, to, secs, hop = 0, wait = 0) => { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o) tweens.splice(i, 1); tweens.push({ o, a: o.position.clone(), b: to, t: -wait / secs, secs, hop }); };
+  const lively = createLively({ root, things, Y0, SQ, yaw: () => (way > 0 ? 0 : Math.PI) }), going = (o) => tweens.some(w => w.o === o && w.t >= 0);
   const goal = (s) => new THREE.Vector3(sqX(s), Y0, sqZ(s));
   function addPiece(s, ch) { const p = makePiece(ch.toLowerCase(), ch === ch.toUpperCase() ? 'w' : 'b'); p.scale.setScalar(SQ * 0.98); p.rotation.y = way > 0 ? 0 : Math.PI; put(p, s); root.add(p); things[s] = p; return p; }
   function leave(o, wait = 0) { if (o) leaving.push({ o, t: -wait / 0.3, s: o.scale.x }); }
   const hover = new THREE.Mesh(geos.hover, mats.hover); hover.visible = false; hover.renderOrder = 3; root.add(hover);
 
   const api = {
-    root, things, coins, flock, sparks,
+    root, things, coins, flock, sparks, lively,
     height: (s) => things[s] ? HEIGHT[things[s].userData.type] * SQ : 0,
-    clear() { for (const o of [...Object.values(things), ...Object.values(coins), ...leaving.map(l => l.o)]) root.remove(o); for (const k in things) delete things[k]; for (const k in coins) delete coins[k]; leaving.length = tweens.length = 0; sparks.clear(); api.unmark(); api.trail([]); },
+    clear() { for (const o of [...Object.values(things), ...Object.values(coins), ...leaving.map(l => l.o)]) root.remove(o); for (const k in things) delete things[k]; for (const k in coins) delete coins[k]; leaving.length = tweens.length = 0; sparks.clear(); lively.clear(); api.unmark(); api.trail([]); },
     set(map, stars = []) { api.clear(); for (const s in map) addPiece(s, map[s]); for (const s of stars) { const c = makeCoin(); c.scale.setScalar(SQ * 1.15); c.rotation.x = -0.35; put(c, s, SQ * 0.42); root.add(c); coins[s] = c; } },
     // turn the board so this colour sits on your side, with everything on it. The letters are painted again at the next frame
     sit(side) { if (side === near) return; near = side; way = side === 'b' ? -1 : 1; tweens.length = 0; api.unmark(); api.trail([]); for (const s in things) { put(things[s], s); things[s].rotation.y = way > 0 ? 0 : Math.PI; } for (const s in coins) put(coins[s], s, SQ * 0.42); },
     // make the board match a chess.js game, keeping the pieces that are already right
-    sync(game) { const want = {}; for (const row of game.board()) for (const q of row) if (q) want[q.square] = q.color === 'w' ? q.type.toUpperCase() : q.type; for (const s in things) { const u = things[s].userData; if (want[s] !== (u.color === 'w' ? u.type.toUpperCase() : u.type)) { root.remove(things[s]); delete things[s]; } } for (const s in want) if (!things[s]) addPiece(s, want[s]); api.onSync?.(game); },
+    sync(game) { const want = {}; for (const row of game.board()) for (const q of row) if (q) want[q.square] = q.color === 'w' ? q.type.toUpperCase() : q.type; for (const s in things) { const u = things[s].userData; if (want[s] !== (u.color === 'w' ? u.type.toUpperCase() : u.type)) { root.remove(things[s]); delete things[s]; } } for (const s in want) if (!things[s]) addPiece(s, want[s]); lively.scare(game); api.onSync?.(game); },
     onSync: null, // called with the game each time the board is matched to it
     // wait: seconds before it sets off (Old Tock's hand has to get there first)
-    move(from, to, { fast = false, wait = 0, secs = 0.38, hop = 0.05 } = {}) { const o = things[from]; if (!o || from === to) return; if (things[to]) api.take(to, wait && wait + secs * 0.7); delete things[from]; things[to] = o; go(o, goal(to), fast ? 0.12 : secs, fast ? 0 : hop, wait); },
-    home(s) { if (things[s]) go(things[s], goal(s), 0.22, 0.01); },
+    move(from, to, { fast = false, wait = 0, secs = 0, hop = 0.05 } = {}) { const o = things[from]; if (!o || from === to) return; const own = lively.known(o); secs ||= own ? lively.secs(o) : 0.38; o.userData.held = false; if (things[to]) api.take(to, wait ? wait + secs * 0.7 : own && !fast ? secs * 0.75 : 0); delete things[from]; things[to] = o; go(o, goal(to), fast ? 0.12 : secs, fast ? 0 : hop, wait); if (own) Object.assign(tweens.at(-1), { own: !fast, by: hop > 0.06, lands: true }); },
+    home(s) { if (things[s]) things[s].userData.held = false, go(things[s], goal(s), 0.22, 0.01); },
     take(s, wait) { leave(things[s], wait); delete things[s]; },
     coin(s) { if (!coins[s]) return false; leave(coins[s]); delete coins[s]; return true; },
     become(s, ch) { const o = things[s], w = o && tweens.find(w => w.o === o && w.t < 0); if (w) { o.userData.shown = o.userData.type; o.userData.type = ch.toLowerCase(); return; } if (things[s]) root.remove(things[s]); addPiece(s, ch); },
-    hold(o) { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o) tweens.splice(i, 1); },
-    mark(s, kind = 'dot') { if (kind === 'from') LIVE.wake(things[s]); const m = new THREE.Mesh(geos[kind] || geos.flat, mats[kind]); put(m, s, 0.001); m.renderOrder = 2; root.add(m); marks.push(m); },
+    hold(o) { for (let i = tweens.length - 1; i >= 0; i--) if (tweens[i].o === o) tweens.splice(i, 1); lively.drop(o); o.userData.held = true; },
+    mark(s, kind = 'dot') { if (kind === 'from') { LIVE.wake(things[s]); lively.perk(things[s]); } const m = new THREE.Mesh(geos[kind] || geos.flat, mats[kind]); put(m, s, 0.001); m.renderOrder = 2; root.add(m); marks.push(m); },
     unmark() { for (const m of marks) root.remove(m); marks.length = 0; },
     // marks that stay while you pick up and put down: [['e7', 'last'], ['e5', 'last']], until the next call
     trail(list) { for (const m of trail) root.remove(m); trail.length = 0; for (const [s, kind] of list) { const m = new THREE.Mesh(geos.flat, mats[kind]); put(m, s, 0.0007); m.renderOrder = 1; root.add(m); trail.push(m); } },
@@ -77,7 +79,8 @@ export function createBoard(scene) {
     at(p) { const f = Math.floor(p.x / SQ + 4), r = Math.floor(4 - p.z / SQ); return f >= 0 && f < 8 && r >= 0 && r < 8 ? way > 0 ? FILES[f] + (r + 1) : FILES[7 - f] + (8 - r) : null; },
     update(dt, t) {
       if (painted !== way) { painted = way; const c = top.material.map; paint(SETS.id)(c.image.getContext('2d')); c.needsUpdate = true; }
-      for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt / w.secs; if (w.t < 0) continue; const k = Math.min(1, w.t), e = k * k * (3 - 2 * k); w.o.position.lerpVectors(w.a, w.b, e); w.o.position.y += Math.sin(k * Math.PI) ** (w.hop > 0.06 ? 0.6 : 1) * w.hop; if (k === 1) { tweens.splice(i, 1); delete w.o.userData.shown; } }
+      for (let i = tweens.length - 1; i >= 0; i--) { const w = tweens[i]; w.t += dt / w.secs; if (w.t < 0) continue; const k = Math.min(1, w.t), e = k * k * (3 - 2 * k); if (w.own) { lively.step(w, k); if (k < 1) api.onGo?.(w, k); } else { w.o.position.lerpVectors(w.a, w.b, e); w.o.position.y += Math.sin(k * Math.PI) ** (w.hop > 0.06 ? 0.6 : 1) * w.hop; } if (k === 1) { tweens.splice(i, 1); delete w.o.userData.shown; if (w.lands) lively.land(w.o, w.a, w.b, w.own ? 1 : 0.6); } }
+      lively.update(dt, going);
       for (let i = leaving.length - 1; i >= 0; i--) { const l = leaving[i]; l.t += dt / 0.3; if (l.t < 0) continue; if (SETS.id === 'holo' && l.o.userData.type) { if (!l.lit) { l.lit = true; sparks.burst(l.o, (HEIGHT[l.o.userData.type] || 0.3) * SQ); } const k = Math.max(0.001, 1 - l.t); l.o.scale.set(l.s * (0.4 + 0.6 * k), l.s * k, l.s * (0.4 + 0.6 * k)); if (l.t >= 1) { root.remove(l.o); leaving.splice(i, 1); } continue; } l.o.position.y += dt * 0.12; l.o.scale.setScalar(Math.max(0.001, l.s * (1 - l.t * l.t))); if (l.t >= 1) { root.remove(l.o); leaving.splice(i, 1); } }
       let n = 0; for (const s in coins) { const c = coins[s]; c.rotation.y = Math.sin(t * 1.6 + sqX(s) * 20) * 0.7; c.position.y = Y0 + SQ * 0.44 + Math.sin(t * 2.4 + sqZ(s) * 30) * 0.003; }
       for (const o of [...Object.values(things), ...Object.values(coins)]) { const h = Math.max(0, o.position.y - Y0), w = SQ * (1.02 + h * 4) * (coins[api.at(o.position)] === o ? 0.7 : 1); M.makeScale(w, 1, w).setPosition(o.position.x + h * 0.25, Y0 + 0.0004, o.position.z - h * 0.2); shade.setColorAt(n, SETS.id === 'holo' ? tint[o.userData.color] || coin : plain); shade.setMatrixAt(n++, M); if (n >= 40) break; }
