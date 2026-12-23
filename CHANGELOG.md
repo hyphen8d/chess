@@ -16,6 +16,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
 - **The start card** says it plainly: free, no ads, no accounts, and your progress stays on your device. Credits are one tap away.
 - **Sharing the game's address** in a message shows a picture of Old Tock at his table.
+- **A proper icon:** Old Tock's face, when you add the game to an iPad or iPhone Home Screen.
 - **Old Tock says hello,** instead of "Good evening" in the middle of the day.
 - **Start Fresh** moved to My Progress and now keeps up to three old copies, so starting fresh twice no longer replaces the good one. **Bring It Back** lets you pick.
 - **The start card says so** when the browser can't save.

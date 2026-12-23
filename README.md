@@ -23,7 +23,7 @@ Free, with nothing to install and no account to make.
 
 **Old Tock** is a clockwork chess coach with a splendid mustache. He sits across the table from you in his clock tower hall, picks up his own pieces by hand, and tells you what he thinks in a gruff, mumbling voice.
 
-He is there to teach. He explains each piece from the start, warns you before a big mistake and says why, sets puzzles that fit how you're doing, and plays you at six levels, from easy going to champion. When you beat him, he takes it well.
+He is there to teach. He explains each piece from the start, shows you how a game is won, warns you before a big mistake and says why, sets puzzles that fit how you're doing, and plays you at six levels, from easy going to champion. When you beat him, he takes it well.
 
 He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his mustache, honk his nose, or tap the clock in his chest and he'll tell you the time.
 
@@ -163,12 +163,13 @@ Open **[hyphen8d.github.io/chess](https://hyphen8d.github.io/chess/)** and press
 </tr>
 </table>
 
-**New to chess?** Start with **Lessons**. **Know the moves already?** Try **Challenges**, then **Find My Rank**.
+**New to chess?** Start with **Lessons**: the gold button on the menu takes you there. **Know the moves already?** Try **Challenges**, then **Find My Rank**.
 
 ### Good to know
 
 - **It's free,** with no ads, no accounts and nothing to buy.
 - **Your progress stays on your device,** in the browser. The game doesn't send it anywhere. That also means an iPad and a headset each keep their own, and clearing the browser's data for the site clears it.
+- **Keep a copy.** **Save A Copy**, in Settings under **My Progress**, puts everything into one picture file, and **Load A Copy** brings it back, on the same device or another. On an iPad it's worth doing now and then, because Safari can clear a site you haven't visited for a while.
 - **Comfort in the headset:** it's a seated game, and the view never shakes. **Table Height** in Settings moves the table to suit you.
 
 ## Under the hood
