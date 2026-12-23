@@ -2,6 +2,21 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## Beta 5
+
+*Being built.*
+
+### Better
+
+- **The start card** says it plainly: free, no ads, no accounts, and your progress stays on your device. Credits are one tap away.
+- **Sharing the game's address** in a message shows a picture of Old Tock at his table.
+- **Old Tock says hello,** instead of "Good evening" in the middle of the day.
+
+### Fixed
+
+- **A draw after fifty quiet moves each** now says so. It used to say "Nobody can win from here", even to a player who was winning.
+- **On an upright iPad or a phone,** notes on the panel are no longer cut off, and the menu fits an iPad on its side with a game waiting.
+
 ## Beta 4
 
 *December 2026.* Old Tock tells stories, shakes your hand, and minds being poked.
@@ -66,7 +81,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 ## Beta 2
 
-*December 2026.* More ways to play and practise, and a much bigger board on an iPad.
+*December 2026.* More ways to play and practice, and a much bigger board on an iPad.
 
 ### New
 

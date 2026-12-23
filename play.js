@@ -5,7 +5,7 @@ import { near, sqX, sqZ, Y0 } from './board.js';
 import { Save } from './save.js';
 import { speedTest } from './engine.js';
 import { HAND } from './tock.js';
-import { createMatch } from './match.js';
+import { createMatch, drawWhy } from './match.js';
 import { LEVELS } from './levels.js';
 import { createQuest, questCheck } from './quest.js';
 import { createDaily, dailyCheck } from './daily.js';
@@ -52,7 +52,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
     ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'What Shall We Do?', hero: train.hero(),
       tiles: [{ label: match.saved() ? 'Continue' : 'Play', sub: LEVELS[match.savedRobot()]?.label || 'Six Levels', icon: 'tock', on: () => (match.saved() ? match.open() : match.pick()) }, { label: 'Challenges', sub: 'Find The Move', icon: 'target', on: () => quest.open() }, { label: 'Lessons', sub: 'Every Piece', icon: 'book', on: () => lessons() }],
       buttons: [skills.button(), ...stories.button(), daily.button(), ...(match.saved() && !inVR() ? [{ label: 'New Game', on: () => match.renew() }] : []), ...(match.review.last() ? [{ label: 'Review Last Game', icon: 'chat', on: () => match.review.open() }] : []), { label: 'Settings', on: () => settings() }] });
-    ui.say(hello ? `Good evening. I am Old Tock. ${train.count ? 'Shall we train?' : 'Ten minutes with me, and your gears will shine.'}` : train.words()); if (hello) tock.react('nod'); book.wake();
+    ui.say(hello ? `Hello. I am Old Tock. ${train.count ? 'Shall we train?' : 'Ten minutes with me, and your gears will shine.'}` : train.words()); if (hello) tock.react('nod'); book.wake();
   }
   // ---- settings. The hall (hall.js) and the chess sets (pieces.js) say what they offer; a row is only here if they do.
   function settings(say = 'Let us get comfortable.') {
@@ -78,7 +78,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
     enter('lessons'); board.set(START()); const n = LESSONS.filter(done).length, next = LESSONS.findIndex(l => !done(l));
     ui.show({ kicker: 'PIECE LESSONS', title: 'Pick A Piece', body: [n === LESSONS.length ? 'All seven finished. Play any of them again.' : n ? `*${n}* of ${LESSONS.length} finished. Pick any lesson.` : 'Quick lessons for every piece. Skip what you know.'],
       tiles: LESSONS.map((l, i) => ({ label: l.name, icon: l.id, tick: done(l), kind: i === next ? 'gold' : 'blue', on: () => lesson(i) })), buttons: [{ label: 'Menu', on: () => menu() }] });
-    ui.say(n === LESSONS.length ? 'Every piece, wound and ready.' : 'What shall we practise?');
+    ui.say(n === LESSONS.length ? 'Every piece, wound and ready.' : 'What shall we practice?');
   }
 
   // ---- a lesson step
@@ -153,7 +153,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
     enter('free'); const game = new Chess(); board.clear(); board.sync(game); let rules;
     const show = () => {
       const over = game.isGameOver(), side = game.turn() === 'w' ? 'White' : 'Black', title = game.isCheckmate() ? 'Checkmate!' : over ? 'Draw' : game.inCheck() ? `${side} Is In Check` : `${side} To Move`;
-      ui.show({ kicker: 'FREE BOARD', title, body: [game.isCheckmate() ? `${side === 'White' ? 'Black' : 'White'} wins.` : over ? (game.isStalemate() ? 'Stalemate: no legal move, but no check.' : 'Nobody can win from here.') : 'Move both sides. I will mind the rules.'],
+      ui.show({ kicker: 'FREE BOARD', title, body: [game.isCheckmate() ? `${side === 'White' ? 'Black' : 'White'} wins.` : over ? drawWhy(game) : 'Move both sides. I will mind the rules.'],
         buttons: [{ label: 'Take Back', on: () => { if (game.undo()) { run++; board.sync(game); control.use(rules); sfx.click(); show(); } } }, { label: 'New Board', on: () => free() }, { label: 'Look Closer', icon: 'eye', on: () => closer.open(game, () => { show(); control.use(game.isGameOver() ? null : rules); }) }, { label: 'Menu', on: () => menu() }] });
     };
     rules = rulesFor(game, { wrong: () => tock.react('no'), after(m) { control.use(game.isGameOver() ? null : rules); if (game.isCheckmate()) { sfx.win(); tock.react('cheer'); ui.say('Checkmate. Beautifully done.'); } else if (game.inCheck()) { tock.react('think'); ui.say('Check.'); } else ui.say(''); show(); } });
