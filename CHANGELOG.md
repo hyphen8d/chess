@@ -9,6 +9,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### New
 
 - **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
+- **Save A Copy and Load A Copy,** under **My Progress** in Settings. All your progress goes into one picture file you can keep, or take to another device. On an iPad this matters: Safari may clear a game that hasn't been played for a week.
 
 ### Better
 
@@ -16,6 +17,8 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **The start card** says it plainly: free, no ads, no accounts, and your progress stays on your device. Credits are one tap away.
 - **Sharing the game's address** in a message shows a picture of Old Tock at his table.
 - **Old Tock says hello,** instead of "Good evening" in the middle of the day.
+- **Start Fresh** moved to My Progress and now keeps up to three old copies, so starting fresh twice no longer replaces the good one. **Bring It Back** lets you pick.
+- **The start card says so** when the browser can't save.
 
 ### Fixed
 
@@ -28,6 +31,9 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **Tapping a pawn picks the pawn,** not the king or queen standing in front of it. The same goes for an empty square behind a tall piece.
 - **Sound comes back** with your next touch after a call or an alarm.
 - **Colors stay right** when the device takes the graphics away for a moment and gives them back.
+- **A win counts** even if you leave right after checkmate.
+- **Play Again** in a game review asks first if you have an unfinished game.
+- **Two windows:** an old window left open no longer saves over newer progress. It loads again instead.
 
 ## Beta 4
 

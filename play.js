@@ -23,6 +23,7 @@ import { createGames } from './games.js';
 import { createMachine } from './machine.js';
 import { createSkills } from './skills.js';
 import { createFresh } from './fresh.js';
+import { createCopy } from './copy.js';
 import { createShake } from './shake.js';
 import { createStories } from './stories.js';
 import { createPage, createPlate } from './storyboard.js';
@@ -66,9 +67,9 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
       { label: 'Chess Set', icon: 'knight', options: sets.LIST.map(([id, label]) => ({ label, sel: id === sets.id, on: again(() => sets.use(id)) })) },
       ...(hall ? [{ label: 'Time Of Day', icon: 'sunset', options: hall.TIMES.map(([id, label]) => ({ label, sel: id === hall.time, on: again(() => hall.setTime(id), id === 'auto' ? 'Then I shall go by the real clock.' : '') })) }] : []),
     ];
-    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'Settings', rows, buttons: [{ label: 'Sounds', on: () => sounds() }, ...fresh.button(), { label: 'Menu', kind: 'gold', on: () => menu() }] }); ui.say(say);
+    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'Settings', rows, buttons: [{ label: 'Sounds', on: () => sounds() }, ...progress.button(), { label: 'Menu', kind: 'gold', on: () => menu() }] }); ui.say(say);
   }
-  const fresh = createFresh({ ui, tock, save: Save, control, back: () => settings('') });
+  const fresh = createFresh({ ui, tock, save: Save, control, back: () => progress.open('') }), progress = createCopy({ ui, tock, save: Save, control, inVR, fresh, enter: () => { enter('settings'); board.set(START()); }, back: () => settings('') });
   function sounds(say = 'How loud shall the hall be?') { // a page of its own, so both lists stay short and the buttons big
     enter('settings'); board.set(START()); const again = (fn, words = '') => () => { fn(); sounds(words); };
     const rows = [

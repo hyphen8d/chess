@@ -29,7 +29,8 @@ export const KEYS = {
 };
 export const SCHEMA = 2;
 const SETTINGS = ['coach', 'voice', 'set', 'table', 'view', 'hall']; // Start Fresh leaves these alone; every other key counts as progress
-const SCHEMA_KEY = 'chess:schema', BACKUP_KEY = 'chess:backup', KEPT_KEY = 'chess:kept'; // kept: the progress from before the last Start Fresh, { schema, at, data }
+const SCHEMA_KEY = 'chess:schema', BACKUP_KEY = 'chess:backup', WRITER_KEY = 'chess:writer'; // writer: which open page saved last, so an older one can tell it has been overtaken
+const KEPT_KEYS = ['chess:kept', 'chess:kept2', 'chess:kept3']; // progress put aside by Start Fresh, Load A Copy or Bring It Back, { schema, at, data } each. With all three full, the one with the least in it makes room
 const MIGRATE = {
   1: () => {}, // the first layout: nothing to convert
   2: () => { // the hall's time was 'sunset' (the old default), 'night' or 'rain'. Night stays, the others become 'auto'
@@ -38,29 +39,48 @@ const MIGRATE = {
 };
 
 const ls = (() => { try { return window.localStorage; } catch (e) { return null; } })();
-let writes = true;
+let writes = true, seen = ls?.getItem(WRITER_KEY) ?? null, stale = false, onTrouble = null; const me = Math.random().toString(36).slice(2); // seen: the last page to save, as far as this one knows
+function mine() { // may this page save? Not once another page has saved since: what this one remembers is older, and would wipe that out
+  if (!ls || !writes) return false; const now = ls.getItem(WRITER_KEY); if (now != null && now !== seen) stale = true; if (stale) { onTrouble?.('stale'); return false; }
+  if (now !== me) { ls.setItem(WRITER_KEY, me); seen = me; } return true;
+}
 const full = (name) => { const k = KEYS[name]; if (!k) console.error(`chess save.js: unknown save key "${name}" (add it to KEYS)`); return k; };
 export const Save = {
   json(name, fallback = null) { const k = full(name); if (!k || !ls) return fallback; try { const v = ls.getItem(k); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
-  set(name, value) { const k = full(name); if (!k || !ls || !writes) return; try { ls.setItem(k, JSON.stringify(value)); } catch (e) {} },
+  set(name, value) { const k = full(name); if (!k || !writes) return; if (!ls) return onTrouble?.('blocked'); try { if (mine()) ls.setItem(k, JSON.stringify(value)); } catch (e) { onTrouble?.('blocked'); } },
   off() { writes = false; },
-  // Start Fresh (fresh.js). Both change only this game's keys (its neighbours share the storage), and then stop all saving, so what is
+  // is saving still all right? null, 'blocked' (no storage, or no room) or 'stale' (another page has saved since). guard.js asks, and listens
+  check() { if (!writes) return null; if (!ls) return 'blocked'; try { const now = ls.getItem(WRITER_KEY); if (stale || (now != null && now !== seen)) return 'stale'; ls.setItem('chess:probe', '1'); ls.removeItem('chess:probe'); return null; } catch (e) { return 'blocked'; } },
+  set onTrouble(f) { onTrouble = f; },
+  // Save A Copy and Load A Copy (copy.js): all progress as one object, and back again. fault(): what is wrong with a copy, or null
+  copy() { return { app: APP, schema: SCHEMA, at: new Date().toISOString(), data: progress() }; },
+  fault(c) {
+    if (c?.app !== APP || !Number.isInteger(c.schema) || c.schema < 0 || !c.data || typeof c.data !== 'object' || isNaN(Date.parse(c.at))) return 'other'; if (c.schema > SCHEMA) return 'newer';
+    const known = Object.entries(c.data).filter(([k]) => progressKeys().includes(k)); if (!known.length) return 'empty';
+    return known.every(([k, v]) => { try { const x = JSON.parse(v); return typeof v === 'string' && (x === null || (k === KEYS.games ? Array.isArray(x) && x.every(g => typeof g?.moves === 'string') : k === KEYS.news ? Array.isArray(x) : k === KEYS.side ? typeof x === 'string' : k === KEYS.intro ? typeof x === 'number' : typeof x === 'object' && !Array.isArray(x))); } catch (e) { return false; } }) ? null : 'other';
+  },
+  load(c) { return !Save.fault(c) && swap(c.data, c.schema); },
+  // Start Fresh (fresh.js). These change only this game's keys (its neighbours share the storage), and then stop all saving, so what is
   // still in memory can't come back: reload the page right after. false = nothing was changed
-  get kept() { try { const k = JSON.parse(ls.getItem(KEPT_KEY)); return k?.data ? k : null; } catch (e) { return null; } },
+  get kept() { return KEPT_KEYS.map(slot => { try { const k = JSON.parse(ls.getItem(slot)); return k?.data ? { ...k, slot } : null; } catch (e) { return null; } }).filter(Boolean).sort((a, b) => (a.at < b.at ? 1 : -1)); }, // newest first
   fresh() { return swap({}, SCHEMA); },
-  unfresh() { const k = Save.kept; return !!k && swap(k.data, k.schema); }, // what you have now is kept instead, so this can be undone too
+  unfresh(slot = Save.kept[0]?.slot) { const k = Save.kept.find(c => c.slot === slot); return !!k && swap(k.data, k.schema, slot); }, // what you have now is kept instead, so this can be undone too
   get writing() { return writes; },
 };
 
-function swap(data, schema) { // keep a copy of the progress there is now, then put data in its place
-  if (!ls || !writes) return false;
-  const keys = Object.keys(KEYS).filter(n => !SETTINGS.includes(n)).map(n => KEYS[n]), was = {}, before = ls.getItem(KEPT_KEY);
-  const put = (d) => { for (const k of keys) ls.removeItem(k); for (const k of keys) if (d[k] != null) ls.setItem(k, d[k]); };
+const APP = 'chess-with-old-tock', progressKeys = () => Object.keys(KEYS).filter(n => !SETTINGS.includes(n)).map(n => KEYS[n]);
+const progress = () => { const was = {}; for (const k of progressKeys()) { const v = ls?.getItem(k); if (v != null) was[k] = v; } return was; };
+const played = (d) => Object.keys(d).some(k => d[k] !== 'null' && ![KEYS.intro, KEYS.news, KEYS.side].includes(k)); // is there anything in it worth keeping?
+const size = (k) => JSON.stringify(k.data).length;
+function swap(data, schema, from = null) { // keep a copy of the progress there is now, then put data in its place. from: the slot data came out of, which the copy may have
+  let was = null, slot = null, before = null;
+  const put = (d) => { for (const k of progressKeys()) ls.removeItem(k); for (const k of progressKeys()) if (d[k] != null) ls.setItem(k, d[k]); };
   try {
-    for (const k of keys) { const v = ls.getItem(k); if (v != null) was[k] = v; }
-    ls.setItem(KEPT_KEY, JSON.stringify({ schema: SCHEMA, at: new Date().toISOString(), data: was })); // first the copy: with no room for it, nothing is erased
-    put(data); ls.setItem(SCHEMA_KEY, String(schema)); writes = false; return true; // an older copy goes through MIGRATE on the reload
-  } catch (e) { try { put(was); if (before == null) ls.removeItem(KEPT_KEY); else ls.setItem(KEPT_KEY, before); } catch (e2) {} return false; }
+    if (!mine()) return false; const now = progress(), kept = Save.kept;
+    if (played(now)) slot = from || KEPT_KEYS.find(s => !kept.some(k => k.slot === s)) || kept.sort((a, b) => size(a) - size(b))[0].slot;
+    was = now; if (slot) { before = ls.getItem(slot); ls.setItem(slot, JSON.stringify({ schema: SCHEMA, at: new Date().toISOString(), data: was })); } // first the copy: with no room for it, nothing is erased
+    put(data); ls.setItem(SCHEMA_KEY, String(schema)); if (from && !slot) ls.removeItem(from); writes = false; return true; // an older copy goes through MIGRATE on the reload
+  } catch (e) { try { if (was) put(was); if (slot) { if (before == null) ls.removeItem(slot); else ls.setItem(slot, before); } } catch (e2) {} return false; }
 }
 
 (function migrate() {
@@ -70,6 +90,6 @@ function swap(data, schema) { // keep a copy of the progress there is now, then 
     const data = {}; for (const k of Object.values(KEYS)) { const v = ls.getItem(k); if (v != null) data[k] = v; }
     if (Object.keys(data).length) ls.setItem(BACKUP_KEY, JSON.stringify({ schema: from, at: new Date().toISOString(), data }));
     for (let n = from + 1; n <= SCHEMA; n++) MIGRATE[n]?.();
-    ls.setItem(SCHEMA_KEY, String(SCHEMA));
+    ls.setItem(SCHEMA_KEY, String(SCHEMA)); ls.setItem(WRITER_KEY, me); seen = me; // a page still open with the old layout must not save over this
   } catch (e) { console.error('chess save.js: migration failed, old save left as it was', e); }
 })();

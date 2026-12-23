@@ -30,6 +30,7 @@ import { createNews } from './news.js';
 import { createSecret } from './secret.js';
 import { createPokes } from './poke.js';
 import { createScarf } from './scarf.js';
+import { createGuard } from './guard.js';
 
 const $ = (id) => document.getElementById(id), Q = new URLSearchParams(location.search);
 if (['lesson', 'free', 'game', 'side', 'quest', 'daily', 'run', 'train', 'skills', 'engine', 'time', 'hour', 'set', 'sky', 'intro', 'win', 'four', 'checkers', 'blackjack', 'cups', 'colors', 'chimes', 'story', 'stories', 'scarf'].some(f => Q.has(f))) Save.off();
@@ -65,7 +66,7 @@ function begin(m) {
   mode = m; if (m === 'vr') fly.stop(); sfx.start(); hall.sound.start(sfx.ctx); document.body.classList.toggle('playing', m === 'screen'); $('start').style.display = 'none'; ui.setVR(m === 'vr'); control.setMode(m); placed = false; if (m === 'screen') screen.frame(); else screen.tidy();
   const l = LESSONS.findIndex(x => x.id === Q.get('lesson')); if (Q.has('engine')) play.engineTest(); else if (Q.has('free')) play.free(); else if (Q.has('game')) play.match.open(true, Q.get('game'), { black: 'b', white: 'w' }[Q.get('side')]); else if (Q.has('win')) play.match.almost(Q.get('win') || 1, Q.has('again')); else if (Q.has('quest')) play.quest.begin(Q.get('quest')); else if (Q.has('daily')) { play.daily.pretend(+Q.get('daily') || 1); play.daily.open(); } else if (Q.has('run')) play.run.open(); else if (Q.has('train')) play.train.open(); else if (Q.has('skills')) play.skills.open(Q.get('skills')); else if (Q.has('four')) play.games.four.open(); else if (Q.has('checkers')) play.games.checkers.open(); else if (Q.has('blackjack')) play.games.jack.open(); else if (Q.has('cups')) play.games.cups.open(); else if (Q.has('colors')) play.games.colors.open(); else if (Q.has('chimes')) play.games.chimes.open(); else if (Q.has('story') || Q.has('stories')) play.storytime(Q.get('story'), Q.get('stories')); else if (l >= 0) play.lesson(l); else { play.menu(true); if (m === 'screen') fly.swoop(); }
 }
-function leave() { mode = 'menu'; fly.stop(); hall.sound.stop(); timers.length = 0; document.body.classList.remove('playing'); play.leave(); control.setMode('off'); ui.setVR(false); $('start').style.display = ''; screen.frame(); }
+function leave() { mode = 'menu'; fly.stop(); hall.sound.stop(); timers.length = 0; document.body.classList.remove('playing'); play.leave(); control.setMode('off'); ui.setVR(false); $('start').style.display = ''; screen.frame(); guard.look(); }
 // sit the player at the table: head at EYE, facing Old Tock (at the start, and when they recentre)
 const p = new THREE.Vector3(), f = new THREE.Vector3();
 function seat() { camera.getWorldDirection(f); const yaw = Math.atan2(-f.x, -f.z) - dolly.rotation.y; dolly.rotation.y = -yaw; p.copy(camera.position).applyAxisAngle(dolly.up, -yaw); dolly.position.copy(EYE).sub(p); dolly.position.y -= lift / 100; }
@@ -79,6 +80,7 @@ async function enterVR() {
 }
 $('btnVR').onclick = enterVR; $('btnScreen').onclick = () => begin('screen'); $('btnMenu').onclick = leave;
 const news = createNews({ save: Save, button: $('btnNews'), card: $('news'), start: $('start') });
+const guard = createGuard({ save: Save, ui, play, note: $('savenote'), mode: () => mode });
 if (navigator.xr) navigator.xr.isSessionSupported('immersive-vr').then(ok => { if (ok) { document.body.classList.remove('novr'); $('btnVR').disabled = false; $('xrnote').textContent = ''; } }).catch(() => {});
 if (matchMedia('(pointer: coarse)').matches) $('btnScreen').textContent = 'Play With Touch';
 
