@@ -131,11 +131,11 @@ Open **[hyphen8d.github.io/chess](https://hyphen8d.github.io/chess/)** and press
 
 <table>
 <tr>
-<td width="69%" valign="top">
+<td width="76%" valign="top">
 <img src="docs/images/headset.jpg" alt="The headset view: purple gloved hands over the board, one lifting a white knight, with Old Tock across the table.">
 <br><b>In a headset,</b> you sit at the table and your own hands wear purple leather gloves.
 </td>
-<td width="31%" valign="top">
+<td width="24%" valign="top">
 <img src="docs/images/phone.jpg" alt="The game on a phone held upright, with the board on top and the panel below.">
 <br><b>On a phone,</b> the panel moves under the board.
 </td>
