@@ -13,7 +13,7 @@ Free, with nothing to install and no account to make.
 
 [![Deploy to Pages](https://github.com/hyphen8d/chess/actions/workflows/deploy.yml/badge.svg)](https://github.com/hyphen8d/chess/actions/workflows/deploy.yml)
 
-[Meet Old Tock](#meet-old-tock) · [Features](#what-you-can-do) · [How To Play](#how-to-play) · [Under The Hood](#under-the-hood) · [What's New](CHANGELOG.md)
+[Meet Old Tock](#meet-old-tock) · [Features](#what-you-can-do) · [How To Play](#how-to-play) · [Under The Hood](#under-the-hood) · [Say Hello](#say-hello) · [What's New](CHANGELOG.md)
 
 </div>
 
@@ -183,7 +183,11 @@ Then open http://localhost:8000/. That covers the screen and touch versions. A h
 | [CHANGELOG.md](CHANGELOG.md) | What changed in every version |
 | [lib/README.md](lib/README.md) | The libraries, their versions and their licenses |
 
-Found a bug, or have an idea? [Open an issue](https://github.com/hyphen8d/chess/issues) and say which device you were on.
+## Say hello
+
+Questions, ideas, a bug, or a win you're proud of? Email **[matt@gial.co](mailto:matt@gial.co?subject=Chess%20With%20Old%20Tock)**. If something broke, say which device you were on.
+
+On GitHub already? You can also [open an issue](https://github.com/hyphen8d/chess/issues).
 
 ## Credits
 
