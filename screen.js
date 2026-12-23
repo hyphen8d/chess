@@ -3,6 +3,7 @@
 // face is drawn live in the panel's window (#face). Table View is the seat across from him, and the menus always use it.
 // The headset never comes through here, apart from tidy() putting the table back the way it was.
 //   const screen = createScreen({ renderer, scene, camera, dolly, tock, clock, play, ui, save, mode: () => 'screen' });
+//   low: () => metres of room to show under his chin in the panel's window, for something he wears there (scarf.js)
 //   screen.frame()   aim the camera (start, resize)      screen.layout()   the panel changed: aim again if it needs it
 //   screen.face()    draw the robot's face. Then true if the main picture is needed too      screen.gaze()   where he should look, or null
 import * as THREE from 'three';
@@ -13,7 +14,7 @@ const EDGE = SQ * 4.6, TALL = Y0 + 0.12; // the board with its frame, and room f
 const FIT = [[-EDGE, Y0, -EDGE], [EDGE, Y0, -EDGE], [-EDGE, Y0, EDGE], [EDGE, Y0, EDGE], [-SQ * 3.5, TALL, -SQ * 3.5], [SQ * 3.5, TALL, -SQ * 3.5]];
 const HEAD = [[-0.2, 1.13, -0.7], [0.2, 1.13, -0.7], [-0.2, 1.52, -0.7], [0.2, 1.52, -0.7]];
 
-export function createScreen({ renderer, scene, camera, dolly, tock, clock, play, ui, save, mode, fly }) {
+export function createScreen({ renderer, scene, camera, dolly, tock, clock, play, ui, save, mode, fly, low = () => 0 }) {
   const $ = (id) => document.getElementById(id), panel = $('card'), slot = $('face'), body = document.body.classList;
   const mug = new THREE.PerspectiveCamera(40, 1, 0.1, 60), v = new THREE.Vector3(); mug.position.set(0, 1.36, 0.35); mug.lookAt(0, 1.33, -0.7);
   const FACE = [0, 0.13, 0.14], REST = [1.275, -0.7]; let dy = 0, dz = 0, seen = 0; // when he leans or bows his head, the face's camera goes along with him, a little late, so nods still show
@@ -42,7 +43,7 @@ export function createScreen({ renderer, scene, camera, dolly, tock, clock, play
       camera.position.set(0, 1.62, 0.74); camera.lookAt(0, play.resting ? 1.03 : 0.98, -0.2); camera.setViewOffset(vw, vh, 0, 0, w, h); camera.updateProjectionMatrix(); play.closer.aim();
     }
     const r = body.contains('faced') ? slot.getBoundingClientRect() : null; window_ = r && r.width > 4 ? [r.left, r.top, r.width, r.height] : null;
-    if (window_) mug.position.set(0, 1.36, 0.35), fit(mug, HEAD, [0, 0, r.width, r.height], r.width, r.height); if (show) play.games.framed?.placed?.(vw, vh); key = now(); fly.aim();
+    if (window_) mug.position.set(0, 1.36, 0.35), fit(mug, HEAD.map(([x, y, z]) => [x, y < 1.3 ? y - low() : y, z]), [0, 0, r.width, r.height], r.width, r.height); if (show) play.games.framed?.placed?.(vw, vh); key = now(); fly.aim();
   }
   const now = () => [mode(), play.view, table, play.closer.on, panel.offsetWidth, panel.offsetHeight, panel.classList.contains('long')].join();
   function tidy() { clock.root.visible = mode() !== 'screen'; } // on a screen the panel has Hint and Take Back

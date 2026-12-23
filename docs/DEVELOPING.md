@@ -39,6 +39,7 @@ None of these save.
 - [`?cups=1`](https://hyphen8d.github.io/chess/?cups=1) opens Cups
 - [`?colors=1`](https://hyphen8d.github.io/chess/?colors=1) opens Colors
 - [`?chimes=1`](https://hyphen8d.github.io/chess/?chimes=1) opens Chimes
+- [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
 
 ## Run it locally
 
@@ -110,6 +111,7 @@ tray.js           captured pieces lined up beside the board
 tock.js           Old Tock: model, clock and gears, moods, reactions, carry(), which moves a piece with his hand, and wear(), which repaints him into another robot (on hold, unused)
 reactions.js      when Old Tock reacts: watching your hand, tension() for leaning in, drumming while he thinks, his lost queen. How it looks is in tock.js
 poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js
+scarf.js          his holiday scarf: the knitting, how it follows his head and body, and LAST, the last day he wears it
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
 rig.js            robot bones and telescoping arms with jointed hands: a whole robot in one draw call
 pieces.js         the four chess sets (SETS), createFlock(), which draws every piece in the scene with one draw call per kind, and coins
