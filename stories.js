@@ -11,7 +11,7 @@ import { TALES, HIM } from './tales.js';
 const V = (a) => new THREE.Vector3(...a), UP = V([0, 1, 0]), ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
 const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'], ALL = TALES.length, LAST = ALL - 1, DIM = 0.5, WARM = 0.4, EVERY = 2; // EVERY: games or trainings between two stories. On a test link the next one is always ready, the last one too
 
-export function createStories({ scene, camera, renderer, board, tock, ui, voice, sfx, hall, party, save, inVR, home, enter, menu, start, match, stage, page, plate }) {
+export function createStories({ scene, camera, renderer, board, tock, ui, voice, sfx, hall, party, shake, save, inVR, home, enter, menu, start, match, stage, page, plate }) {
   let S = { told: 0, since: 0, ...save.json('stories', {}) }, on = false, tale = null, lines = [], n = 0, asking = false, over = null, there = false, dim = 0, nudge = 0, bird = -1, hushed = false, age = 0;
   const champion = () => match().wins('zenith').won > 0 || !save.writing, next = () => (S.told < LAST || (S.told === LAST && champion()) ? S.told : -1);
   const test = !save.writing, need = () => (test ? 0 : S.told ? EVERY : 1), left = () => need() - S.since, fresh = () => (left() > 0 ? -1 : next()), keep = (o) => { S = { ...S, ...o }; save.set('stories', S); };
@@ -36,7 +36,7 @@ export function createStories({ scene, camera, renderer, board, tock, ui, voice,
 
   // ---- telling one. done(told) runs when it's over: told = he got to the end
   function tell(i, done) {
-    party.stop(); tale = TALES[i]; lines = tale.say.map((s, j) => (tale.earned && j === tale.say.length - 1 && champion() ? tale.earned : s)); over = done; n = -1; age = 0; asking = there = false; lens = Math.min(75, Math.max(20, camera.fov)); low = 0; const p = camera.position.clone(), q = camera.quaternion.clone();
+    party.stop(); shake.stop(); tale = TALES[i]; lines = tale.say.map((s, j) => (tale.earned && j === tale.say.length - 1 && champion() ? tale.earned : s)); over = done; n = -1; age = 0; asking = there = false; lens = Math.min(75, Math.max(20, camera.fov)); low = 0; const p = camera.position.clone(), q = camera.quaternion.clone();
     stage(true); on = true; nudge = 0; hall.sound.duck(0.45, 1.2); tock.react('nod'); ui.hide();
     if (!inVR()) { document.getElementById('card').classList.remove('long'); document.activeElement?.blur?.(); body.add('telling'); talk.prepend(say); ask.replaceChildren(); $('.name').textContent = tale.title; home(); camera.position.copy(p); camera.quaternion.copy(q); drift(HIM, 0.02); look(0); }
     step();
@@ -86,7 +86,7 @@ export function createStories({ scene, camera, renderer, board, tock, ui, voice,
     tap(e) { if (e?.target?.closest?.('#story button')) return; onward(); }, // e: a tap on the page. In the headset, a pinch
     gaze: () => (on && !inVR() ? (there ? face.position : camera.position) : null),
     update(dt) {
-      age += dt; if (nudge > 0 && ui.model?.buttons?.[0]?.story && !voice.talking && (nudge -= dt) <= 0) ui.say('Do you know, that reminds me of something.');
+      age += dt; if (nudge > 0 && !shake.on && ui.model?.buttons?.[0]?.story && !voice.talking && (nudge -= dt) <= 0) ui.say('Do you know, that reminds me of something.');
       if (bird >= 0) { bird += dt; const c = bird / 1.6; hall.pop(c < 1 ? ease(c * 6) * ease((1 - c) * 5) : 0); if (c >= 1) bird = -1; }
       if (!on && !dim) return; dim += ((on ? 1 : 0) - dim) * (1 - Math.exp(-dt * (on ? 1.6 : 3))); if (!on && dim < 0.01) dim = 0; if (!party.on || on) hall.stage(dim * DIM, 0, dim * WARM);
       if (!on) return; tock.tense = there ? 0.55 : 1; if (!inVR()) look(dt);

@@ -16,7 +16,7 @@ export function createAround({ renderer, camera, screen, play, mode }) {
   const go = make('button', 'btnAround', `<span class="ic">${iconSVG('eye')}</span><span class="t">Look Around</span>`), pad = make('div', 'around', '<p>Drag to look. Pinch to get closer.</p><button class="gold">Back To The Table</button>'), back = pad.querySelector('button'), tip = pad.querySelector('p');
   go.setAttribute('aria-label', 'Look Around'); if (matchMedia('(pointer: fine)').matches) tip.textContent = 'Drag to look. Scroll to get closer.';
   let on = false, yaw = 0, pitch = 0, lens = WIDE, k = 1; const want = { yaw: 0, pitch: 0, lens: WIDE }, from = { p: new THREE.Vector3(), q: new THREE.Quaternion(), lens: 0 }, q = new THREE.Quaternion(), turn = new THREE.Euler(0, 0, 0, 'YXZ');
-  const able = () => mode() === 'screen' && !!screen.room && play.view !== 'run' && !play.closer.on && !play.party.on && !play.stories.on && !body.contains('flying'); // not while Beat The Clock is counting
+  const able = () => mode() === 'screen' && !!screen.room && play.view !== 'run' && !play.closer.on && !play.party.on && !play.shake.on && !play.stories.on && !body.contains('flying'); // not while Beat The Clock is counting
 
   function open() {
     if (on || !able()) return; on = true; k = still.matches ? 1 : 0; from.p.copy(camera.position); from.q.copy(camera.quaternion); from.lens = clamp(camera.fov, CLOSE, 75);

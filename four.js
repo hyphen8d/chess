@@ -101,7 +101,7 @@ export function createFour({ scene, camera, renderer, board, ui, tock, sfx, spar
   }
   function end(l) {
     over = true; yours = false; const s = score(), kind = !l ? 'drawn' : l.who === 1 ? 'won' : 'lost', level = Math.max(0, Math.min(WOUND.length - 1, s.level + (kind === 'won' ? 1 : kind === 'lost' ? -1 : 0))), now = { ...s, [kind]: s[kind] + 1, level }; keep({ four: now }); won = l?.cells || []; opener = 3 - opener;
-    if (kind === 'won') { sfx.win(); tock.react('cheer'); tock.whirl(1.5); spin = 3; sparks.gears(18, 0.8); for (const i of won) sparks.burst(p.set(X(Math.floor(i / ROWS)), Y(i % ROWS), FRONT + 0.01), 14, 0.5, { life: 0.8, g: 0.6 }); } else if (l) { sfx.coin(2); tock.react('tip'); } else tock.react('nod');
+    if (kind === 'won') { sfx.win(); tock.react('cheer'); tock.whirl(1.5); spin = 3; sparks.gears(18, 0.8); for (const i of won) sparks.burst(p.set(X(Math.floor(i / ROWS)), Y(i % ROWS), FRONT + 0.01), 14, 0.5, { life: 0.8, g: 0.6 }); } else { if (l) sfx.coin(2); tock.react('nod'); }
     ui.say(pick(SAY[kind === 'won' ? 'won' : kind === 'lost' ? 'lost' : 'draw']));
     ui.show({ kicker: 'FOUR IN A ROW', title: kind === 'won' ? 'You Won!' : l ? 'Old Tock Wins' : 'Draw', tone: kind === 'won' ? 'win' : l ? 'him' : null, counts: [{ n: now.won, label: 'Your Wins' }, { n: now.lost, label: 'His Wins' }], body: [...(now.drawn ? [`Draws: ${now.drawn}.`] : []), ...(kind === 'won' && level > s.level ? ['He winds his springs one turn tighter.'] : [])], buttons: [{ label: 'Play Again', kind: 'gold', on: fresh }, { label: 'Other Games', icon: 'list', on: () => exit() }] });
   }

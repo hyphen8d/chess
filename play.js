@@ -23,6 +23,7 @@ import { createGames } from './games.js';
 import { createMachine } from './machine.js';
 import { createSkills } from './skills.js';
 import { createFresh } from './fresh.js';
+import { createShake } from './shake.js';
 import { createStories } from './stories.js';
 import { createPage, createPlate } from './storyboard.js';
 
@@ -35,12 +36,13 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   let match = null, quest = null, daily = null, run_ = null, train = null, skills = null, games = null, stories = null, learn = Save.json('learn', {}), view = 'none', at = { l: 0, s: 0 }, run = 0; // run: a new number whenever the view changes, so late timers can tell
   const stepsDone = (l) => l.steps.filter((_, i) => learn[l.id]?.[i] != null).length, done = (l) => stepsDone(l) === l.steps.length;
   const soon = (secs, fn) => { const r = run; later(secs, () => { if (r === run) fn(); }); };
-  const enter = (v) => { view = v; run++; train?.entered(v); match?.stop(); quest?.stop(); run_?.stop(); games?.stop(); closer.leave(); control.use(null); board.unmark(); tray.show(null); ui.took(null); board.sit('w'); party.stop(); trophies.home(); machine.hide(); board.root.visible = true; stories?.stop(); };
+  const enter = (v) => { view = v; run++; train?.entered(v); match?.stop(); quest?.stop(); run_?.stop(); games?.stop(); closer.leave(); control.use(null); board.unmark(); tray.show(null); ui.took(null); board.sit('w'); party.stop(); shake.stop(); trophies.home(); machine.hide(); board.root.visible = true; stories?.stop(); };
   const closer = createCloser({ scene, camera, dolly, board, control, ui, sfx, inVR, home });
   const machine = createMachine({ scene, sfx }); control.panels.push(machine); // his skill machine stands where the board does
   const tray = createTray(board.root), captured = (game, wait = 0.1) => { const g = view === 'game' || view === 'free' ? game : null; tray.show(g, wait); ui.took(g && { who: view === 'game' ? ['You', match.robot.name] : ['White', 'Black'], me: near, ...tray.list() }); }; board.onSync = captured;
   const reactions = createReactions({ tock, board, control, ui, sfx }), trophies = createTrophies({ scene, save: Save }), sparks = createSparks({ scene, renderer });
   const party = createCelebration({ scene, camera, board, tock, ui, sfx, hall, control, trophies, sparks, inVR, home, stage: (on) => { view = on ? 'won' : 'game'; } }); // 'won' is the seat across from him, also when you play on the Big Board
+  const shake = createShake({ camera, tock, ui, sfx, voice, control, inVR, home, stage: (on) => { if (on) view = 'won'; else if (view === 'won') view = 'game'; } }); // the hand he holds out when a game is over
   const glance = (s) => tock.lookAt(V(sqX(s), Y0, sqZ(s)));
   const START = () => { const m = {}; for (const row of new Chess().board()) for (const q of row) if (q) m[q.square] = q.color === 'w' ? q.type.toUpperCase() : q.type; return m; };
 
@@ -167,10 +169,10 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   }
 
   const book = createNotebook({ save: Save, engine, resting: () => ['menu', 'none', 'settings', 'lessons', 'lesson', 'ladder', 'trophies', 'quest', 'train', 'skills'].includes(view) }); // he reads your games when nothing else needs the engine
-  const parts = { board, ui, control, tock, sfx, engine, later, save: Save, inVR, rulesFor, apply, enter, menu, closer, reactions, party, trophies, book, train: () => train, stories: () => stories, practise: (...a) => quest.practise(...a) }; match = createMatch(parts); quest = createQuest({ ...parts, run: () => run_ }); daily = createDaily({ ...parts, quest }); run_ = createRun({ ...parts, quest, clock }); train = createTrain({ ...parts, quest, match, start: START, skills: () => skills, stage: (on) => { view = on ? 'trained' : 'game'; } }); skills = createSkills({ ...parts, quest, machine });
+  const parts = { board, ui, control, tock, sfx, engine, later, save: Save, inVR, rulesFor, apply, enter, menu, closer, reactions, party, shake, trophies, book, train: () => train, stories: () => stories, practise: (...a) => quest.practise(...a) }; match = createMatch(parts); quest = createQuest({ ...parts, run: () => run_ }); daily = createDaily({ ...parts, quest }); run_ = createRun({ ...parts, quest, clock }); train = createTrain({ ...parts, quest, match, start: START, skills: () => skills, stage: (on) => { view = on ? 'trained' : 'game'; } }); skills = createSkills({ ...parts, quest, machine });
   games = createGames({ ...parts, scene, camera, renderer, sparks, hall, soon });
   { const page = createPage({ scene, sfx }), plate = createPlate({ scene, sfx }); let was = view; control.panels.push(page, plate);
     stories = createStories({ ...parts, scene, camera, renderer, voice, hall, home, start: START, match: () => match, page, plate, stage: (on) => { if (on) was = view; view = on ? 'story' : was; } }); }
-  const play = { menu, stories, storytime(one, told) { stories.pretend(one == null ? +told || 12 : one - 1); stories.open(); if (one != null) stories.again(Math.min(11, Math.max(0, one - 1))); }, games, knock: () => games.knock(play.resting), get resting() { return RESTING.has(view); }, settings, tray, closer, reactions, party, trophies, sparks, book, lessons, lesson, free, match, quest, questCheck, daily, dailyCheck, run: run_, train, skills, engineTest, leave() { enter('none'); ui.hide(); }, frame: null, game: null, speed: null, get view() { return view; }, get at() { return at; }, get learn() { return learn; } };
+  const play = { menu, stories, storytime(one, told) { stories.pretend(one == null ? +told || 12 : one - 1); stories.open(); if (one != null) stories.again(Math.min(11, Math.max(0, one - 1))); }, games, knock: () => games.knock(play.resting), get resting() { return RESTING.has(view); }, settings, tray, closer, reactions, party, shake, trophies, sparks, book, lessons, lesson, free, match, quest, questCheck, daily, dailyCheck, run: run_, train, skills, engineTest, leave() { enter('none'); ui.hide(); }, frame: null, game: null, speed: null, get view() { return view; }, get at() { return at; }, get learn() { return learn; } };
   return play;
 }

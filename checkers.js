@@ -86,7 +86,7 @@ export function createCheckers({ scene, board, ui, control, tock, sfx, sparks, s
   }
   function end(side) {
     over = true; control.use(null); board.trail([]); const s = score(), kind = side > 0 ? 'won' : side < 0 ? 'lost' : 'drawn', level = Math.max(0, Math.min(WOUND.length - 1, s.level + side)), now = { ...s, [kind]: s[kind] + 1, level }; opener = -opener; keep({ score: now, game: null, opener });
-    if (side > 0) { sfx.win(); tock.react('cheer'); tock.whirl(1.5); sparks.gears(18, 0.8); sparks.burst(p.set(0, Y0 + 0.1, 0), 80, 0.9, { life: 1, g: 0.6 }); } else if (side) { sfx.coin(2); tock.react('tip'); } else tock.react('nod'); ui.say(side > 0 ? pick(SAY.won) : side ? pick(SAY.end) : SAY.draw);
+    if (side > 0) { sfx.win(); tock.react('cheer'); tock.whirl(1.5); sparks.gears(18, 0.8); sparks.burst(p.set(0, Y0 + 0.1, 0), 80, 0.9, { life: 1, g: 0.6 }); } else { if (side) sfx.coin(2); tock.react('nod'); } ui.say(side > 0 ? pick(SAY.won) : side ? pick(SAY.end) : SAY.draw);
     ui.show({ kicker: 'CHECKERS', title: side > 0 ? 'You Won!' : side ? 'Old Tock Wins' : 'Draw', tone: side > 0 ? 'win' : side ? 'him' : null, counts: [{ n: now.won, label: 'Your Wins' }, { n: now.lost, label: 'His Wins' }], body: [...(now.drawn ? [`Draws: ${now.drawn}.`] : []), ...(side > 0 && level > s.level ? ['He winds his springs one turn tighter.'] : [])], buttons: [{ label: 'Play Again', kind: 'gold', on: fresh }, { label: 'Other Games', icon: 'list', on: () => exit() }] });
   }
   function begin(was) { turn++; g = was?.g || start(); who = was?.who || opener; opener = was?.opener || opener; quiet = was?.quiet || 0; path = []; past = []; last = []; over = false; lay(); }

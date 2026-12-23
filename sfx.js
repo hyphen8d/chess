@@ -22,6 +22,8 @@ export function createSfx() {
     drum() { knock(620 + Math.random() * 160, 0, 0.035, 0.16, 3); tone(240, 0, 0.03, 0.03, 'triangle', 190); }, // one of his fingers on the table
     slap() { knock(300, 0, 0.12, 0.6, 1.5); tone(120, 0, 0.12, 0.25, 'triangle', 80); },
     bell() { [[1, 1.5, 0.2], [2.76, 0.7, 0.09], [5.4, 0.3, 0.05]].forEach(([k, len, vol]) => tone(1320 * k, 0, len, vol)); knock(3200, 0, 0.02, 0.4, 4); }, // the brass bell on the table (colors.js)
+    clasp() { knock(330, 0, 0.09, 0.55, 1.2); knock(760, 0.01, 0.05, 0.2, 2); tone(140, 0, 0.1, 0.16, 'triangle', 100); }, // a glove in a brass hand (shake.js)
+    wind() { for (let i = 0; i < 4; i++) knock(1700 + i * 130, i * 0.045, 0.02, 0.16, 6); }, // his key, a few clicks
     click() { tone(660, 0, 0.05, 0.1, 'triangle'); },
   };
 }

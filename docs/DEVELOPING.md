@@ -104,6 +104,7 @@ flyby.js          the way in on a screen: the slow drift round the hall behind t
 news.js           the What's New card on the start page, and its lines (NEWS): about ten short ones a version
 news-voice.jpg    its picture for Beta 3
 celebrate.js      what happens when you win: the order of the show, the falling king, the fist bump, and praise(), the true kind word after a loss
+shake.js          the handshake when a game is over: your glove on a screen, your own hand in the headset. MEET is where the hands meet
 sparks.js         gold sparks, fireworks and falling gears (two draw calls, only while they're in the air)
 fanfare.js        the sounds of a win, each from its own place in the hall
 trophies.js       a trophy for each level over the fireplace, and the engraving
