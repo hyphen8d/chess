@@ -41,6 +41,8 @@ None of these save.
 - [`?colors=1`](https://hyphen8d.github.io/chess/?colors=1) opens Colors
 - [`?chimes=1`](https://hyphen8d.github.io/chess/?chimes=1) opens Chimes
 - [`?recall=7`](https://hyphen8d.github.io/chess/?recall=7) starts a game with one of his lines about past games (1 to 44), with made-up numbers
+- [`?help=1`](https://hyphen8d.github.io/chess/?help=1) opens How It Works (`?help=trouble` one page: moving, game, menu, settings, progress, trouble)
+- [`?pointers=1`](https://hyphen8d.github.io/chess/?pointers=1) Old Tock points out buttons as if you had never played
 - [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
 
 ## Run it locally
@@ -107,6 +109,8 @@ news.js           the What's New card on the start page, and its lines (NEWS): a
 news-voice.jpg    its picture for Beta 3
 news-story.jpg    its picture for Beta 4
 celebrate.js      what happens when you win: the order of the show, the falling king, the fist bump, and praise(), the true kind word after a loss
+help.js           How It Works, behind Help on the menu: its six pages (PAGES), with words for touch, mouse and headset
+pointers.js       the buttons Old Tock points out, once each: when (after how long, and what has to be true) and what he says (POINTS)
 shake.js          the handshake when a game is over: your glove on a screen, your own hand in the headset. MEET is where the hands meet
 sparks.js         gold sparks, fireworks and falling gears (two draw calls, only while they're in the air)
 fanfare.js        the sounds of a win, each from its own place in the hall
@@ -143,7 +147,7 @@ ambience.js       clock ticks and the music box
 kit.js            shape and texture helpers, bake() merges a model into a few draw calls
 engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest(). WAIT sets how long anyone waits for it: after that think() fails, stuck is true, and the caller goes on without it
 sfx.js            WebAudio wood clicks, coins and chimes
-save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
+save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:shown, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
 copy.js           My Progress in Settings: Save A Copy and Load A Copy. The file is a PNG with the progress in a part of its own (toCk), because the Quest's browser has trouble reading picked .json files
 guard.js          says so when progress can't be saved, or when another window has saved since (chess:writer)
 fresh.js          Start Fresh, in My Progress: asks twice, resets all progress on this device and keeps up to three copies (chess:kept, chess:kept2, chess:kept3) for Bring It Back

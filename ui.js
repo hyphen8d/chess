@@ -4,6 +4,7 @@
 //   tiles: big choices with a picture: [{ label, sub, icon | badge, state, kind, tick, on }] (no `on` = can't be pressed yet)
 //   hero: one big gold choice above the tiles: { label, sub, icon, on }   plan: steps to follow: [{ label, sub, icon, state: 'done' | 'now' }]   goal: one thing to remember: { label, sub, icon }
 //   rows:  settings: [{ label, icon, options: [{ label, sel, on }] }] or [{ label, icon, value, level, less, more }] (level 0 to 4)
+//   long: true, for a page of many tips (help.js): packed closer, and the whole page on an upright iPad or phone
 //   tone, icon, match, counts, bank, tips: the brass plate and the number wheels, all explained in brass.js
 // *stars* in body and say() put the words worth noticing in color: 'You have *35* brass gears.' Use it sparingly, about one a line. Nothing else shows or hears the stars.
 // Everything that can be pressed has one number, in this order: buttons, tiles, rows, hero. press(i), ray().i and heat(i) use it.
@@ -90,7 +91,7 @@ export function createUI({ scene, card: el, bubble: bel, onPress, onSay, onLayou
   }
   const spell = (e, s, on = false) => { for (const [t, k] of runs(s, on)) { const b = k ? document.createElement('b') : null; if (b) { b.className = 'key'; b.textContent = t; } e.append(b || t); } return on !== odd(s); };
   function html() {
-    const m = model, keep = main.scrollTop, same = el.dataset.title === m.title; main.innerHTML = acts.innerHTML = lost.innerHTML = ''; el.dataset.title = m.title; el.classList.toggle('long', !!m.hero || !!m.plan || !!m.rows || m.tiles?.length > 3);
+    const m = model, keep = main.scrollTop, same = el.dataset.title === m.title; main.innerHTML = acts.innerHTML = lost.innerHTML = ''; el.dataset.title = m.title; el.classList.toggle('tight', !!m.long); el.classList.toggle('long', !!m.long || !!m.hero || !!m.plan || !!m.rows || m.tiles?.length > 3);
     const add = (tag, cls, text, to = main) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; to.appendChild(e); return e; }, pic = (to, svg, cls = 'ic') => { const e = add('span', cls, '', to); e.innerHTML = svg; return e; };
     brassHTML(m, main, { add, pic, spell });
     if (m.goal) { const e = add('div', 'goal'); pic(e, iconSVG(m.goal.icon || 'target')); const t = add('div', '', '', e); add('b', '', m.goal.label, t); if (m.goal.sub) add('small', '', m.goal.sub, t); }

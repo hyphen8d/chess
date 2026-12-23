@@ -12,6 +12,10 @@
 // It can also have better and fixed lists, like Beta 2.
 // pic: a small picture for the version's biggest change, 760 x 340. A new picture needs a new file name, or browsers show the old one.
 export const NEWS = [
+  { version: '1.0', building: true,
+    new: [
+      ['help', 'Not sure what a button does?', 'Press Help on the menu.'],
+    ] },
   { version: 'RC 1.0', date: 'December 2026',
     new: [
       ['recall', 'Old Tock remembers your games.', 'Play a few, and listen as a new one begins.'],
