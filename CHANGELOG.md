@@ -6,8 +6,17 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 *Being built.*
 
+### New
+
+- **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
+
+### Better
+
+- **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
+
 ### Fixed
 
+- **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
 - **Old Tock always moves.** If his chess engine can't load or stops answering, he says so, plays simple moves, and goes back to his real strength once it works again. Hints, reviews and puzzles no longer wait forever either.
 - **While he looks at your move,** the panel says he is thinking, and Hint no longer trips over the piece you just moved.
 - **The start card tells you** when the game can't load or is slow, with a **Try Again** button.
