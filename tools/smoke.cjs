@@ -494,9 +494,10 @@ function check(name, t) {
     if (mine('lessons')) {
       // a newcomer's gold button is Lessons; finished lessons keep their ticks beside the How To Win lesson, which plays through; a stalemate is explained
       const name = 'lessons', old = { rook: [2, 4, 4], bishop: [2, 4, 4], queen: [2, 4, 5], knight: [2, 4, 5], king: [3, 1, 1], pawn: [3, 4, 1], special: [1, 1, 1] }, hero = () => { window.__chess.play.menu(); return window.__chess.ui.model.hero.label; };
-      console.log(name); const n = await open(browser, base, ''), t = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:learn': JSON.stringify(old), 'chess:wins': '{"tock":{"won":1,"lost":0,"drawn":0}}' } });
+      console.log(name); const still = async (o) => { await o.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await o.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); return o; }; // the first page stops drawing before the second opens, or a slow machine can't load it in time
+      const n = await still(await open(browser, base, '')), t = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:learn': JSON.stringify(old), 'chess:wins': '{"tock":{"won":1,"lost":0,"drawn":0}}' } });
       try {
-        for (const p of [n.page, t.page]) { await p.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await p.evaluate(() => { window.__chess.renderer.render = () => {}; }); await p.click('#btnScreen'); }
+        await still(t); for (const p of [n.page, t.page]) await p.click('#btnScreen');
         const first = [await n.page.evaluate(hero), await n.page.evaluate(() => window.__chess.ui.model.tiles.map(x => x.label).join()), await t.page.evaluate(hero)].join(' ');
         first === 'Lessons Play,Challenges,Train Train' ? ok('Lessons is the gold button for a newcomer, Train for everyone else') : fail(`${name}: first menu ${first}`);
         const ticks = await t.page.evaluate(() => { window.__chess.play.lessons(); return window.__chess.ui.model.tiles.filter(x => !x.tick).map(x => x.label).join(); });
