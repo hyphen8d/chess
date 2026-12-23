@@ -87,7 +87,7 @@ Shrink down, stand on the board behind any piece, and see every square it attack
 
 ### Learn every piece
 
-Seven short lessons cover the rook, bishop, queen, knight, king and pawn, then the special moves: castling, en passant and promotion. Collect the coins in as few moves as you can. Do them in any order, and skip what you know.
+Eight short lessons cover the rook, bishop, queen, knight, king and pawn (promotion too), how to win with checkmate (and not slip into stalemate), and the special moves: castling and en passant. Collect the coins in as few moves as you can. Do them in any order, and skip what you know.
 
 ### Win in style
 

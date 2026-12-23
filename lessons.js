@@ -1,11 +1,16 @@
-// Chess Quest: the piece refresher. Seven short lessons of three steps each, all played on the board.
+// Chess Quest: the lessons. Seven on how the pieces move and one on winning (check, checkmate, stalemate), three to five steps each, all played on the board.
 // Two kinds of step:
 //   coins:  one white piece alone collects every coin. { at, coins, own?: pieces of yours in the way }
 //   moves:  a real position (lib/chess.js rules) where one kind of move is the answer.
-//           { fen, ok(move), hint, hide?: don't show legal squares, wrong?(from, to, game) -> what Tock says }
+//           { fen, ok(move), hint, hide?: don't show legal squares, wrong?(from, to, game) -> what Tock says,
+//             miss?(game) -> what he says after a legal move that isn't the answer }
+// Progress is saved by lesson id and step number (chess:learn), so never add a step to a lesson that is out: it would take its tick away. Make a new lesson.
 // lessonCheck() at the bottom proves every step can be solved; the smoke test runs it.
 import { Chess } from './lib/chess.js';
 import { FILES } from './board.js';
+
+const MATE = (m) => m.san.endsWith('#');
+const CHECKED = (g) => g.isStalemate() ? 'Stalemate! He can\'t move, but he is not in check. That is a draw. Try again.' : g.inCheck() ? 'Check, but he has a way out. Try again.' : 'He is not in check yet. Try again.';
 
 export const LESSONS = [
   { id: 'rook', name: 'Rook', say: 'Rooks run in straight lines, as far as they like.', steps: [
@@ -23,7 +28,7 @@ export const LESSONS = [
   { id: 'knight', name: 'Knight', say: 'Two squares, then one to the side. Knights hop over anything.', steps: [
     { at: 'b1', coins: ['c3', 'e4'], title: 'The L Shape' },
     { at: 'g1', coins: ['f3', 'g5', 'e6', 'c5'], own: ['f2', 'g2', 'h2', 'e2'], title: 'Hop The Wall', say: 'Boxed in? Not a knight.' },
-    { at: 'd4', coins: ['d5', 'e4'], title: 'So Close, So Far', say: 'Right next door is the hardest place for a knight to reach.' }] },
+    { at: 'd4', coins: ['d5', 'e4'], title: 'So Close, So Far', say: 'Right next door, but a knight needs *three* hops to get there.' }] },
   { id: 'king', name: 'King', say: 'One step in any direction, but never into danger.', steps: [
     { at: 'e1', coins: ['e2', 'f3', 'g2'], title: 'One Step' },
     { fen: '4k3/8/8/8/8/5b2/r7/4K3 w - - 0 1', title: 'Danger Squares', body: ['Step to the only safe square.'], hide: true, ok: () => true, hint: 'The rook covers the whole row above you. Which square does the bishop miss?', wrong: 'guard' },
@@ -32,6 +37,12 @@ export const LESSONS = [
     { at: 'e2', coins: ['d5', 'e6'], title: 'Walk And Grab', say: 'A pawn can\'t take what is straight ahead. Only diagonals.' },
     { at: 'c2', coins: ['d3', 'e4', 'd5', 'c6'], title: 'Staircase' },
     { fen: '8/3P1k2/8/8/8/8/8/4K3 w - - 0 1', title: 'Reach The End', body: ['A pawn that crosses the board becomes a new piece. Pick one.'], ok: (m) => m.flags.includes('p'), hint: 'Push the pawn to the last row.' }] },
+  { id: 'mate', name: 'How To Win', icon: 'target', say: 'The goal of chess is to trap the enemy king. First, attack him. That is *check*.', steps: [
+    { fen: '4k3/8/8/8/8/8/8/R5K1 w - - 0 1', title: 'Say Check', body: ['Attack the black king with your rook.'], ok: (m) => m.san.endsWith('+'), hint: 'Rooks attack in straight lines. Which square lines up with the king?', done: 'Check! He must deal with it at once.' },
+    { fen: '6k1/8/8/8/8/8/4BPPP/3r2K1 w - - 0 1', title: 'Get Out Of Check', body: ['Now *you* are in check, and your king has nowhere to go.', 'Block the rook, or take it.'], say: 'Three ways out of check: move away, block, or capture.', ok: () => true, hint: 'Your bishop can do both jobs.', wrong: 'guard', done: 'Safe again. If there is no way out, the game is over.' },
+    { fen: '4k3/R7/8/8/8/8/8/1R4K1 w - - 0 1', title: 'Checkmate', body: ['Check, with no way out, is *checkmate*. You win!', 'Find it with your rooks.'], say: 'One rook already shuts him in. Bring the other.', ok: MATE, miss: CHECKED, hint: 'The rook on a7 guards the row in front of him. Attack him along his own row with the other one.', done: 'Checkmate! We never take the king. Trapping him wins the game.' },
+    { fen: '5rk1/5pp1/8/7Q/8/3B4/8/6K1 w - - 0 1', title: 'Bring A Friend', body: ['Put your queen right next to the king, where he can\'t take her.', 'It is checkmate in one move.'], say: 'A queen beside the king needs a friend to guard her.', ok: MATE, miss: CHECKED, hint: 'Your bishop looks all the way to h7.', done: 'Checkmate! He can\'t take her, because your bishop is guarding.' },
+    { fen: '7k/5K2/8/8/8/8/2Q5/8 w - - 0 1', title: 'Mind The Stalemate', body: ['No legal move, but *not* in check? That is stalemate: a draw.', 'Give checkmate instead.'], say: 'Careful when you are winning. A trapped king must also be in check.', ok: MATE, miss: CHECKED, hint: 'Your queen has to attack him, and he must have no way out. Try the h-file, or right beside him with your king as her guard.', done: 'Checkmate, not stalemate. Now you know how to win!' }] },
   { id: 'special', name: 'Special Moves', say: 'Three rules people forget. Let us wind them back up.', steps: [
     { fen: 'r3k2r/pppq1ppp/2npbn2/2b1p3/2B1P3/2NPBN2/PPPQ1PPP/R3K2R w KQkq - 0 1', title: 'Castle Short', body: ['Tuck your king behind the pawns.', 'Move him two squares toward the near rook.'], ok: (m) => m.san.startsWith('O-O') && !m.san.startsWith('O-O-O'), hint: 'Pick up the king, not the rook. Two squares to the right.', done: 'The rook hops over. Neither piece may have moved before.' },
     { fen: '2kr3r/pppq1ppp/2n2n2/2b1p3/6b1/2NPBN2/PPPQPPBP/R3K2R w KQ - 0 1', title: 'Castle Long', body: ['Now go the other way.', 'Two squares toward the far rook.'], ok: (m) => m.san.startsWith('O-O-O'), hint: 'King again, two squares to the left.', done: 'You can\'t castle out of check, or through it.' },

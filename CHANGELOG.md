@@ -6,14 +6,20 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 *Being built.*
 
+### New
+
+- **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
+
 ### Better
 
+- **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
 - **The start card** says it plainly: free, no ads, no accounts, and your progress stays on your device. Credits are one tap away.
 - **Sharing the game's address** in a message shows a picture of Old Tock at his table.
 - **Old Tock says hello,** instead of "Good evening" in the middle of the day.
 
 ### Fixed
 
+- **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
 - **A draw after fifty quiet moves each** now says so. It used to say "Nobody can win from here", even to a player who was winning.
 - **On an upright iPad or a phone,** notes on the panel are no longer cut off, and the menu fits an iPad on its side with a game waiting.
 

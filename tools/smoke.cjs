@@ -23,7 +23,7 @@ const PARTS = [
   ['game'],
   ['secret', 'scarf'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
-  ['notebook', 'train', 'skills', 'pokes'],
+  ['notebook', 'train', 'skills', 'pokes', 'lessons'],
 ];
 const PART = process.argv[2];
 if (PART && !PARTS.some((_, i) => PART === `${i + 1}/${PARTS.length}`)) { console.error(`unknown part ${PART}: there are ${PARTS.length} (see PARTS)`); process.exit(1); }
@@ -489,6 +489,24 @@ function check(name, t) {
         !missed.length && /\d:\d\d/.test(time) && /whiskers|mustache|unwound/.test(swat) && acted && small && !busy && vr.point && !vr.before && vr.push && !vr.game ? ok('poking Old Tock: every part answers a tap, he swats, pointing and a fingertip work in the headset, never during a game') : fail(`${name}: ${JSON.stringify([missed, time, swat, acted, small, busy, vr])}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
+    }
+    if (mine('lessons')) {
+      // a newcomer's gold button is Lessons; finished lessons keep their ticks beside the How To Win lesson, which plays through; a stalemate is explained
+      const name = 'lessons', old = { rook: [2, 4, 4], bishop: [2, 4, 4], queen: [2, 4, 5], knight: [2, 4, 5], king: [3, 1, 1], pawn: [3, 4, 1], special: [1, 1, 1] }, hero = () => { window.__chess.play.menu(); return window.__chess.ui.model.hero.label; };
+      console.log(name); const n = await open(browser, base, ''), t = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:learn': JSON.stringify(old), 'chess:wins': '{"tock":{"won":1,"lost":0,"drawn":0}}' } });
+      try {
+        for (const p of [n.page, t.page]) { await p.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await p.evaluate(() => { window.__chess.renderer.render = () => {}; }); await p.click('#btnScreen'); }
+        const first = [await n.page.evaluate(hero), await n.page.evaluate(() => window.__chess.ui.model.tiles.map(x => x.label).join()), await t.page.evaluate(hero)].join(' ');
+        first === 'Lessons Play,Challenges,Train Train' ? ok('Lessons is the gold button for a newcomer, Train for everyone else') : fail(`${name}: first menu ${first}`);
+        const ticks = await t.page.evaluate(() => { window.__chess.play.lessons(); return window.__chess.ui.model.tiles.filter(x => !x.tick).map(x => x.label).join(); });
+        ticks === 'How To Win' ? ok('finished lessons keep their ticks') : fail(`${name}: without a tick: ${ticks}`);
+        const go = async (a, b) => { await t.page.waitForFunction(() => window.__chess.control.game, null, { timeout: 20000 }); await t.page.evaluate(([a, b]) => { window.__chess.control.tap(a); window.__chess.control.tap(b); }, [a, b]); }, press = (b) => t.page.click(`#card button >> text="${b}"`), won = (s) => t.page.waitForFunction((s) => window.__chess.ui.model.title === s, s, { timeout: 20000 }), said = () => t.page.evaluate(() => document.getElementById('say').textContent);
+        await press('How To Win'); for (const [a, b] of [['a1', 'a8'], ['e2', 'd1'], ['b1', 'b8'], ['h5', 'h7']]) { await go(a, b); await won('Got It'); await press('Next'); }
+        await go('c2', 'g6'); const stale = await said(); await t.page.waitForFunction(() => window.__chess.board.things.c2, null, { timeout: 20000 }); await go('c2', 'h2'); await won('Lesson Done');
+        const kept = await t.page.evaluate(() => localStorage.getItem('chess:learn'));
+        /^Stalemate!/.test(stale) && kept === JSON.stringify({ ...old, mate: [1, 1, 1, 1, 1] }) ? ok('the How To Win lesson plays through, explains a stalemate and is saved beside the rest') : fail(`${name}: ${stale} ${kept}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, n); check(name, t); await n.page.close(); await t.page.close();
     }
     if (mine('scarf')) {
       // Old Tock's holiday scarf: on through his last day, off the moment the next one starts, and light enough for the headset
