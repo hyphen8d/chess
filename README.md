@@ -222,7 +222,7 @@ Old Tock stands on the shoulders of some generous people:
 - **[Natural Earth](https://www.naturalearthdata.com/)** for the coastlines on the globe (public domain)
 - **[Lilita One](https://fonts.google.com/specimen/Lilita+One)** by Juan Montoreano, the lettering (SIL Open Font License)
 
-These keep their own licenses. The rest of the game doesn't have one yet, so please ask before reusing it.
+These keep their own licenses. Everything else, Old Tock included, is all rights reserved: play all you like, and please ask before reusing any of it. The details are in [LICENSE](LICENSE).
 
 <div align="center">
 <br>

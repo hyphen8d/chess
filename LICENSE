@@ -1,0 +1,26 @@
+Chess With Old Tock
+Copyright (c) 2026 Matthew (hyphen8d on GitHub). All rights reserved.
+
+You are welcome to play the game, free, at https://hyphen8d.github.io/chess/,
+and to read the code here.
+
+Everything else needs permission first. Please don't copy, change, publish or
+sell the code, the art, the stories, the words, or the character Old Tock
+without asking: matt@gial.co. GitHub's own terms still let people view and
+fork this repository on GitHub, and nothing here takes away rights the law
+gives you.
+
+The game is provided as it is, without warranty of any kind.
+
+Not covered by the above: parts made by other people. They keep their own
+licenses, and you may use them as those licenses say:
+
+  three.js              MIT                        lib/three/LICENSE
+  chess.js              BSD-2-Clause               lib/chess.LICENSE.txt
+  Stockfish.js          GPL-3.0                    lib/stockfish/Copying.txt
+  WebXR hand model      MIT                        lib/hand.LICENSE.txt
+  Lilita One (font)     SIL Open Font License 1.1  assets/lilita-one.OFL.txt
+  Lichess puzzles       CC0 (public domain)        the positions in puzzles.js
+  Natural Earth         public domain              the coastlines in globe.js
+
+Versions and links to their source are in lib/README.md.
