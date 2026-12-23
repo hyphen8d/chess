@@ -15,6 +15,7 @@ export const NEWS = [
   { version: 'Beta 4', building: true,
     new: [
       ['ring', 'Something new rings in the hall.', 'Old Tock says his secret has grown.'],
+      ['hour', 'Listen at the top of the hour.', 'One old clock has something to say.'],
     ] },
   { version: 'Beta 3', date: 'December 2026', pic: 'news-voice.jpg', alt: 'Old Tock saying Good evening!',
     new: [

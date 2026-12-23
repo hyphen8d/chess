@@ -30,6 +30,7 @@ None of these save.
 - [`?train=1`](https://hyphen8d.github.io/chess/?train=1) opens a training
 - [`?skills=1`](https://hyphen8d.github.io/chess/?skills=1) opens the skill machine (`?skills=fork` one gear: free, escape, save, fork, mate, pin, trick)
 - [`?time=night`](https://hyphen8d.github.io/chess/?time=night) sets the time of day in the hall (day, night, auto; add `&hour=21` to auto to pretend it's 9 PM); add `&sky=1` for a shooting star every few seconds at night
+- [`?strike=10`](https://hyphen8d.github.io/chess/?strike=10) lets you hear the top of the hour: every clock is 12 seconds before ten when you start playing (0 to 23). Go back to the menu page and in again to hear it once more. Works with the other links, like `?strike=10&game=1`
 - [`?set=marble`](https://hyphen8d.github.io/chess/?set=marble) shows a chess set (wood, marble, robot, holo)
 - [`?intro=1`](https://hyphen8d.github.io/chess/?intro=1) plays the full swoop into the seat every time
 - [`?win=3`](https://hyphen8d.github.io/chess/?win=3) puts you one move from beating that level for the first time (1 to 6; play queen takes f7; add `&again=1` for the shorter celebration of a later win)
@@ -128,12 +129,13 @@ dad.jpg           the painting of Dad in a top hat
 outside.js        the view from the windows (one shader): sky, clouds, city lights; day and night
 skylight.js       light through the glass roof, shooting stars
 ambience.js       clock ticks and the music box
+hour.js           the top of the hour: the grandfather clock's tune (TUNE), the strokes, the lamps, his glance and the cuckoo
 kit.js            shape and texture helpers, bake() merges a model into a few draw calls
 engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest()
 sfx.js            WebAudio wood clicks, coins and chimes
 save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
 fresh.js          Start Fresh in Settings: asks twice, resets all progress on this device and keeps one copy (chess:kept) for Bring It Back
-daynight.js       is it day or night, by the device's own clock and the time of year
+daynight.js       is it day or night, by the device's own clock and the time of year. now() is the time on every clock in the hall
 version.js        the version shown on the start card
 assets/           Lilita One, the font of the headings and buttons
 lib/              three.js (MIT), chess.js (rules, BSD-2) and Stockfish 19 lite (engine, GPL-3.0), with licences; see lib/README.md

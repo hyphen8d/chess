@@ -14,12 +14,13 @@ const RHYTHM = [[0, 1, 2], [0, 1.5, 2], [0, 2], [0, 1], [0.5, 1, 2], [0]];
 export function createAmbience(spots) {
   let ctx = null, main = null, on = false, bus = {}, mood = MOOD.day, nextBar = 0, bar = 0, tune = [], step = 7, nextTick = 0, wet = null; const level = {}, f = new THREE.Vector3(), up = new THREE.Vector3();
   const gain = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, R = () => Math.random() * 2 - 1;
+  const bells = () => (level.clocks ? 0.36 * level.clocks ** 0.6 : 0); // the strike of the hour follows Clocks too, but less steeply than the soft ticks do
   const loud = (k) => (level[k] / 4) ** 1.4 * LOUD[k];
   const glide = (g, v, s) => g.gain.setTargetAtTime(v, ctx.currentTime, s);
   function place(p, to, ref) { const n = ctx.createPanner(); n.panningModel = 'HRTF'; n.distanceModel = 'inverse'; n.refDistance = ref; n.rolloffFactor = 0.8; if (n.positionX) { n.positionX.value = p.x; n.positionY.value = p.y; n.positionZ.value = p.z; } else n.setPosition(p.x, p.y, p.z); n.connect(to); return n; }
   function build() {
     main = gain(0, ctx.destination); for (const k in LOUD) bus[k] = gain(loud(k), main);
-    bus.tick = place(spots.clock, bus.clocks, 3);
+    bus.tick = place(spots.clock, bus.clocks, 3); bus.bells = gain(bells(), main);
     const n = ctx.createBuffer(1, Math.floor(ctx.sampleRate * 0.06), ctx.sampleRate), nd = n.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = R(); bus.noise = n;
     // a hall's echo for the music box
     const len = Math.floor(ctx.sampleRate * 2.4), ir = ctx.createBuffer(2, len, ctx.sampleRate); for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let y = 0; for (let i = 0; i < len; i++) { y += (R() - y) * 0.35; d[i] = y * (1 - i / len) ** 3; } } const cv = ctx.createConvolver(); cv.buffer = ir; cv.connect(gain(0.5, bus.music)); wet = cv;
@@ -44,7 +45,10 @@ export function createAmbience(spots) {
     start(context) { if (!context) return; if (!ctx) { ctx = context; build(); } on = true; nextBar = ctx.currentTime + 1.5; nextTick = 0; glide(main, 1, 0.8); },
     stop() { on = false; if (ctx) glide(main, 0, 0.15); },
     duck(v, secs) { if (ctx && on) glide(main, v, secs); }, // everything in the hall quieter for a while (celebrate.js), 1 = as it was
-    level(k, n) { level[k] = n; if (ctx) glide(bus[k], loud(k), 0.15); },
+    level(k, n) { level[k] = n; if (ctx) { glide(bus[k], loud(k), 0.15); if (k === 'clocks') glide(bus.bells, bells(), 0.15); } },
+    // hour.js: a place for a bell to ring from, following the Clocks setting (null when the hall can't be heard). lull: the music box makes room, 1 = as it was
+    spot(p) { return on && level.clocks && ctx.state === 'running' ? { ctx, to: place(p, bus.bells, 3) } : null; },
+    lull(v, secs) { if (ctx) glide(bus.music, loud('music') * v, secs); },
     time(id) { mood = MOOD[id]; },
     update(camera, head) {
       if (!on || ctx.state !== 'running') return; const t = ctx.currentTime, l = ctx.listener; f.set(0, 0, -1).transformDirection(camera.matrixWorld); up.set(0, 1, 0).transformDirection(camera.matrixWorld);

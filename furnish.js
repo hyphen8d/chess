@@ -8,6 +8,7 @@ import { at, light, LANTERNS } from './room.js';
 import { curios } from './curios.js';
 import { woody } from './mood.js';
 import { plants } from './plants.js';
+import { now as clockNow } from './daynight.js';
 
 const OAK = matte(0x6b432b), DARK = matte(0x3a2419), BRASS = metal(0xb9823f), GOLD = metal(0xe8b44c), SILVER = metal(0xc4ccd8), INK = matte(0x1c1a24), STONE = matte(0x9a8a90), LEATHER = matte(0x7d3a34), EDGE = matte(0x8a5a38);
 const BOOKS = [0x7a2f33, 0x2f4a6b, 0x35584a, 0x8a5a2c, 0x54365e, 0x2c3a4a, 0x9c7a45, 0x6b2a40, 0x3f6470, 0x85463a];
@@ -118,7 +119,7 @@ export function furnish(root, hall) {
   const h = at(-80, 5.05, 0.012), hr = flat('hearth', new THREE.PlaneGeometry(2.3, 1.5), root, h.x, h.y, h.z); hr.rotation.set(-Math.PI / 2, 0, 80 * Math.PI / 180);
   const c1 = at(-60, 4.9), c2 = at(-100, 4.9), fo = at(-80, 6.3); armchair(root, c1.x, c1.z, fo.x * 0.93, fo.z); armchair(root, c2.x, c2.z, fo.x * 0.93, fo.z);
   // right: grandfather clock, trophy cabinet
-  for (const d of [67.4, -146]) { const t = tallClock(root, d); clock(t, 0, 2.02, 0.218, 0.25, true, null); tick.push({ o: group(0, 1.6, 0.06, t), len: 0.72 }); }
+  for (const d of [67.4, -146]) { const t = tallClock(root, d); clock(t, 0, 2.02, 0.218, 0.25, true, null); tick.push({ o: group(0, 1.6, 0.06, t), len: 0.72, face: clocks.at(-1).o }); }
   const cab = place(92.6, 6.66, 0, root); rbox(1.0, 0.7, 0.36, 0.02, OAK, 0, 0.35, 0, cab, 0); rbox(1.0, 2.5, 0.03, 0.01, matte(0x3a2430), 0, 1.3, -0.17, cab, 0); for (const s of [-1, 1]) for (const z of [-0.15, 0.15]) rbox(0.04, 1.85, 0.04, 0.005, BRASS, s * 0.48, 1.6, z, cab, 0); rbox(1.08, 0.12, 0.42, 0.02, OAK, 0, 2.55, 0, cab, 0);
   [0.72, 1.3, 1.88].forEach((y, i) => { if (i) rbox(0.98, 0.025, 0.34, 0.005, OAK, 0, y - 0.013, 0, cab, 0); if (i === 1) { king(cab, 0, y, 0.02, 0.5, GOLD); cup(cab, -0.32, y, 0, 0.3, SILVER); cup(cab, 0.32, y, 0, 0.3, SILVER); } else { cup(cab, 0, y, 0, i ? 0.46 : 0.44, GOLD); for (const s of [-1, 1]) { cup(cab, s * 0.3, y, 0.02, 0.28, i ? GOLD : metal(0xb87545)); } } rbox(0.9, 0.012, 0.02, 0.003, glow(0xffdf9e), 0, y + 0.555, 0.12, cab, 0); });
   // Old Tock's swivel stool, bolted to the floor under him: only seen when the camera goes round the hall (flyby.js)
@@ -144,9 +145,10 @@ export function furnish(root, hall) {
   return {
     plants: green, cuckoo: perch, clocks: clocks.filter(c => c.r > 0.18).map(c => new THREE.Vector3().setFromMatrixPosition(c.o.matrixWorld)), // where the chimes come from (celebrate.js)
     pop(k) { bird.position.copy(perch).addScaledVector(out, k * 0.15); bird.rotation.z = Math.sin(k * 9) * 0.05; }, // the cuckoo: 0 = at his door, 1 = right out
+    tall: new THREE.Vector3().setFromMatrixPosition(tick[0].face.matrixWorld), // the grandfather clock on your right, which strikes the hour (hour.js)
     clock: new THREE.Vector3().setFromMatrixPosition(clocks.find(c => c.sec).o.matrixWorld), // where the ticking comes from
     update() {
-      const now = Date.now() / 1000, d = new Date(), s = d.getSeconds(), sw = Math.sin(now * Math.PI) * 0.085; // one swing a second, in step with the ticks
+      const now = Date.now() / 1000, d = clockNow(), s = d.getSeconds(), sw = Math.sin(now * Math.PI) * 0.085; // one swing a second, in step with the ticks
       tick.forEach((p, i) => bobs.setMatrixAt(i, M.multiplyMatrices(p.o.matrixWorld, Z.makeRotationZ(sw)))); bobs.instanceMatrix.needsUpdate = true; if (s === last) return; last = s;
       const m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60;
       clocks.forEach(({ o, r, sec }, i) => [[h / 12, 0.56, 0.075, 0.004], [m / 60, 0.8, 0.05, 0.008], [s / 60, sec ? 0.88 : 0, sec ? 0.02 : 0, 0.012]].forEach(([k, len, w, z], j) => hands.setMatrixAt(i * 3 + j, M.multiplyMatrices(o.matrixWorld, Z.makeRotationZ(-k * Math.PI * 2)).multiply(Z.makeTranslation(0, 0, z)).multiply(Z.makeScale(w * r || 1e-6, len * r || 1e-6, 0.003))))); hands.instanceMatrix.needsUpdate = true;

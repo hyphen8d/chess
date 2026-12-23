@@ -23,7 +23,7 @@ const PARTS = [
   ['game'],
   ['secret'],
   ['colors', 'chimes', 'engine', 'saved progress'],
-  ['notebook', 'train', 'skills'],
+  ['notebook', 'train', 'skills', 'hour'],
 ];
 const PART = process.argv[2];
 if (PART && !PARTS.some((_, i) => PART === `${i + 1}/${PARTS.length}`)) { console.error(`unknown part ${PART}: there are ${PARTS.length} (see PARTS)`); process.exit(1); }
@@ -439,6 +439,21 @@ function check(name, t) {
       check(name, t); await t.page.close();
     }
 
+    if (mine('hour')) {
+      // the top of the hour: one tune and the right number of strokes, then all is as it was. Not with Clocks off, not after the page slept through it, not during Chimes. This test owns the clock
+      const name = 'hour'; console.log(name); const t = await open(browser, base, '?strike=0');
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const h = await t.page.evaluate(async () => {
+          const C = window.__chess, H = C.hour, out = {}; C.renderer.render = () => {}; C.begin('screen'); C.fly.stop(); for (let i = 0; i < 400 && C.hall.sound.spot(C.hall.tall) === null; i++) await new Promise(r => setTimeout(r, 25));
+          let T = 1.8e12; Date.now = () => T; const run = (secs, step = 0.05) => { let most = 0, lamp = 0; for (let s = 0; s < secs; s += step) { T += step * 1000; H.update(step); if (H.on) most = Math.max(most, H.rung); lamp = Math.max(lamp, H.glow); } return [most, H.on, lamp > 0.5].join(); };
+          H.begin(); out.early = run(11.5); out.twelve = run(28); H.begin(); C.hall.setVolume('clocks', 0); out.off = run(40); C.hall.setVolume('clocks', 1); H.begin(); run(2); T += 11000; out.slept = run(30); H.begin(); run(15); T += 60000; out.woke = run(1);
+          C.play.games.chimes.open(); H.begin(); out.chimes = run(40); C.play.menu(); H.begin(); run(15); C.leave(); out.left = run(1); out.saved = localStorage.getItem('chess:hall'); return out; });
+        const want = { early: '0,true,false', twelve: '12,false,true', off: '0,false,false', slept: '0,false,false', woke: '0,false', chimes: '0,false,false', left: '0,false' };
+        Object.entries(want).every(([k, v]) => h[k].startsWith(v)) && h.saved === null ? ok('the hour: twelve strokes at midnight, none with Clocks off, after a sleep or during Chimes') : fail(`${name}: ${JSON.stringify(h)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
     if (mine('chimes')) {
       // Chimes: he plays and a real tap answers, it grows, one slip is forgiven, the next ends the run, the best is kept beside the other games, and a finger rings a bell in the headset
       const name = 'chimes'; console.log(name); const t = await open(browser, base, '', { seed: { 'chess:schema': '1', 'chess:secret': '{"found":true,"cups":{"best":4,"plays":2}}' } });

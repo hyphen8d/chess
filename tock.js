@@ -8,6 +8,7 @@ import { gear, sweep } from './carve.js';
 import { createRig, createArm, at, pipe, ball, hoop } from './rig.js';
 import { HEIGHT } from './pieces.js';
 import { ROBOTS } from './robots.js';
+import { now } from './daynight.js';
 
 export const HAND = { wait: 0.55, secs: 0.6, done: 1.25 }; // seconds: his hand reaches a piece, carries it, and the move is over
 // how his hand is turned: resting, waving, and at his chin (fingers up along the arm, palm to his face)
@@ -116,7 +117,7 @@ export function createTock(scene) {
     update(dt, you) {
       t += dt; since += dt; talk *= Math.exp(-dt * 11); bob += (talk - bob) * (1 - Math.exp(-dt * 16)); wiggle = Math.max(0, wiggle - dt); if ((feelFor -= dt) < 0) feel = 'calm';
       tense += (api.tense - tense) * (1 - Math.exp(-dt * 2)); if (act === 'think' && api.pondering) { since = Math.min(since, 4); feelFor = Math.max(feelFor, 0.5); }
-      const k = 1 - Math.exp(-dt * 7), d = new Date(), sec = d.getSeconds() + Math.min(1, d.getMilliseconds() / 120) - 1, m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60; secHand.rotation.z = -sec / 60 * PI * 2; minHand.rotation.z = -m / 60 * PI * 2; hourHand.rotation.z = -h / 12 * PI * 2;
+      const k = 1 - Math.exp(-dt * 7), d = now(), sec = d.getSeconds() + Math.min(1, d.getMilliseconds() / 120) - 1, m = d.getMinutes() + d.getSeconds() / 60, h = d.getHours() % 12 + m / 60; secHand.rotation.z = -sec / 60 * PI * 2; minHand.rotation.z = -m / 60 * PI * 2; hourHand.rotation.z = -h / 12 * PI * 2;
       const busy = act === 'think' && since < 5, pace = busy ? 3.2 : 1; spin += dt * pace; for (const w of wheels) w.b.rotation.z = spin * w.v * PI * 2; balance.rotation.z = Math.sin(spin * PI * 2) * 1.1; ears.forEach((e, i) => { e.rotation.x += dt * (busy ? 2.4 : 0.25) * (i ? 1 : -1); });
       key.rotation.y = Math.floor(t * 2) * 0.26 + Math.min(1, (t * 2 % 1) * 5) * 0.26 + (twirl += dt * 15 * Math.min(1, whirl = Math.max(0, whirl - dt))); // turns a click at a time
       // where he looks: the piece in his hand, then whatever he was asked to look at, then you

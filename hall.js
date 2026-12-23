@@ -51,15 +51,15 @@ export function createHall({ scene, renderer, time = null, often = false }) {
   for (const [k] of SOUNDS) set[k] = Math.max(0, Math.min(4, Math.round(+set[k]) || 0)); // whatever was saved, stay in range
 
   // the time of day: every colour and number slides from where it is to where it should be
-  const now = {}; for (const [k, v] of Object.entries(SKIES[shown])) now[k] = v.isColor ? v.clone() : v; let left = 1, pace = 2.2, t = 0, dim = 0, lift = 0, flare = 0, staged = false; const c = new THREE.Color(), head = new THREE.Vector3();
+  const now = {}; for (const [k, v] of Object.entries(SKIES[shown])) now[k] = v.isColor ? v.clone() : v; let left = 1, pace = 2.2, t = 0, dim = 0, lift = 0, flare = 0, swell = 0, staged = false; const c = new THREE.Color(), head = new THREE.Vector3();
   function paint(k) {
     const to = SKIES[shown]; for (const n in to) { if (to[n].isColor) now[n].lerp(to[n], k); else now[n] += (to[n] - now[n]) * k; const u = out.uniforms[n]; if (u) { if (to[n].isColor) u.value.copy(now[n]); else u.value = now[n]; } }
     hemi.color.copy(now.hemiSky); hemi.groundColor.copy(now.hemiGround); hemi.intensity = now.hemi; rim.color.copy(now.rim); rim.intensity = now.rimI; key.intensity = now.key; dust.u.uAmt.value = 0.35 + now.lamp * 0.35;
     for (let i = 0; i < LANTERNS.length; i++) glows.setColorAt(i, c.setRGB(1, 0.62, 0.27).multiplyScalar(now.lamp)); glows.instanceColor.needsUpdate = true;
   }
   function play() { // the lights during a celebration, on top of the time of day
-    const k = 1 - 0.86 * dim, b = 1 + 0.22 * lift; hemi.intensity = now.hemi * k * b; key.intensity = now.key * (1 - 0.5 * dim) * b; rim.intensity = now.rimI * k; scene.environmentIntensity = 0.55 * (1 - 0.5 * dim); dust.u.uAmt.value = (0.35 + now.lamp * 0.35) * k;
-    for (let i = 0; i < LANTERNS.length; i++) glows.setColorAt(i, c.setRGB(1, 0.62, 0.27).multiplyScalar(now.lamp * (1 - 0.8 * dim) * (1 + 0.9 * lift))); fire.u.uFlare.value = flare; for (const n of ['patch_', 'shaft']) out.uniforms[n].value = now[n] * (1 - 0.8 * dim); staged = dim + lift + flare > 0;
+    const k = 1 - 0.86 * dim, up = lift + swell, b = 1 + 0.22 * up; hemi.intensity = now.hemi * k * b; key.intensity = now.key * (1 - 0.5 * dim) * b; rim.intensity = now.rimI * k; scene.environmentIntensity = 0.55 * (1 - 0.5 * dim); dust.u.uAmt.value = (0.35 + now.lamp * 0.35) * k;
+    for (let i = 0; i < LANTERNS.length; i++) glows.setColorAt(i, c.setRGB(1, 0.62, 0.27).multiplyScalar(now.lamp * (1 - 0.8 * dim) * (1 + 0.9 * up))); fire.u.uFlare.value = flare; for (const n of ['patch_', 'shaft']) out.uniforms[n].value = now[n] * (1 - 0.8 * dim); staged = dim + up + flare > 0;
   }
   paint(1); left = 0; for (const [k] of SOUNDS) sound.level(k, set[k]); sound.time(shown);
   function turn(secs, k) { const to = wanted(); if (to === shown) return; shown = to; left = secs; pace = k; sound.time(shown); }
@@ -67,6 +67,7 @@ export function createHall({ scene, renderer, time = null, often = false }) {
     // celebrate.js: dim 0..1 darkens the hall, lift 0..1 brightens it, flare 0..1 makes the fire leap. All 0 = as usual. pop(0..1): the cuckoo
     stage(d, l, f) { dim = d; lift = l; flare = f; staged ||= d + l + f > 0; }, pop: things.pop, clocks: things.clocks, cuckoo: things.cuckoo,
     root, TIMES, SOUNDS, sound, sky,
+    swell(k) { swell = k; staged ||= k > 0; }, tall: things.tall, // hour.js: a gentle lift of the lamps on top of all that, 0..1. tall: the grandfather clock's face
     get time() { return set.time; }, get shown() { return shown; },
     setTime(id) { if (!TIMES.some(t => t[0] === id) || id === set.time) return; set.time = id; turn(3, 2.2); Save.set('hall', set); },
     volume: (k) => set[k],
