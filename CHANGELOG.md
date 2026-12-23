@@ -8,15 +8,18 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 ### New
 
+- **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
 - **Save A Copy and Load A Copy,** under **My Progress** in Settings. All your progress goes into one picture file you can keep, or take to another device. On an iPad this matters: Safari may clear a game that hasn't been played for a week.
 
 ### Better
 
+- **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
 - **Start Fresh** moved to My Progress and now keeps up to three old copies, so starting fresh twice no longer replaces the good one. **Bring It Back** lets you pick.
 - **The start card says so** when the browser can't save.
 
 ### Fixed
 
+- **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
 - **A win counts** even if you leave right after checkmate.
 - **Play Again** in a game review asks first if you have an unfinished game.
 - **Two windows:** an old window left open no longer saves over newer progress. It loads again instead.

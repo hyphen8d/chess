@@ -21,7 +21,7 @@ How the code is put together, how to run and check it, and the links for testing
 None of these save.
 
 - [`?engine=1`](https://hyphen8d.github.io/chess/?engine=1) times the chess engine on this device
-- [`?lesson=knight`](https://hyphen8d.github.io/chess/?lesson=knight) opens one lesson (rook, bishop, queen, knight, king, pawn, special)
+- [`?lesson=knight`](https://hyphen8d.github.io/chess/?lesson=knight) opens one lesson (rook, bishop, queen, knight, king, pawn, mate, special)
 - [`?free=1`](https://hyphen8d.github.io/chess/?free=1) opens the Free Board (move both sides; not on the menu, kept for testing)
 - [`?game=1`](https://hyphen8d.github.io/chess/?game=1) starts a new game against Old Tock on Level 1 ([`?game=2`](https://hyphen8d.github.io/chess/?game=2) to 6 for the other levels; every level is open on these links; add `&side=black` to play Black)
 - [`?quest=pawn`](https://hyphen8d.github.io/chess/?quest=pawn) starts a set of challenges (pawn, knight, bishop, rook, queen, king, or place for Find My Rank)
@@ -89,7 +89,7 @@ four.js           Four In A Row: the frame, the discs, the flow of a game
 fourmind.js       its rules, and how Old Tock plays it. WOUND sets how hard he is after each win
 closer.js         Look Closer: shrinks you onto the board and shows what each piece attacks
 puzzles.js        the 2,407 challenge positions, made by tools/puzzles/ from the Lichess puzzle database (CC0)
-lessons.js        the seven lessons as data, and lessonCheck(), which proves each one can be solved
+lessons.js        the eight lessons as data, and lessonCheck(), which proves each one can be solved
 board.js          the board: placing, moving and taking pieces, coins, glowing squares, shadows (no rules in here)
 around.js         Look Around, on a screen: drag to look round the hall from your seat, pinch to get closer
 screen.js         the view on an iPad, phone or computer: Big Board, Table View, the panel and the live face in it

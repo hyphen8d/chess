@@ -14,6 +14,7 @@
 export const NEWS = [
   { version: 'Beta 5', building: true,
     new: [
+      ['mate', 'Learn to checkmate.', 'Try the new lesson, How To Win.'],
       ['copy', 'Keep your progress safe.', 'In Settings, open My Progress and press Save A Copy.'],
     ] },
   { version: 'Beta 4', date: 'December 2026', pic: 'news-story.jpg', alt: 'Old Tock starting a story about the picture on the wall',
