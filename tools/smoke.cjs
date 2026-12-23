@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf'],
+  ['secret', 'scarf', 'progress guard'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes'],
 ];
@@ -598,13 +598,50 @@ function check(name, t) {
       // Start Fresh: all progress goes, settings and the other games' saves stay, the page loads again, and Bring It Back undoes it
       const had = { 'chess:schema': '2', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}', 'chess:secret': '{"found":true}', 'chess:daily': '{"days":{"20444":2}}', 'chess:learn': '{"rook":[2]}', 'chess:set': '"marble"', 'chess:voice': 'false', 'stomp:best': '7' };
       const t = await open(browser, base, '', { seed: had }), press = (label) => t.page.evaluate((l) => window.__chess.ui.model.buttons.find(b => b.label === l).on(), label), all = () => t.page.evaluate(() => ({ ...localStorage }));
-      const settings = async () => { await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.evaluate(() => { window.__chess.begin('screen'); window.__chess.play.settings(); }); }, again = async (label) => { await settle(t.page, 900); await Promise.all([t.page.waitForNavigation({ timeout: 60000 }), press(label)]); };
+      const settings = async () => { await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.evaluate(() => { window.__chess.renderer.render = () => {}; window.__chess.begin('screen'); window.__chess.play.settings(); }); }, again = async (label) => { await settle(t.page, 900); await Promise.all([t.page.waitForNavigation({ timeout: 60000 }), press(label)]); };
       const PROGRESS = ['chess:wins', 'chess:secret', 'chess:daily', 'chess:learn'], STAY = ['chess:set', 'chess:voice', 'stomp:best'], same = (s, ks) => ks.every(k => s[k] === had[k]);
-      await settings(); await press('Start Fresh'); await press('Start Fresh'); await press('Yes, Start Fresh'); await press('Keep My Progress'); const kept = await all(); // that yes came too fast, like a double tap
+      await settings(); await press('My Progress'); await press('Start Fresh'); await press('Start Fresh'); await press('Yes, Start Fresh'); await press('Keep My Progress'); const kept = await all(); // that yes came too fast, like a double tap
       await press('Start Fresh'); await press('Start Fresh'); await again('Yes, Start Fresh'); const gone = await all();
-      await settings(); await press('Start Fresh'); await press('Bring It Back'); await again('Yes, Bring It Back'); const back = await all();
+      await settings(); await press('My Progress'); await press('Bring It Back'); await again('Yes, Bring It Back'); const back = await all();
       same(kept, [...PROGRESS, ...STAY]) && !PROGRESS.some(k => k in gone) && same(gone, STAY) && same(back, [...PROGRESS, ...STAY]) ? ok('Start Fresh clears progress only, and Bring It Back returns it') : fail(`Start Fresh: ${JSON.stringify({ kept, gone, back })}`);
+      // Start Fresh twice, with a little played in between: the good copy is still there to pick. With all three places full, the fullest is never the one to go
+      await settings(); await press('My Progress'); await press('Start Fresh'); await press('Start Fresh'); await again('Yes, Start Fresh');
+      for (let i = 0; i < 4; i++) { await settings(); await t.page.evaluate((i) => localStorage.setItem('chess:learn', `{"rook":[${i + 3}]}`), i); await press('My Progress'); await press('Start Fresh'); await press('Start Fresh'); await again('Yes, Start Fresh'); }
+      await settings(); await press('My Progress'); await press('Bring It Back'); const list = await t.page.evaluate(() => window.__chess.ui.model.tiles.map(x => x.sub)); await t.page.evaluate(() => window.__chess.ui.model.tiles.find(x => /2 wins/.test(x.sub)).on()); await again('Yes, Bring It Back');
+      list.length === 3 && same(await all(), PROGRESS) ? ok('Start Fresh again and again: the good copy is kept') : fail(`Start Fresh twice: ${JSON.stringify([list, await all()])}`);
+      // Save A Copy gives a picture file, Load A Copy puts all of it back on an empty device, keeps what was there, and turns down any other file
+      await settings(); await t.page.click('#card button >> text="My Progress"'); await t.page.waitForTimeout(1500); const [dl] = await Promise.all([t.page.waitForEvent('download'), t.page.click('#card button >> text="Save A Copy"')]), file = fs.readFileSync(await dl.path()), named = dl.suggestedFilename();
+      const u = await open(browser, base, '', { seed: { 'chess:learn': '{"king":[9]}', 'stomp:best': '3' } }), pickFile = async (name, buffer) => { const [c] = await Promise.all([u.page.waitForEvent('filechooser'), u.page.click('#card button >> text=/^(Load A Copy|Pick Another)$/')]); await c.setFiles({ name, mimeType: 'image/png', buffer }); await u.page.waitForFunction(() => /Load This Copy|No Progress/.test(window.__chess.ui.model.title)); return u.page.evaluate(() => window.__chess.ui.model.title); };
+      await u.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await u.page.evaluate(() => { window.__chess.begin('screen'); window.__chess.play.settings(); }); await u.page.click('#card button >> text="My Progress"');
+      const broken = Buffer.from(file); broken[file.length - 40] ^= 1; const bad = [await pickFile('a.png', fs.readFileSync(path.join(ROOT, 'docs/images/play.png'))), await pickFile('b.png', broken), await pickFile('c.png', Buffer.from('{}'))], good = await pickFile(named, file); await settle(u.page, 900);
+      await Promise.all([u.page.waitForNavigation({ timeout: 60000 }), u.page.click('#card button >> text="Yes, Load It"')]); const there = await u.page.evaluate(() => ({ ...localStorage }));
+      bad.every(b => b === 'No Progress In There') && good === 'Load This Copy?' && /^old-tock-progress-.*\.png$/.test(named) && same(there, PROGRESS) && there['stomp:best'] === '3' && !there['chess:set'] && JSON.parse(there['chess:kept']).data['chess:learn'] === '{"king":[9]}' ? ok('Save A Copy and Load A Copy carry progress to another device, and turn down other files') : fail(`copy: ${JSON.stringify({ bad, good, named, there })}`);
+      check('load a copy', u); await u.page.close();
       check('start fresh', t); await t.page.close();
+    }
+    if (mine('progress guard')) {
+      console.log('progress guard');
+      const calm = (p) => p.evaluate(() => { window.__chess.renderer.render = () => {}; }); // nothing here looks at the picture
+      // two windows: the one opened first may not save over what the second one did since. At the start card it loads again by itself
+      const both = await browser.newContext(), t = await open(both, base, ''); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await calm(t.page); await t.page.evaluate(() => { window.__chess.begin('screen'); window.__chess.play.lesson(0); });
+      const b = await both.newPage(); await b.goto(base); await b.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await calm(b); await b.evaluate(() => { window.__chess.begin('screen'); window.__chess.voice.on = true; localStorage.setItem('chess:learn', '{"rook":[2,5]}'); });
+      await t.page.waitForFunction(() => window.__chess.ui.model?.title === 'Played Somewhere Else', null, { timeout: 20000 }); const wrote = await t.page.evaluate(() => { const C = window.__chess, was = JSON.stringify(localStorage); C.play.match.open(true, 1); C.voice.on = false; return JSON.stringify(localStorage) !== was; });
+      await Promise.all([t.page.waitForNavigation({ timeout: 60000 }), t.page.evaluate(() => window.__chess.leave())]); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const fresh2 = await t.page.evaluate(() => { const C = window.__chess, l = C.play.learn.rook.length; C.voice.on = false; return l + localStorage.getItem('chess:voice'); });
+      !wrote && fresh2 === '2false' ? ok('an old window never saves over newer progress') : fail(`two windows: ${wrote} ${fresh2}`); check('two windows', t); await both.close();
+      // no storage at all: the game still opens, and says so
+      const n = await browser.newPage(), errs = []; n.on('pageerror', e => errs.push(e.message)); await n.addInitScript(() => Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } })); await n.goto(base); await n.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+      const note = await n.evaluate(() => { const e = document.getElementById('savenote'), out = !e.hidden && e.offsetHeight > 20 && /can't save/.test(e.textContent); window.__chess.begin('screen'); window.__chess.play.match.open(true, 1); return out + window.__chess.play.view; });
+      note === 'truegame' && !errs.length ? ok('storage blocked: the start card says so, and the game still plays') : fail(`storage blocked: ${note} ${errs}`); await n.close();
+      // a win counts even if you leave right after checkmate, by Continue or by a new game. Play Again in a review asks before an unfinished game goes
+      const w = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:coach': 'false', 'chess:review': '{"robot":"tock","moves":["e2e4","e7e5"],"side":"w","result":"lost"}' } }); await w.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await calm(w.page);
+      const quit = await w.page.evaluate(async () => {
+        const C = window.__chess, M = C.play.match, get = (k) => JSON.parse(localStorage.getItem('chess:' + k)), until = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }, out = []; C.begin('screen');
+        const mate = async () => { localStorage.setItem('chess:game', JSON.stringify({ robot: 'tock', side: 'w', moves: ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6'] })); M.open(); await until(() => C.control.game); C.control.tap('h5'); C.control.tap('f7'); C.play.menu(); };
+        await mate(); out.push(get('wins')?.tock.won || 0, C.ui.model.tiles[0].label); M.open(); await until(() => get('wins')); out.push(get('wins').tock.won, get('game')); C.play.menu();
+        await mate(); M.open(true, 1); out.push(get('wins').tock.won, get('games').length, get('game'), M.game.history().length); C.play.menu();
+        localStorage.setItem('chess:game', JSON.stringify({ robot: 'tock', side: 'w', moves: ['e2e4', 'e7e5', 'a2a3', 'd7d5'] })); M.review.open(); await until(() => C.ui.model.title === 'How It Went'); C.ui.model.buttons.find(b => b.label === 'Play Again').on(); out.push(C.ui.model.title, get('game').moves.length); return out.join();
+      });
+      quit === '0,Continue,1,,2,3,,0,Leave Your Game?,4' ? ok('leaving right after checkmate keeps the win; Play Again asks first') /* 3 games: the seeded review is one */ : fail(`leaving after checkmate: ${quit}`); check('leaving after checkmate', w); await w.page.close();
     }
   } finally { await browser.close(); srv.close(); }
   console.log(fails.length ? `\n${fails.length} problem(s)` : '\nall good');

@@ -2,6 +2,25 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## Beta 5
+
+*Being built.*
+
+### New
+
+- **Save A Copy and Load A Copy,** under **My Progress** in Settings. All your progress goes into one picture file you can keep, or take to another device. On an iPad this matters: Safari may clear a game that hasn't been played for a week.
+
+### Better
+
+- **Start Fresh** moved to My Progress and now keeps up to three old copies, so starting fresh twice no longer replaces the good one. **Bring It Back** lets you pick.
+- **The start card says so** when the browser can't save.
+
+### Fixed
+
+- **A win counts** even if you leave right after checkmate.
+- **Play Again** in a game review asks first if you have an unfinished game.
+- **Two windows:** an old window left open no longer saves over newer progress. It loads again instead.
+
 ## Beta 4
 
 *December 2026.* Old Tock tells stories, shakes your hand, and minds being poked.

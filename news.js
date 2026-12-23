@@ -12,6 +12,10 @@
 // It can also have better and fixed lists, like Beta 2.
 // pic: a small picture for the version's biggest change, 760 x 340. A new picture needs a new file name, or browsers show the old one.
 export const NEWS = [
+  { version: 'Beta 5', building: true,
+    new: [
+      ['copy', 'Keep your progress safe.', 'In Settings, open My Progress and press Save A Copy.'],
+    ] },
   { version: 'Beta 4', date: 'December 2026', pic: 'news-story.jpg', alt: 'Old Tock starting a story about the picture on the wall',
     new: [
       ['stories', 'Old Tock tells stories.', 'Finish a game, then press Hear A Story.'],
