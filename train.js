@@ -58,7 +58,7 @@ export function score(game, me, from, id) {
   return out;
 }
 
-export function createTrain({ board, ui, tock, sfx, save, enter, menu, book, quest, match, start, stage, skills }) {
+export function createTrain({ board, ui, tock, sfx, save, enter, menu, book, quest, match, start, stage, skills, stories }) {
   const blank = () => ({ n: 0, last: [], on: null, ...save.json('train', {}) });
   let S = blank(), arm = false, live = false, from = 0, base = 0; // live: the training's game is on the table. from, base: where this sitting of it began, and your moves before that
   const fresh = () => { if (save.writing) S = blank(); }, keep = () => save.set('train', S), day = () => quest.today(), done = () => S.last.at(-1)?.[0] === day() && !going();
@@ -127,7 +127,7 @@ export function createTrain({ board, ui, tock, sfx, save, enter, menu, book, que
   }
   function card({ b, plan }, buttons) {
     sfx.win(); tock.react('cheer'); ui.say(S.n === 1 ? 'Your first training, done. I could hear those gears turning.' : `That makes *${S.n}* trainings. Listen to those gears go.`);
-    ui.show({ kicker: 'TRAINING DONE', title: 'Well Trained', tone: 'win', goal: { ...b, sub: 'What you did best today' }, plan, buttons });
+    ui.show({ kicker: 'TRAINING DONE', title: 'Well Trained', tone: 'win', goal: { ...b, sub: 'What you did best today' }, plan, buttons: stories().offer(buttons) });
   }
   const train = {
     open, PLAN, get skill() { return skill(); }, get count() { return S.n; }, get live() { return live; }, get state() { return S; },
