@@ -23,7 +23,7 @@ const PARTS = [
   ['game'],
   ['secret'],
   ['colors', 'chimes', 'engine', 'saved progress'],
-  ['notebook', 'train', 'skills', 'hour'],
+  ['notebook', 'train', 'skills', 'pokes', 'hour'],
 ];
 const PART = process.argv[2];
 if (PART && !PARTS.some((_, i) => PART === `${i + 1}/${PARTS.length}`)) { console.error(`unknown part ${PART}: there are ${PARTS.length} (see PARTS)`); process.exit(1); }
@@ -479,6 +479,29 @@ function check(name, t) {
       check(name, t); await t.page.close();
     }
 
+    if (mine('pokes')) {
+      // poking Old Tock on the menu: a real tap reaches every part, too many on his mustache get a swat, a bare fingertip works, and nothing happens during a game
+      const name = 'pokes'; console.log(name); const t = await open(browser, base, '');
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const begin = async (w, h) => { await t.page.setViewportSize({ width: w, height: h }); await t.page.evaluate(() => { const C = window.__chess; C.draw ||= C.renderer.render.bind(C.renderer); C.renderer.render = () => {}; C.leave(); C.begin('screen'); C.fly.stop(); C.screen.frame(); }); await settle(t.page, 700); };
+        const tap = async (id, side, n = 0) => { const at = await t.page.evaluate(([id, side, n]) => { const C = window.__chess, up = document.body.classList.contains('faced'), r = up ? document.getElementById('face').getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight }, cam = up ? C.screen.mug : C.camera, s = C.pokes.ALL.filter(s => s.id === id && s.side === side)[n], v = C.camera.position.clone(); C.scene.updateMatrixWorld(true); cam.updateMatrixWorld(true); s.bone.localToWorld(s.box ? s.box.getCenter(v) : v.copy(s.c)); if (s.box) v.x += id === 'head' ? 0.15 : 0.19, v.y += id === 'head' ? 0.1 : -0.1; v.project(cam); return [r.left + (v.x + 1) / 2 * r.width, r.top + (1 - v.y) / 2 * r.height]; }, [id, side, n]); await t.page.mouse.click(...at); return t.page.evaluate(([id, side]) => window.__chess.pokes.since(id, side) < 0.5, [id, side]); };
+        const missed = [], said = () => t.page.evaluate(() => document.getElementById('say').textContent.trim()); await begin(1180, 820);
+        for (const [id, side, n] of [['nose', 1], ['eye', -1], ['eye', 1], ['ear', -1], ['ear', 1], ['mustache', -1, 1], ['mustache', 1, 1], ['hand', -1], ['hand', 1], ['clock', 1], ['head', 1], ['chest', 1]]) { if (!await tap(id, side, n)) missed.push(id + side); await settle(t.page, 900); }
+        await t.page.evaluate(() => { window.__chess.play.menu(); }); await settle(t.page, 4200); await tap('clock', 1); const time = await said(); for (let i = 0; i < 4; i++) { await tap('mustache', 1, 1); await settle(t.page, 200); } const swat = await said(), acted = await t.page.evaluate(() => window.__chess.tock.acting('swat'));
+        await begin(768, 1024); const small = await t.page.evaluate(() => document.body.classList.contains('faced')) && await tap('nose', 1); // in the panel's little window, on an iPad held upright
+        // a game: a tap on his nose in the panel's window does nothing. The headset: point and pull the trigger, then push with a bare fingertip, on the menu only
+        await begin(1180, 820); await t.page.evaluate(() => window.__chess.play.match.open(true, '1')); await settle(t.page, 900); const busy = await tap('nose', 1);
+        const vr = await t.page.evaluate(async () => {
+          const C = window.__chess, P = C.pokes, K = C.control, h = K.hands[1], V = C.camera.position.constructor, wait = (ms) => new Promise(r => setTimeout(r, ms)), real = K.update, nose = P.ALL.find(s => s.id === 'nose'), at = () => { C.scene.updateMatrixWorld(true); return nose.bone.localToWorld(nose.c.clone()); }, out = {};
+          C.leave(); C.begin('vr'); await wait(700); K.update = () => {}; C.dolly.position.set(0, 0, 0); C.dolly.rotation.set(0, 0, 0); h.aimAt.visible = h.grip.visible = true; h.src = { handedness: 'right', gamepad: { buttons: [] } };
+          const point = () => { const o = new V(0.1, 1.2, 0.2), m = h.aimAt.matrix; m.lookAt(o, at(), C.camera.up); m.setPosition(o); h.grip.matrix.copy(m); h.aimAt.matrixWorldNeedsUpdate = h.grip.matrixWorldNeedsUpdate = true; real(); h.aimAt.dispatchEvent({ type: 'selectstart' }); h.aimAt.dispatchEvent({ type: 'selectend' }); };
+          const push = () => { for (const d of [0.05, 0.03, 0.005]) { h.fingers.point.copy(at()); h.fingers.point.z += d; real(); } h.fingers.point.set(0, 1.2, 0.3); real(); }, hit = () => P.since('nose') < 0.4;
+          point(); out.point = hit(); await wait(900); h.src.hand = {}; const was = h.fingers.update; h.fingers.update = () => true; h.aimAt.visible = false; out.before = hit(); push(); out.push = hit(); await wait(900); C.play.free(); push(); out.game = hit(); h.fingers.update = was; h.src = null; K.update = real; C.leave(); return out; });
+        !missed.length && /\d:\d\d/.test(time) && /whiskers|mustache|unwound/.test(swat) && acted && small && !busy && vr.point && !vr.before && vr.push && !vr.game ? ok('poking Old Tock: every part answers a tap, he swats, pointing and a fingertip work in the headset, never during a game') : fail(`${name}: ${JSON.stringify([missed, time, swat, acted, small, busy, vr])}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
     if (mine('secret')) {
       // the key on Old Tock's head: a real tap finds it, on a sideways and an upright page, and Four In A Row is played, saved and put away
       const name = 'secret'; console.log(name); const t = await open(browser, base, '', { seed: { 'chess:schema': '1', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}' } });

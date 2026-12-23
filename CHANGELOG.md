@@ -13,6 +13,11 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **A sixth secret game** behind the key on Old Tock's head: Chimes. He taps a tune on five brass bells and you play it back, one note longer every time.
 - **The top of the hour:** the grandfather clock plays a short tune and strikes the hour while the lamps lift with each stroke. Then the cuckoo has the last word. The Clocks volume in Settings sets how loud it is.
 - **Start Fresh** in Settings takes your progress on this device back to zero, as if you had never played. It asks twice, your settings stay, and **Bring It Back** undoes it.
+- **Poke Old Tock:** between games, tap, click or touch any part of him. His mustache twirls (until he's had enough and swats you away), his nose honks, the clock in his chest chimes and he tells you the time, and his eyes, ears, hands, head and chest have answers of their own.
+
+### Better
+
+- **The top hat by the door** is now the very hat Dad wears in his portrait, purple band, gold gears and all.
 
 ## Beta 3
 

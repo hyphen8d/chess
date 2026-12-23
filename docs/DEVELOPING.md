@@ -110,6 +110,7 @@ clock.js          the chess clock on the table: Hint and Take Back buttons you c
 tray.js           captured pieces lined up beside the board
 tock.js           Old Tock: model, clock and gears, moods, reactions, carry(), which moves a piece with his hand, and wear(), which repaints him into another robot (on hold, unused)
 reactions.js      when Old Tock reacts: watching your hand, tension() for leaning in, drumming while he thinks, his lost queen. How it looks is in tock.js
+poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
 rig.js            robot bones and telescoping arms with jointed hands: a whole robot in one draw call
 pieces.js         the four chess sets (SETS), createFlock(), which draws every piece in the scene with one draw call per kind, and coins

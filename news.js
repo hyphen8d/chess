@@ -14,6 +14,7 @@
 export const NEWS = [
   { version: 'Beta 4', building: true,
     new: [
+      ['poke', 'Poke Old Tock.', 'Between games, try his mustache. Then try it again.'],
       ['ring', 'Something new rings in the hall.', 'Old Tock says his secret has grown.'],
       ['hour', 'Listen at the top of the hour.', 'One old clock has something to say.'],
     ] },
