@@ -1,0 +1,87 @@
+# Release history
+
+From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
+
+## Beta 3
+
+*December 2026.* Old Tock comes to life, trains you, and has a hall worth exploring.
+
+### New
+
+- **Train:** a gold button for about ten minutes that Old Tock plans: a warm up, three puzzles on the skill that needs it most, and a game with one goal.
+- **My Skills:** a clockwork machine with a gear for each of seven chess skills. The better it's going, the faster the gear spins. Old Tock remembers how every skill is going, and every finished game.
+- **Six levels of Old Tock** instead of six robots. Beat one to open the next. Earlier wins still count.
+- **Old Tock talks,** a word at a time, in a gruff clockwork voice.
+- **Old Tock reacts:** he watches the piece you pick up, leans in when it gets tense, drums his fingers, and grumbles when you take his queen.
+- **Beating him is a celebration,** with a fist bump in the headset, and fireworks for Level 6.
+- **Six trophies** over the fireplace, one for each level, with your winning move engraved.
+- **Hologram chess set,** Colson's idea: ice white against red, with sparks when a piece is taken.
+- **Purple leather gloves** in the headset, with gold stitches, brass knuckles and a gear on the back.
+- **Look Around** on an iPad, phone or computer: see the hall from your own seat.
+- **The way in:** on a screen, the camera drifts round the hall behind the start card, then swoops into your seat.
+- **Five secret games** behind the key on Old Tock's head: Four In A Row, Checkers, Blackjack, Cups and Colors. Checkers turns to light with the Hologram set, and most of the games have a Start Over.
+- **In the hall:** a cat asleep by the fire, a clock collection, and Dad's portrait in a top hat.
+- **What's New:** this list's short version, behind the version on the start card.
+
+### Better
+
+- **Brass Workshop panels:** each kind of message has its own shape, with brass plates for headlines and clockwork number wheels for scores, on a screen and in the headset.
+- **Day and Night** follow the device's own clock, or stay as you set them. Rainy Evening is gone.
+- **A calmer skill machine:** the four small gears are gone, so your own gears have more room to spin.
+- **A simpler menu:** Free Board is gone, and finishing the last lesson takes you to a game with Old Tock.
+- **Kinder when you lose:** Old Tock tips his key and tells you something you did well.
+- **Sounds have their own page,** so Settings is shorter, with bigger buttons in the headset.
+- **More to see in the hall:** a clockmaker's workbench, a telescope, a sofa, curtains, a globe of the real world, and plants.
+- **A cosier hall:** firelight and lamplight on the floor, shadows under the furniture, and real wood grain.
+- **The number, square or piece that matters** lights up in color.
+- **A new logo** with Old Tock's face, and a gold heart for Colson under it.
+- **No fire sound** any more. The fire still glows.
+
+### Fixed
+
+- Old Tock no longer floats: he has a stool.
+- Beating Level 6 no longer stops the next game from opening.
+- The pillars reach the roof, and each one carries a beam.
+- The trays for captured pieces stay on the table in every view.
+
+## Beta 2
+
+*December 2026.* More ways to play and practise, and a much bigger board on an iPad.
+
+### New
+
+- **A new name:** Chess Quest is now **Chess With Old Tock**. Same address, and everything you've earned is still there. (Comments in the code still say Chess Quest.)
+- **Play as Black**, White or Surprise Me. The board turns round and the robot moves first.
+- **Fix It** in the game review: find the better move for your own mistakes. Then **Practice**: three puzzles of the kind you slipped on most.
+- **Beat The Clock:** a three-minute puzzle run with a best score to beat.
+- **Daily Puzzle:** one special position a day, with a streak.
+- **Keyboard shortcuts** on a computer: H for a hint, Z to take back, V to change the view, M or Esc for the menu.
+- **The sky over the hall:** shooting stars at night and distant thunder on rainy evenings.
+
+### Better
+
+- **Big Board** on an iPad, phone or computer: the board is about 80% wider on an iPad, and one panel holds the robot's face, his words, the captured pieces and the buttons. **Table View** brings back the full view.
+- **Light through the glass roof** falls across the floor and changes with the time of day.
+- **The review keeps a missed free piece secret** until you've had a go at finding it.
+
+### Fixed
+
+- On a screen, Hint and Take Back no longer show up twice.
+- Big menus no longer cover part of the board when an iPad is held upright.
+- Without a headset, the start page puts Play first instead of a greyed-out Enter VR.
+
+## Beta 1
+
+*December 2026.* The first full version.
+
+- **Play:** full games against six robots, each harder to beat than the last (Old Tock, Pip, Dot, Rivet, Vane, Zenith), with mistakes like a person's. Hint, Take Back, and a game that waits for you.
+- **Coach:** Old Tock warns you before a big mistake and says why, and points out good finds.
+- **Game review:** the moments that mattered in your last game, with the stronger move and one tip.
+- **Challenges:** 2,407 positions in six ranks, Pawn to King, with three-step hints. Find My Rank picks where to start, and Second Look brings missed questions back on later days.
+- **Lessons:** seven short ones, from Rook to Special Moves.
+- **Look Closer:** shrink, stand behind any piece and see what it attacks.
+- **Free Board:** move both sides by the real rules.
+- **Hands:** bare hands with gloves that follow your fingers, controllers, touch or mouse. Table Height moves the table to suit you.
+- **The place:** a clock tower hall with a glass roof, three times of day, and background sounds with their own volumes.
+- **The table:** three chess sets, captured pieces beside the board, and a chess clock with real Hint and Take Back buttons.
+- **Saved progress:** lessons, ranks, wins, your current game and your settings.

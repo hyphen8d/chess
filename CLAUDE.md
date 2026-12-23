@@ -1,6 +1,6 @@
 # Working on Chess With Old Tock
 
-A chess trainer for Colson (a kid), and anyone else, to play on an iPad and a Meta Quest 3S. Served by GitHub Pages at https://hyphen8d.github.io/chess/. The README explains features, test links and layout. Read it first.
+A chess trainer for Colson (a kid), and anyone else, to play on an iPad and a Meta Quest 3S. Served by GitHub Pages at https://hyphen8d.github.io/chess/. The README is the public front page. `docs/GUIDE.md` explains every feature, `docs/DEVELOPING.md` the test links and layout, and `CHANGELOG.md` holds the release notes. Read the README and `docs/DEVELOPING.md` first.
 
 ## Ground rules
 - **No build step.** Plain static HTML and ES modules. three.js r187 is vendored in `lib/three/` and resolved through the import map in `index.html`.
@@ -24,4 +24,4 @@ A chess trainer for Colson (a kid), and anyone else, to play on an iPad and a Me
 ## Shipping
 - Work on a `claude/...` branch and open a PR against `main`. Matthew merges from a card in the project thread.
 - Merging to `main` deploys automatically. Allow about a minute, then reload.
-- Update the README when you add a feature, a module or a test link. Every change Colson would notice goes in the README's release notes (New, Better, Fixed), under the version being built. The What's New card (`NEWS` in `news.js`) stays at about ten short lines a version: reword a line that fits, and add one only for something new to try. The top of that file says how.
+- Describe a new feature in `docs/GUIDE.md`, and a new module or test link in `docs/DEVELOPING.md`. The README only needs a change when something it says or shows is no longer true: it hints at the secret games and never names them. Every change Colson would notice goes in `CHANGELOG.md` (New, Better, Fixed), under the version being built. The What's New card (`NEWS` in `news.js`) stays at about ten short lines a version: reword a line that fits, and add one only for something new to try. The top of that file says how.

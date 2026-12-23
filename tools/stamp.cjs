@@ -2,7 +2,7 @@
 //
 //   node tools/stamp.cjs <outDir> <stamp>
 //
-// Copies the repo into <outDir> (no .git, .github, tools or node_modules), then in every .html
+// Copies the repo into <outDir> (no .git, .github, tools, docs or node_modules), then in every .html
 // and .js file (except the vendored three.js in lib/) adds ?v=<stamp> to each relative .js
 // import, script src or picture src (a redrawn picture has to show up too). Every file gets the
 // same stamp, so two copies of one module can never load. Source files never carry ?v= numbers: don't add them by hand (tools/smoke.cjs fails if you do).
@@ -10,7 +10,7 @@ const fs = require('fs'), path = require('path');
 const [out, stamp] = process.argv.slice(2);
 if (!out || !stamp) { console.error('usage: node tools/stamp.cjs <outDir> <stamp>'); process.exit(1); }
 const root = path.resolve(__dirname, '..'), dest = path.resolve(out);
-const SKIP = new Set(['.git', '.github', 'tools', 'node_modules', path.basename(dest)]);
+const SKIP = new Set(['.git', '.github', 'tools', 'docs', 'node_modules', path.basename(dest)]);
 // from './x.js'  |  import './x.js'  |  import('./x.js')  |  src="x.js"  |  src="x.svg"  (relative paths only, never http: or /)
 const RE = /((?:\bfrom|\bimport)\s*\(?\s*|\bsrc\s*=\s*)(['"])((?![a-z]+:|\/)[^'"?#\s]+\.(?:js|svg|png|jpe?g|webp))\2/g;
 let files = 0, refs = 0;
