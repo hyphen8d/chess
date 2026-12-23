@@ -2,6 +2,19 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## Beta 5
+
+*Being built.*
+
+### Fixed
+
+- **Old Tock always moves.** If his chess engine can't load or stops answering, he says so, plays simple moves, and goes back to his real strength once it works again. Hints, reviews and puzzles no longer wait forever either.
+- **While he looks at your move,** the panel says he is thinking, and Hint no longer trips over the piece you just moved.
+- **The start card tells you** when the game can't load or is slow, with a **Try Again** button.
+- **Tapping a pawn picks the pawn,** not the king or queen standing in front of it. The same goes for an empty square behind a tall piece.
+- **Sound comes back** with your next touch after a call or an alarm.
+- **Colors stay right** when the device takes the graphics away for a moment and gives them back.
+
 ## Beta 4
 
 *December 2026.* Old Tock tells stories, shakes your hand, and minds being poked.
