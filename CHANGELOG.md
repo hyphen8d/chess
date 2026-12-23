@@ -9,6 +9,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### New
 
 - **GitHub** in the corner of the start card opens the game's code and notes in a new tab.
+- **Say hello:** the start card has an email address for questions, ideas and bugs.
 
 ## Beta 3
 
