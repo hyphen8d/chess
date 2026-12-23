@@ -12,6 +12,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **Say hello:** the start card has an email address for questions, ideas and bugs.
 - **A sixth secret game** behind the key on Old Tock's head: Chimes. He taps a tune on five brass bells and you play it back, one note longer every time.
 - **Start Fresh** in Settings takes your progress on this device back to zero, as if you had never played. It asks twice, your settings stay, and **Bring It Back** undoes it.
+- **Poke Old Tock:** between games, tap, click or touch any part of him. His mustache twirls (until he's had enough and swats you away), his nose honks, the clock in his chest chimes and he tells you the time, and his eyes, ears, hands, head and chest have answers of their own.
 
 ## Beta 3
 

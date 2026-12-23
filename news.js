@@ -14,6 +14,7 @@
 export const NEWS = [
   { version: 'Beta 4', building: true,
     new: [
+      ['poke', 'Poke Old Tock.', 'Between games, try his mustache. Then try it again.'],
       ['ring', 'Something new rings in the hall.', 'Old Tock says his secret has grown.'],
     ] },
   { version: 'Beta 3', date: 'December 2026', pic: 'news-voice.jpg', alt: 'Old Tock saying Good evening!',
