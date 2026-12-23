@@ -1,5 +1,5 @@
 // Second half of pick.py: play every candidate through the game's own engine and rules, and keep only
-// questions with one clearly best answer. Needs Playwright.   node check.cjs candidates.json ../../chess/puzzles.js
+// questions with one clearly best answer. Needs Playwright.   node check.cjs candidates.json ../../puzzles.js
 const { chromium } = require('playwright'), http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..'), TYPES = { '.js': 'text/javascript', '.wasm': 'application/wasm' }, PAGES = 4;
 const all = JSON.parse(fs.readFileSync(process.argv[2])), jobs = Object.entries(all).flatMap(([kind, list]) => list.map(p => [kind, ...p]));
@@ -9,7 +9,7 @@ const all = JSON.parse(fs.readFileSync(process.argv[2])), jobs = Object.entries(
   const got = (await Promise.all([...Array(PAGES).keys()].map(async k => {
     const page = await browser.newPage(); await page.goto(base);
     return page.evaluate(async (jobs) => {
-      const { Chess } = await import('/chess/lib/chess.js'), { createEngine } = await import('/chess/engine.js'), e = createEngine(), out = [];
+      const { Chess } = await import('/lib/chess.js'), { createEngine } = await import('/engine.js'), e = createEngine(), out = [];
       for (const j of jobs) {
         const [kind, , fen, pre, ans] = j, g = new Chess(fen); g.move(pre);
         if (kind === 'mate') { g.move(ans); if (g.isCheckmate()) out.push(j); continue; }

@@ -3,7 +3,7 @@
   python3 -m pip install chess zstandard
   curl -r 0-62914559 -o part.zst https://database.lichess.org/lichess_db_puzzle.csv.zst   # the first 60 MB is plenty
   python3 pick.py part.zst candidates.json      # sort puzzles into kinds of question
-  node check.cjs candidates.json ../../chess/puzzles.js   # keep the ones with a single good answer (engine check)
+  node check.cjs candidates.json ../../puzzles.js   # keep the ones with a single good answer (engine check)
 
 Every position is turned round so the player is White. The easy kinds (KINDS) ask only for the first answer move of a
 puzzle. The deeper ones (DEEP) ask for two: your move, Black's reply, and the move that cashes in.

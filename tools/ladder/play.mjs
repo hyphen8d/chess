@@ -1,14 +1,14 @@
 // Plays Old Tock's levels against each other (and against Stockfish at a set rating) to measure the ladder.
 //   node tools/chess-ladder/play.mjs 1 2 40        40 games, colours swapped every game
-// Players: a level, 1 to 6 (chess/levels.js), `old` (Old Tock's first move picker, kept here to compare) or `sf1500` (Stockfish held to that rating).
+// Players: a level, 1 to 6 (levels.js), `old` (Old Tock's first move picker, kept here to compare) or `sf1500` (Stockfish held to that rating).
 // Prints the score, and for each level how many pawns a move costs on average and how often it blunders (3 pawns or more).
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { Chess } from '../../chess/lib/chess.js';
-import { pickMove } from '../../chess/brain.js';
-import { LEVELS, LADDER } from '../../chess/levels.js';
+import { Chess } from '../../lib/chess.js';
+import { pickMove } from '../../brain.js';
+import { LEVELS, LADDER } from '../../levels.js';
 
-const [a = '1', b = '2', N = '20'] = process.argv.slice(2), [A, B] = [a, b].map(x => LADDER[x - 1] || x), SF = fileURLToPath(new URL('../../chess/lib/stockfish/stockfish-19-lite-single.js', import.meta.url));
+const [a = '1', b = '2', N = '20'] = process.argv.slice(2), [A, B] = [a, b].map(x => LADDER[x - 1] || x), SF = fileURLToPath(new URL('../../lib/stockfish/stockfish-19-lite-single.js', import.meta.url));
 if (process.env.TUNE) for (const [id, o] of Object.entries(JSON.parse(process.env.TUNE))) Object.assign(LEVELS[id] ||= {}, o); // try other settings: TUNE='{"tock":{"blind":1.5}}'
 const sf = spawn(process.execPath, [SF]); let buf = '', waiting = null, lines = [];
 sf.stdout.on('data', (d) => { buf += d; let i; while ((i = buf.indexOf('\n')) >= 0) { const s = buf.slice(0, i).trim(); buf = buf.slice(i + 1);

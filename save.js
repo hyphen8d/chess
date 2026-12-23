@@ -1,4 +1,4 @@
-// Chess Quest: the one door to saved progress, built the same way as stomp/save.js.
+// Chess Quest: the one door to saved progress.
 //   Save.json('learn', {})   Save.set('learn', {...})
 // Rules: add new keys to KEYS. Never change what an existing key holds in place: bump SCHEMA and add a step
 // to MIGRATE (everything is copied to 'chess:backup' first). Test flags (?lesson, ?free, ?game, ?quest, ?daily, ?run, ?train, ?skills, ?engine, ?time, ?hour, ?intro) call Save.off().
@@ -15,7 +15,7 @@ export const KEYS = {
   coach: 'chess:coach', // false = Old Tock says nothing before a big mistake in a full game
   voice: 'chess:voice', // false = Old Tock's words appear without a sound (voice.js)
   quest: 'chess:quest', // { skill, best: { pawn: 7 }, seen: [ids], set: { rank, ids, marks } | null, miss: { id: [found, day due] }, start: 'rook' } challenges (quest.js)
-  daily: 'chess:daily', // { days: { 20444: 2 } } every Daily Puzzle solved, by day number: 2 = alone, 1 = with a hint or a second try (daily.js). The streak is counted from it, and the hub reads it
+  daily: 'chess:daily', // { days: { 20444: 2 } } every Daily Puzzle solved, by day number: 2 = alone, 1 = with a hint or a second try (daily.js). The streak is counted from it, and the chess tile on the games hub (hyphen8d/xr) reads it
   run: 'chess:run',     // { best, runs, seen: [ids] } Beat The Clock: most solved in one run, runs finished, positions had lately (run.js)
   set: 'chess:set',     // 'wood', 'marble', 'robot' or 'holo': the pieces on the board (pieces.js)
   table: 'chess:table', // -20..20: how many cm higher (or lower) than usual this player likes the table in VR

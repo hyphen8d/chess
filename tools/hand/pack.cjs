@@ -1,4 +1,4 @@
-// Packs the bare hand under Chess With Old Tock's gloves into chess/lib/hand.js.
+// Packs the bare hand under Chess With Old Tock's gloves into lib/hand.js.
 //   npm pack @webxr-input-profiles/assets   (MIT, version 1.0.20), unpack it, then from the repo root:
 //   node tools/chess-hand/pack.cjs <package>/dist/profiles/generic-hand/right.glb
 // The model is the headset's own hand shape with its 25 joints, so the gloves bend where real fingers do. Only the right
@@ -24,4 +24,4 @@ const out = {
   pos: pack(pos, Int16Array, 2e5), nor: pack(nor, Int8Array, 127), uv: pack(uv, Uint16Array, 65535),
   joint: pack(joint, Uint8Array, 1), weight: pack(weight, Uint8Array, 255), index: pack(tri, Uint16Array, 1),
 };
-fs.writeFileSync(path.join(__dirname, '../../chess/lib/hand.js'), `// The hand under the gloves: "generic-hand" from @webxr-input-profiles/assets 1.0.20 (MIT, see hand.LICENSE.txt).\n// Made by tools/chess-hand/pack.cjs: don't edit by hand. Read by ../hands.js.\nexport const HAND = ${JSON.stringify(out)};\n`);
+fs.writeFileSync(path.join(__dirname, '../../lib/hand.js'), `// The hand under the gloves: "generic-hand" from @webxr-input-profiles/assets 1.0.20 (MIT, see hand.LICENSE.txt).\n// Made by tools/chess-hand/pack.cjs: don't edit by hand. Read by ../hands.js.\nexport const HAND = ${JSON.stringify(out)};\n`);

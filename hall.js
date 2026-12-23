@@ -11,7 +11,7 @@ import { createMood } from './mood.js';
 import { createCat } from './cat.js';
 import { canvasTexture, merge, seeded } from './kit.js';
 import { Save } from './save.js';
-import { isNight } from '../pond/daynight.js'; // Auto: day or night by this device's own clock, the same way as Blossom Pond
+import { isNight } from './daynight.js'; // Auto: day or night by this device's own clock
 
 const TIMES = [['auto', 'Auto'], ['day', 'Day'], ['night', 'Night']], SOUNDS = [['clocks', 'Clocks'], ['music', 'Music']];
 const FIRST = { time: 'auto', clocks: 1, music: 2 };

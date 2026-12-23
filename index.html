@@ -6,9 +6,9 @@
 <title>Chess With Old Tock</title>
 <meta name="theme-color" content="#1a1730">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='20' fill='%234f8380' stroke='%23152033' stroke-width='6'/><path d='M34 78h36l-4-12c6-14 2-34-14-42l-4-8-4 9c-10 5-18 15-20 24l6 6 12-5c0 8-8 12-8 28z' fill='%23fbf4e4' stroke='%23152033' stroke-width='4' stroke-linejoin='round'/></svg>">
-<link rel="preload" href="../assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-  @font-face { font-family: "Lilita One"; src: url("../assets/lilita-one.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Lilita One"; src: url("assets/lilita-one.woff2") format("woff2"); font-display: swap; }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #1a1730; color: #fbf4e4; font-family: system-ui, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
   canvas { display: block; }
@@ -123,7 +123,7 @@
   @media (max-aspect-ratio: 95/100) and (max-height: 620px) { #taken { display: none; } }
   @media (max-height: 480px) { .bank { flex-direction: column; gap: 5px; } .bank > span { padding: 6px 10px; } #card h2.small { font-size: 18px; } body:not(.big) #card { overflow-y: auto; touch-action: pan-y; } body:not(.big) #main { flex: none; } #card { padding: 10px max(12px, env(safe-area-inset-right)) 10px 12px; } #face { height: 64px; margin-bottom: 8px; } .cap { min-height: 20px; font-size: 12px; } .got .ic { width: 18px; height: 18px; } #taken { margin-top: 4px; } #card h2 { font-size: 21px; margin: 0; } #card p { font-size: 14px; } .btns { gap: 6px; } #acts { padding-top: 8px; } .btns button { min-height: 44px; font-size: 14px; padding: 6px; gap: 5px; } #talk { margin-bottom: 6px; } #talk img { width: 36px; height: 36px; } #say { font-size: 13px; padding: 7px 11px; } .tiles { gap: 6px; margin-top: 6px; } .tile { padding: 6px 2px; } .tile b { font-size: 15px; } .tile small { display: none; } .tile .ic { width: 28px; height: 28px; } .tile .bd { width: 42px; height: 44px; } .box { padding: 12px 22px 54px; } #news { padding: 12px 6px 10px 18px; } #news h2 { font-size: 26px; margin-bottom: 8px; } #news .hi { display: none; } #news .pic { height: 92px; object-fit: cover; object-position: 50% 35%; } #news .list { margin-bottom: 8px; } h1 { margin-bottom: 6px; } .box .from { margin-bottom: 6px; font-size: 14px; } h1 img { width: auto; height: 30vh; } .box p { margin-bottom: 10px; font-size: 15px; } .box button { min-height: 46px; margin-bottom: 8px; font-size: 20px; } }
 </style>
-<script type="importmap">{ "imports": { "three": "../stomp/lib/three.module.js" } }</script>
+<script type="importmap">{ "imports": { "three": "./lib/three/three.module.js" } }</script>
 </head>
 <body class="novr">
 <script>if (!/OculusBrowser/.test(navigator.userAgent) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('tour'); // the card's place from the first moment (flyby.js)</script>
@@ -136,7 +136,7 @@
     <button id="btnVR" class="gold" disabled>Enter VR</button>
     <div id="xrnote">Open this page on the Quest to play in VR.</div>
     <button id="btnScreen">Play On Screen</button>
-    <button id="btnNews" class="ver"><span data-version="chess"></span> · What's New</button>
+    <button id="btnNews" class="ver"><span data-version></span> · What's New</button>
   </div>
   <div id="news" class="box" role="dialog" aria-label="What's New">
     <h2>What's New</h2>
@@ -154,7 +154,7 @@
   <div id="taken"></div>
   <div id="acts" class="btns"></div>
 </div>
-<script src="../version.js"></script>
+<script src="version.js"></script>
 <script type="module" src="main.js"></script>
 </body>
 </html>
