@@ -25,6 +25,8 @@ Free, with nothing to install and no account to make.
 
 He is there to teach. He explains each piece from the start, warns you before a big mistake and says why, sets puzzles that fit how you're doing, and plays you at six levels, from easy going to champion. When you beat him, he takes it well.
 
+He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his moustache, honk his nose, or tap the clock in his chest and he'll tell you the time.
+
 The game was made with 💛 for Colson (and others) from his Dad. It suits anyone who is new to chess, coming back to it, or happy to be coached by a robot.
 
 ## What you can do
@@ -100,6 +102,25 @@ His king topples, the clocks chime and gears rain down. In the headset he holds 
 <img src="docs/images/trophies.jpg" alt="Six chess piece trophies, from a copper pawn to a golden king, on the shelf over the fireplace.">
 <br><b>Six trophies to collect</b><br>
 One for each level, over the fireplace, with your winning move engraved on it.
+</td>
+</tr>
+</table>
+
+### Hear his stories
+
+Old Tock has been in that hall a long time, and he has twelve short stories about the things in it. The first is ready after one game or training, then there's a new one after every second. Press **Hear A Story**, and the hall goes dim and he leans in close. They're told in order, because they add up to something. He saves the last page for whoever beats him at his very best.
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/story.jpg" alt="A cat asleep on a rug by the fire. Old Tock, in a round window, says: So we had a staring contest. I do not need to blink. I lost.">
+<br><b>One line at a time</b><br>
+Tap for the next line, while the view drifts to what he's talking about. In the headset, he points and you look.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/stories.jpg" alt="Old Tock behind a board of twelve pictures. Five stories have been told, and seven spots still show a question mark.">
+<br><b>Yours to keep</b><br>
+Every story you've heard gets its picture on the board. Tap one to hear it again.
 </td>
 </tr>
 </table>
