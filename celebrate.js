@@ -108,8 +108,8 @@ export function createCelebration({ scene, camera, board, tock, ui, sfx, hall, c
     skip(hand = null) { // a tap or a pinch. Closing your hand to bump his fist can look like a pinch, so near his fist it doesn't count
       if (!busy || t < 0.7) return; if (hand != null && fist && control.hands[hand].tip.distanceTo(tock.knuckles) < 0.4) return; skipped = true;
     },
-    // he lost nothing, you did: a tip of the key and something you did well
-    lost(words) { tock.react('tip'); ui.say(words); },
+    // he lost nothing, you did: a nod and something you did well. Then he holds out his hand (shake.js)
+    lost(words) { tock.react('nod'); ui.say(words); },
     update(dt) {
       sparks.update(dt); trophies.update(dt); if (warm && !--warm) { trophies.ready(next, false); light(); } if (!on) return; t += dt; if (skipped && busy) { finish(); return; }
       for (const c of cues.filter(c => c.t <= t)) { if (!busy) break; cues.splice(cues.indexOf(c), 1); c.fn(); } if (!on) return;

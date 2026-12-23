@@ -13,7 +13,7 @@ export const HAND = { wait: 0.55, secs: 0.6, done: 1.25 }; // seconds: his hand 
 // how his hand is turned: resting, waving, and at his chin (fingers up along the arm, palm to his face)
 const facing = (z, back) => { const y = new THREE.Vector3(...back), Z = new THREE.Vector3(...z).normalize(); y.addScaledVector(Z, -y.dot(Z)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(Z), y, Z)); };
 const FLAT = new THREE.Quaternion(), WAVE = facing([0, 1, 0.12], [0, 0, -1]), CHIN = facing([-0.6, 0.8, 0], [0.25, 0, 1]);
-const HEART = facing([-1, 0.25, 0.2], [0, 0, 1]), HOLD = [-1, 1].map(s => facing([0, 0.1, 1], [s, 0, 0])), TIP = facing([-0.75, 0.2, 0.4], [0, 1, 0]), POINT = facing([-1, 0.15, 0.1], [0, 1, 0.3]), SHAKE = facing([0, 0.05, 1], [-1, 0, 0]), COVER = [-1, 1].map(s => facing([-s, 0.12, 0], [0, 0, 1])); // hand on heart, a trophy between both hands, at his key, showing you the fireplace, over his mustache
+const HEART = facing([-1, 0.25, 0.2], [0, 0, 1]), HOLD = [-1, 1].map(s => facing([0, 0.1, 1], [s, 0, 0])), POINT = [-1, 1].map(s => facing([s, 0.15, 0.1], [0, 1, 0.3])), SHAKE = facing([0, 0.05, 1], [-1, 0, 0]), COVER = [-1, 1].map(s => facing([-s, 0.12, 0], [0, 0, 1])); // hand on heart, a trophy between both hands, showing you the fireplace, over his mustache
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = THREE.MathUtils.clamp, ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const BRASS = fin(0xdfaa50, { rough: 0.28, metal: 0.76, grain: 1 }), COPPER = fin(0xbd6a3e, { rough: 0.3, metal: 0.8, grain: 1 }), DARK = fin(0x2f3340, { rough: 0.5, metal: 0.5, grain: 0.5 }), PIT = fin(0x1a1512, { rough: 0.8 }), DIAL = fin(0xffffff, { rough: 0.4, grain: 1 });
 const IVORY = fin(0xf3e8cf, { rough: 0.42 }), GOLD = fin(0xf0c468, { rough: 0.22, metal: 0.85 }), STEEL = fin(0x18264f, { rough: 0.25, metal: 0.4 }), RUBY = fin(0xc21f3f, { rough: 0.15, glow: 0.12 });
@@ -49,7 +49,7 @@ const pill = (w, h, r, hole) => { const s = new THREE.Shape(), x = w / 2, y = h 
 // how a mood looks: [upper lid, lower lid, lid slant, brow lift, brow slant]; the second row, if any, is for his other eye
 const MOOD = { calm: [[-0.72, -0.95, 0, 0, 0]], happy: [[-0.7, -0.38, 0, 0.012, -0.12]], think: [[-0.06, -0.45, 0.05, -0.006, 0.12], [-0.72, -0.85, 0, 0.016, -0.1]], worry: [[-0.55, -0.9, -0.3, 0.008, -0.42]], wow: [[-1.05, -1.1, 0, 0.02, -0.05]], sly: [[-0.42, -0.5, 0.28, -0.007, 0.32]],
   grump: [[-0.36, -0.62, 0.3, -0.012, 0.42]], keen: [[-0.52, -0.6, 0.12, -0.005, 0.16]], curious: [[-0.86, -0.9, 0, 0.016, -0.08], [-0.6, -0.8, 0.06, 0, 0.08]] };
-const FEEL = { nod: ['happy', 2], no: ['worry', 2.4], think: ['think', 5], cheer: ['happy', 3.2], reach: ['sly', 1.6], grumble: ['grump', 2.8], bow: ['happy', 2.6], tip: ['happy', 2.8], point: ['happy', 2.4], swat: ['grump', 3.4], wave: ['happy', 2], luck: ['happy', 2.6] };
+const FEEL = { nod: ['happy', 2], no: ['worry', 2.4], think: ['think', 5], cheer: ['happy', 3.2], reach: ['sly', 1.6], grumble: ['grump', 2.8], bow: ['happy', 2.6], point: ['happy', 2.4], swat: ['grump', 3.4], wave: ['happy', 2], luck: ['happy', 2.6] };
 
 export function createTock(scene) {
   const root = new THREE.Group(); root.position.set(0, 0, -0.84); scene.add(root);
@@ -107,9 +107,9 @@ export function createTock(scene) {
     // celebrate.js: offer = { p, w } he holds a trophy at p (world) between his hands, w either side. fist = true holds one out to you: ready when it's there, knuckles is where, bump() when you hit it
     // cups.js: both = [{ p, grip, over }, { p, grip, over }] takes over his two hands: p where each one is (world), grip 0 open to 1 holding, over 1 = elbow up, to reach past the other arm
     both: null, offer: null, fist: false, knuckles: V(0, 0, 0), get ready() { return fisted > 0.9; }, bump() { knock = 0; mood('happy', 3); wiggle = 1.6; }, whirl(secs) { whirl = secs; }, acting: (...k) => k.includes(act) && since < 3,
-    palm: null, squeeze(up) { bob = Math.max(bob, 0.4 * up); wiggle = Math.max(wiggle, 0.5); }, // shake.js: palm = { p, grip, quick } he holds out a hand to shake at p (world), grip 0 open to 1 closed
+    palm: null, squeeze() { bob = Math.max(bob, 0.4); wiggle = Math.max(wiggle, 0.5); }, // shake.js: palm = { p, grip, quick } he holds out a hand at p (world), grip 0 open to 1 closed, quick = it goes along with yours
     tense: 0, pondering: false, onHand: null, curious() { if (feelFor <= 0) mood('curious', 0.9); },
-    react(kind, side = 1) { by = side; act = kind; since = 0; api.pondering = false; slapped = kind !== 'grumble'; if (kind === 'cheer' || kind === 'nod') wiggle = kind === 'cheer' ? 2.2 : 0.8; if (FEEL[kind]) mood(...FEEL[kind]); }, // 'nod', 'think', 'no', 'cheer', 'reach', 'grumble', 'bow', 'tip' (his key, like a hat), 'point' (at the fireplace), 'swat' and 'wave' (with the hand on that side: poke.js)
+    react(kind, side = 1) { by = side; act = kind; since = 0; api.pondering = false; slapped = kind !== 'grumble'; if (kind === 'cheer' || kind === 'nod') wiggle = kind === 'cheer' ? 2.2 : 0.8; if (FEEL[kind]) mood(...FEEL[kind]); }, // 'nod', 'think', 'no', 'cheer', 'reach', 'grumble', 'bow', 'luck' (a bow of the head as a game begins), 'point' (at the fireplace; side -1: to your right), 'swat' and 'wave' (with the hand on that side: poke.js)
     lookAt(p, secs = 1.5) { look.copy(p); lookFor = secs; },   // world position; goes back to you after a while
     syllable(hard = 1) { talk = hard; if (hard === 1) sway = -sway; }, // one beat of his voice (voice.js): jaw, mustache and head go with it, then settle
     get feeling() { return feel; },
@@ -127,7 +127,7 @@ export function createTock(scene) {
       let nx = 0, ny = 0, nz = Math.sin(t * 0.6) * 0.025; const e = Math.max(0, 1 - since / 1.3);
       if (act === 'nod') nx = Math.sin(since * 11) * 0.16 * e; else if (act === 'no') ny = Math.sin(since * 10) * 0.22 * e; else if (busy) nz += ease(since / 0.5) * ease((5 - since) / 0.5) * 0.13; else if (act === 'luck') nx = 0.34 * ease((since - 0.1) / 0.35) * ease((1.35 - since) / 0.45); else if (act === 'cheer') nx = Math.sin(since * 12) * 0.1 * e;
       else if (act === 'grumble') { const g = ease(since / 0.3) * ease((2.7 - since) / 0.6); ny = (0.3 + Math.sin(since * 7) * 0.07) * g; nx = 0.1 * g; nz -= 0.07 * g; } // turns away in a huff, muttering
-      else if (act === 'bow') nx = 0.3 * ease(since / 0.5) * ease((2.2 - since) / 0.6); else if (act === 'tip') { const g = ease((since - 0.35) / 0.4) * ease((2.3 - since) / 0.5); nx = 0.2 * g; nz += 0.09 * g; }
+      else if (act === 'bow') nx = 0.3 * ease(since / 0.5) * ease((2.2 - since) / 0.6);
       else if (act === 'swat') { const g = ease(since / 0.15) * ease((1.1 - since) / 0.4); nx = -0.12 * g; ny = Math.sin(since * 14) * 0.08 * g; }
       nx += bob * 0.055; nz += bob * sway * 0.02; neck.rotation.set(pitch + nx, yaw + ny, nz, 'YXZ'); neck.position.y = 0.57 + Math.sin(t * 1.7) * 0.004;
       // face
@@ -142,7 +142,7 @@ export function createTock(scene) {
         const s = a.side, j = a.job; S.set(s * 0.28, 0.38, 0.02).applyAxisAngle(X, lean).y += 0.6;
         if (j) {
           j.t += dt; if (!j.o.parent || j.t > j.wait + j.secs + 0.08) { a.job = null; } else {
-            G.set(0, j.up, 0).applyQuaternion(j.o.quaternion).add(j.o.position).sub(root.position); const q = ease(j.t / j.wait);
+            G.copy(j.o.position).sub(root.position); G.y += j.up; const q = ease(j.t / j.wait);
             if (j.t < j.wait) { a.p.lerpVectors(j.from, G, q); a.p.y += Math.sin(q * PI) * 0.09 + ease(q * 2) * ease(2 - q * 2) * 0.03; a.curl += (Math.min(1, q * 2) + ease((j.t - j.wait + 0.12) / 0.12) - a.curl) * Math.min(1, dt * 20); } else { a.p.copy(G); a.curl = j.t > j.wait + j.secs ? 1.3 : 2; }
             a.turn.slerp(FLAT, k); a.bend += (1.6 - a.bend) * k; a.goal = null; // a straight grip matters more than the wrist here
           }
@@ -154,10 +154,9 @@ export function createTock(scene) {
           else if (!i && api.palm) { goal = SHAKE; G.copy(api.palm.p).sub(root.position); c = api.palm.grip * 1.5; }
           else if (!i && (api.fist || knock < 0.4)) { G.set(-0.09, 1.02, 0.74 - punch); }
           else if (act === 'bow' && i && since < 1.9) { goal = HEART; G.set(0.06, 0.36, 0.235).applyAxisAngle(X, lean).y += 0.6; c = 0.3; }
-          else if (act === 'tip' && i && since < 2.2) { goal = TIP; key.getWorldPosition(G).sub(root.position); G.y += 0.075; c = 1.2; }
           else if (act === 'swat' && s === by && since < 3.2) { if (since < 0.85) { goal = WAVE; G.set(s * (0.2 - Math.cos(since * 17) * 0.13), 1.19, 0.36); } else { goal = COVER[i]; neck.localToWorld(G.set(s * 0.02, H - 0.075, 0.2)).sub(root.position); c = 0.3; } } // shoo, shoo, and then a hand over it
           else if (act === 'wave' && s === by && since < 1.6) { goal = WAVE; G.set(s * (0.36 + Math.sin(since * 12) * 0.05), 1.1, 0.33); }
-          else if (act === 'point' && !i && since < 2.6) { goal = POINT; G.set(-0.78, 1.06, 0.2); }
+          else if (act === 'point' && s === -by && since < 2.6) { goal = POINT[i]; G.set(s * 0.78, 1.06, 0.2); }
           else if (busy && i && since > 0.15 && since < 4.6) { goal = CHIN; const rub = Math.sin(t * 4) * 0.012; G.set(0.112 - rub, 1.125 + rub * 0.8, 0.15); c = 0.75 + Math.sin(t * 4 + 1) * 0.2; }
           else if (act === 'cheer' && since < 2) { goal = WAVE; G.set(s * (0.4 + Math.sin(since * 13) * 0.03), 1.4 + Math.sin(since * 13 + i) * 0.05, 0.24); } else if (act === 'grumble' && i && since < 0.5) { G.y += 0.11 * ease(since / 0.22) * (1 - ease((since - 0.26) / 0.1)); } // up, and down flat on the table
           else G.y += Math.sin(t * 1.3 + i * 2) * 0.002;

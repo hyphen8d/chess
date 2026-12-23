@@ -28,6 +28,7 @@ None of these save.
 - [`?daily=5`](https://hyphen8d.github.io/chess/?daily=5) opens the Daily Puzzle as if it were day 5 of a streak
 - [`?run=1`](https://hyphen8d.github.io/chess/?run=1) opens Beat The Clock
 - [`?train=1`](https://hyphen8d.github.io/chess/?train=1) opens a training
+- [`?story=2`](https://hyphen8d.github.io/chess/?story=2) one of his stories (1 to 12), [`?stories=5`](https://hyphen8d.github.io/chess/?stories=5) the stories page with that many told. On any test link the next story is always ready, so [`?win=1`](https://hyphen8d.github.io/chess/?win=1) shows **Hear A Story** after a game
 - [`?skills=1`](https://hyphen8d.github.io/chess/?skills=1) opens the skill machine (`?skills=fork` one gear: free, escape, save, fork, mate, pin, trick)
 - [`?time=night`](https://hyphen8d.github.io/chess/?time=night) sets the time of day in the hall (day, night, auto; add `&hour=21` to auto to pretend it's 9 PM); add `&sky=1` for a shooting star every few seconds at night
 - [`?set=marble`](https://hyphen8d.github.io/chess/?set=marble) shows a chess set (wood, marble, robot, holo)
@@ -39,6 +40,7 @@ None of these save.
 - [`?cups=1`](https://hyphen8d.github.io/chess/?cups=1) opens Cups
 - [`?colors=1`](https://hyphen8d.github.io/chess/?colors=1) opens Colors
 - [`?chimes=1`](https://hyphen8d.github.io/chess/?chimes=1) opens Chimes
+- [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
 
 ## Run it locally
 
@@ -102,6 +104,7 @@ flyby.js          the way in on a screen: the slow drift round the hall behind t
 news.js           the What's New card on the start page, and its lines (NEWS): about ten short ones a version
 news-voice.jpg    its picture for Beta 3
 celebrate.js      what happens when you win: the order of the show, the falling king, the fist bump, and praise(), the true kind word after a loss
+shake.js          the handshake when a game is over: your glove on a screen, your own hand in the headset. MEET is where the hands meet
 sparks.js         gold sparks, fireworks and falling gears (two draw calls, only while they're in the air)
 fanfare.js        the sounds of a win, each from its own place in the hall
 trophies.js       a trophy for each level over the fireplace, and the engraving
@@ -109,7 +112,12 @@ clock.js          the chess clock on the table: Hint and Take Back buttons you c
 tray.js           captured pieces lined up beside the board
 tock.js           Old Tock: model, clock and gears, moods, reactions, carry(), which moves a piece with his hand, and wear(), which repaints him into another robot (on hold, unused)
 reactions.js      when Old Tock reacts: watching your hand, tension() for leaning in, drumming while he thinks, his lost queen. How it looks is in tock.js
+stories.js        Old Tock's stories: when one is offered (EVERY), telling it on a screen and in the headset, and the stories page
+tales.js          the words of all twelve, and where each one looks
+storyboard.js     the page of twelve pictures, and the plate under his bubble in the headset
+stories.jpg       those pictures. tools/storyshots.cjs makes it again from the hall
 poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js
+scarf.js          his holiday scarf: the knitting, how it follows his head and body, and LAST, the last day he wears it
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
 rig.js            robot bones and telescoping arms with jointed hands: a whole robot in one draw call
 pieces.js         the four chess sets (SETS), createFlock(), which draws every piece in the scene with one draw call per kind, and coins
