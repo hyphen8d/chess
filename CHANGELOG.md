@@ -14,12 +14,17 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### Better
 
 - **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
+- **The start card** says it plainly: free, no ads, no accounts, and your progress stays on your device. Credits are one tap away.
+- **Sharing the game's address** in a message shows a picture of Old Tock at his table.
+- **Old Tock says hello,** instead of "Good evening" in the middle of the day.
 - **Start Fresh** moved to My Progress and now keeps up to three old copies, so starting fresh twice no longer replaces the good one. **Bring It Back** lets you pick.
 - **The start card says so** when the browser can't save.
 
 ### Fixed
 
 - **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
+- **A draw after fifty quiet moves each** now says so. It used to say "Nobody can win from here", even to a player who was winning.
+- **On an upright iPad or a phone,** notes on the panel are no longer cut off, and the menu fits an iPad on its side with a game waiting.
 - **Old Tock always moves.** If his chess engine can't load or stops answering, he says so, plays simple moves, and goes back to his real strength once it works again. Hints, reviews and puzzles no longer wait forever either.
 - **While he looks at your move,** the panel says he is thinking, and Hint no longer trips over the piece you just moved.
 - **The start card tells you** when the game can't load or is slow, with a **Try Again** button.
@@ -94,7 +99,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 ## Beta 2
 
-*December 2026.* More ways to play and practise, and a much bigger board on an iPad.
+*December 2026.* More ways to play and practice, and a much bigger board on an iPad.
 
 ### New
 

@@ -25,7 +25,7 @@ export const TALES = [
   { title: 'Three Gears Left Over', there: [at(52.6, 4.6, 1.75), at(52.6, 6.6, 1.2)], lens: 44, while: [0, 3], side: -1, say: [
     'That workbench is where the man in the hat mended me.', 'He took me apart, down to the last screw. I was there for most of it.', 'It took him all winter. When he was done, three gears were left over.', 'He says they were spares.', 'I think I used to speak French.'] },
   { title: 'Four Hundred Games', there: [at(12.6, 4.9, 2.34), at(12.6, 6.8, 2.31)], lens: 37, while: [1, 2], side: -1, pic: { there: [at(12.6, 5.2, 2.38), at(12.6, 6.8, 2.38)], lens: 20 }, say: [
-    'Did you work it out? Old Old Tock, and our four hundred games?', 'Look at his moustache. Now look at mine.', 'That is me, before I was mended.', 'I had nobody to play. So I moved, turned the board around, and moved again.', 'I won every game. I lost every game, too.'] },
+    'Did you work it out? Old Old Tock, and our four hundred games?', 'Look at his mustache. Now look at mine.', 'That is me, before I was mended.', 'I had nobody to play. So I moved, turned the board around, and moved again.', 'I won every game. I lost every game, too.'] },
   { title: 'The Man In The Top Hat', there: [at(-12.6, 4.9, 2.34), at(-12.6, 6.8, 2.31)], lens: 37, while: [1, 3], side: 1, say: [
     'When I woke up, I finished my move. Knight takes bishop.', 'The man in the top hat laughed, sat down, and moved a pawn.', 'He has never beaten me. He says he lets me win. He does not.', 'The plate under his picture says Dad. I asked him whose.', 'He only smiled, and set up the pieces again.'] },
   { title: 'The Light In The Window', there: [at(-112, 3.3, 1.7), at(-119, 5.6, 1.45)], lens: 46, while: [1, 3], side: 1, say: [

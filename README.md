@@ -17,15 +17,15 @@ Free, with nothing to install and no account to make.
 
 </div>
 
-<img src="docs/images/hero.jpg" alt="Old Tock, a brass robot with a white moustache and a clock in his chest, sits behind a chessboard in a clock tower hall at sunset. A cat sleeps by the fire." width="100%">
+<img src="docs/images/hero.jpg" alt="Old Tock, a brass robot with a white mustache and a clock in his chest, sits behind a chessboard in a clock tower hall at sunset. A cat sleeps by the fire." width="100%">
 
 ## Meet Old Tock
 
-**Old Tock** is a clockwork chess coach with a splendid moustache. He sits across the table from you in his clock tower hall, picks up his own pieces by hand, and tells you what he thinks in a gruff, mumbling voice.
+**Old Tock** is a clockwork chess coach with a splendid mustache. He sits across the table from you in his clock tower hall, picks up his own pieces by hand, and tells you what he thinks in a gruff, mumbling voice.
 
 He is there to teach. He explains each piece from the start, warns you before a big mistake and says why, sets puzzles that fit how you're doing, and plays you at six levels, from easy going to champion. When you beat him, he takes it well.
 
-He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his moustache, honk his nose, or tap the clock in his chest and he'll tell you the time.
+He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his mustache, honk his nose, or tap the clock in his chest and he'll tell you the time.
 
 The game was made with 💛 for Colson (and others) from his Dad. It suits anyone who is new to chess, coming back to it, or happy to be coached by a robot.
 
@@ -222,7 +222,7 @@ Old Tock stands on the shoulders of some generous people:
 - **[Natural Earth](https://www.naturalearthdata.com/)** for the coastlines on the globe (public domain)
 - **[Lilita One](https://fonts.google.com/specimen/Lilita+One)** by Juan Montoreano, the lettering (SIL Open Font License)
 
-These keep their own licenses. The rest of the game doesn't have one yet, so please ask before reusing it.
+These keep their own licenses. Everything else, Old Tock included, is all rights reserved: play all you like, and please ask before reusing any of it. The details are in [LICENSE](LICENSE).
 
 <div align="center">
 <br>
