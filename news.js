@@ -2,13 +2,13 @@
 //
 // THIS LIST ANSWERS ONE QUESTION: what can I try now? Keep a version to about ten lines. Matthew found 35 far too many.
 //   ['short-id', 'The thing to try.', 'At most one short sentence, written for an 11-year-old.']
-// Every change Colson would notice goes in the README's release notes, in full. Here, first see if it fits a line that is
+// Every change Colson would notice goes in CHANGELOG.md, in full. Here, first see if it fits a line that is
 // already in the top version, and reword that line. Only something new to do or find gets a line of its own. Polish and
 // fixes share the note at the end. Secrets get a hint, never what they are.
 // The id is how the card knows he has seen a line. Rewording keeps the id. A new line, or one worth a new dot, gets a new id.
 // The top version has building: true while it grows, and the start card keeps showing the last finished one. When Matthew
 // says it's done: take building out, give it a date, and raise VERSION in version.js. The first change after
-// that starts the next version above it, here and in the README.
+// that starts the next version above it, here and in CHANGELOG.md.
 // It can also have better and fixed lists, like Beta 2.
 // pic: a small picture for the version's biggest change, 760 x 340. A new picture needs a new file name, or browsers show the old one.
 export const NEWS = [
