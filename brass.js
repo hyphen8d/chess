@@ -8,7 +8,7 @@
 //   bank: [{ n, label }] gears   body: ['...'] plain words   tips: [{ icon, label, text }] one thing to know: small words, then big ones
 import { ICONS, drawIcon, iconSVG } from './icons.js';
 
-const BY = [[/^OLD TOCK: /, 'pawn'], [/SECRET/, 'key'], [/^TRAINING/, 'key'], [/SKILLS/, 'machine'], [/^GAME REVIEW|^COACH/, 'chat'], [/^FREE BOARD/, 'board'], [/LESSONS/, 'book'], [/^PROMOTION/, 'queen'], [/TROPHIES/, 'cup'], [/^FOUR/, 'four'], [/^CHECKERS/, 'checkers'], [/^BLACKJACK/, 'cards'], [/^CUPS/, 'cups'], [/^COLORS/, 'colors'], [/^NEW GAME|^SECOND LOOK/, 'again'], [/^LOOK CLOSER/, 'eye'], [/CLOCK|^ENGINE/, 'clock'], [/^DAILY/, 'calendar'], [/^SETTINGS/, 'music'], [/CHALLENGES|RANK|PRACTICE|PLACEMENT/, 'target']];
+const BY = [[/^OLD TOCK: /, 'pawn'], [/SECRET/, 'key'], [/^TRAINING/, 'key'], [/SKILLS/, 'machine'], [/^GAME REVIEW|^COACH/, 'chat'], [/^FREE BOARD/, 'board'], [/LESSONS/, 'book'], [/^PROMOTION/, 'queen'], [/TROPHIES/, 'cup'], [/^FOUR/, 'four'], [/^CHECKERS/, 'checkers'], [/^BLACKJACK/, 'cards'], [/^CUPS/, 'cups'], [/^COLORS/, 'colors'], [/^CHIMES/, 'chimes'], [/^NEW GAME|^SECOND LOOK/, 'again'], [/^LOOK CLOSER/, 'eye'], [/CLOCK|^ENGINE/, 'clock'], [/^DAILY/, 'calendar'], [/^SETTINGS/, 'music'], [/CHALLENGES|RANK|PRACTICE|PLACEMENT/, 'target']];
 const iconFor = (m) => m.icon || (m.tone === 'win' ? 'cup' : m.title === 'Settings' ? 'gear' : BY.find(([re]) => re.test(m.kicker || ''))?.[1] || (ICONS[(m.kicker || '').toLowerCase()] ? m.kicker.toLowerCase() : 'tock')); // a piece's lesson has the piece's name
 
 const SCREWS = [28, 103, 137, 8]; // how far round each screw's slot is, in degrees: top left, top right, bottom left, bottom right. Fixed, so they don't move when a panel redraws

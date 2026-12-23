@@ -22,7 +22,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 const PARTS = [
   ['game'],
   ['secret'],
-  ['colors', 'engine', 'saved progress'],
+  ['colors', 'chimes', 'engine', 'saved progress'],
   ['notebook', 'train', 'skills'],
 ];
 const PART = process.argv[2];
@@ -435,6 +435,31 @@ function check(name, t) {
           h.src.hand = {}; const was = h.fingers.update; h.fingers.update = () => true; h.aimAt.visible = false; const e = S().you.find(x => x.v === S().top.v || x.c === S().want), n = new V(0, 0, 1).applyQuaternion(e.o.q), at = e.o.p.clone().add(new V(-0.025, 0, 0).applyQuaternion(e.o.q)), push = (z) => { h.fingers.point.copy(at).addScaledVector(n, z); real(); }; push(0.03); push(0.012); push(-0.004); out.pushed = !S().you.includes(e); const bell = C.play.games.colors.near(new V(0.24, 0.83, 0)); out.bell = bell?.i; while (S().you.length < 15) G.give('you'); out.apart = (0, eval)(f)(S().you);
           h.fingers.update = was; h.src = null; K.update = real; C.play.menu(); out.back = C.board.root.visible && !G.on; C.leave(); return out; }, apart);
         vr.hidden && vr.aim === 4 && vr.pinched && vr.pushed && vr.bell === 1 && vr.apart && vr.back ? ok('Colors in the headset: point and pinch a card, push one with a finger, fifteen stand clear of each other') : fail(`${name}: headset ${JSON.stringify(vr)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
+
+    if (mine('chimes')) {
+      // Chimes: he plays and a real tap answers, it grows, one slip is forgiven, the next ends the run, the best is kept beside the other games, and a finger rings a bell in the headset
+      const name = 'chimes'; console.log(name); const t = await open(browser, base, '', { seed: { 'chess:schema': '1', 'chess:secret': '{"found":true,"cups":{"best":4,"plays":2}}' } });
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const a = await t.page.evaluate(async () => {
+          const C = window.__chess, G = window.G = C.play.games.chimes; C.draw = C.renderer.render.bind(C.renderer); C.renderer.render = () => {}; window.until = async (f) => { for (let i = 0; i < 800 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return !!f(); }; window.phase = (p) => until(() => G.state.phase === p); window.kept = () => JSON.parse(localStorage.getItem('chess:secret'));
+          C.begin('screen'); C.fly.stop(); C.play.games.pick(); C.ui.press(C.ui.model.tiles.findIndex(t => t.label === 'Chimes') + 1); G.press(1); const out = { free: G.state.phase === 'ready' && G.state.bells[1].lit > 0 }; C.ui.press(C.ui.model.buttons.findIndex(b => b.label === 'Start'));
+          const heard = [], was = G.state.bells.map(b => b.age); await until(() => { G.state.bells.forEach((b, i) => { if (b.age < was[i] && G.state.phase === 'his') heard.push(i); was[i] = b.age; }); return G.state.phase === 'yours'; }); out.heard = new Set(heard).size === new Set(G.state.tune).size && G.state.tune.length === 2;
+          C.scene.updateMatrixWorld(); C.draw(C.scene, C.camera); const r = C.renderer.info.render; out.draw = [r.triangles, r.calls]; out.at = G.state.tune.map(i => { const v = G.state.bells[i].at.clone(); v.y += 0.02; v.project(C.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }); return out; });
+        for (const at of a.at) await t.page.mouse.click(...at);
+        const b = await t.page.evaluate(async () => {
+          const C = window.__chess, out = {}; await until(() => G.state.tune.length === 3); await phase('yours'); out.grew = [G.state.tune.length, kept().chimes.best].join(); G.press((G.state.tune[0] + 1) % 5); await phase('his'); await phase('yours'); out.again = [G.state.tune.length, G.state.spare].join(); const tune = G.state.tune.slice(); dispatchEvent(new KeyboardEvent('keydown', { key: String(tune[0] + 1) })); out.key = G.state.step; G.press((tune[1] + 1) % 5); await phase('over'); out.over = [C.ui.model.title, kept().chimes.best, kept().chimes.plays, kept().cups.best].join(); C.play.menu(); out.back = C.board.root.visible && !C.tock.both; return out; });
+        const good = a.free && a.heard && b.grew === '3,2' && b.again === '3,false' && b.key === 1 && b.over === 'Your Best Ever!,2,1,4' && b.back && a.draw[0] <= BUDGET.tris && a.draw[1] <= BUDGET.calls;
+        good ? ok(`Chimes: a tune by tap, one note longer, a slip forgiven once, the best kept (${Math.round(a.draw[0] / 1000)}k tris, ${a.draw[1]} draws)`) : fail(`${name}: ${JSON.stringify([a, b])}`);
+        // the headset: a fingertip comes down on a bell from above, and has to lift before it rings again
+        const vr = await t.page.evaluate(async () => {
+          const C = window.__chess, K = C.control, h = K.hands[1], real = K.update, was = h.fingers.update, out = {}; C.leave(); C.begin('vr'); K.update = () => {}; G.open(); C.dolly.position.set(0, 0, 0); C.dolly.rotation.set(0, 0, 0); C.dolly.updateMatrixWorld(); h.aimAt.visible = false; h.src = { handedness: 'right', hand: {} }; h.fingers.update = () => true;
+          const S = G.state, rings = S.bells.map(() => 0), to = (i, y) => { const b = S.bells[i]; b.age = 5; h.fingers.point.copy(b.tip); h.fingers.point.y += y; real(); if (b.age === 0) rings[i]++; }; for (const y of [0.04, 0.02, 0.005, 0.002]) to(3, y); to(3, 0.004); to(3, 0.001); for (const y of [0.035, 0.02, 0.004]) to(3, y); to(4, 0.035); to(4, 0.005); out.rings = rings.join('');
+          h.fingers.update = was; h.src = null; K.update = real; C.play.menu(); C.leave(); return out; });
+        vr.rings === '00021' ? ok('Chimes in the headset: a fingertip rings a bell once each time it comes down') : fail(`${name}: headset ${JSON.stringify(vr)}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }

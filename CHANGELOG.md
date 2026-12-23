@@ -9,6 +9,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### New
 
 - **GitHub** in the corner of the start card opens the game's code and notes in a new tab.
+- **A sixth secret game** behind the key on Old Tock's head: Chimes. He taps a tune on five brass bells and you play it back, one note longer every time.
 
 ## Beta 3
 
