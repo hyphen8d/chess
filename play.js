@@ -22,6 +22,7 @@ import { createTrain } from './train.js';
 import { createGames } from './games.js';
 import { createMachine } from './machine.js';
 import { createSkills } from './skills.js';
+import { createFresh } from './fresh.js';
 
 const NICE = ['Tidy.', 'Like clockwork.', 'Smooth as oil.', 'My springs approve.', 'Precisely so.'];
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -58,8 +59,9 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
       { label: 'Chess Set', icon: 'knight', options: sets.LIST.map(([id, label]) => ({ label, sel: id === sets.id, on: again(() => sets.use(id)) })) },
       ...(hall ? [{ label: 'Time Of Day', icon: 'sunset', options: hall.TIMES.map(([id, label]) => ({ label, sel: id === hall.time, on: again(() => hall.setTime(id), id === 'auto' ? 'Then I shall go by the real clock.' : '') })) }] : []),
     ];
-    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'Settings', rows, buttons: [{ label: 'Sounds', on: () => sounds() }, { label: 'Menu', kind: 'gold', on: () => menu() }] }); ui.say(say);
+    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'Settings', rows, buttons: [{ label: 'Sounds', on: () => sounds() }, ...fresh.button(), { label: 'Menu', kind: 'gold', on: () => menu() }] }); ui.say(say);
   }
+  const fresh = createFresh({ ui, tock, save: Save, control, back: () => settings('') });
   function sounds(say = 'How loud shall the hall be?') { // a page of its own, so both lists stay short and the buttons big
     enter('settings'); board.set(START()); const again = (fn, words = '') => () => { fn(); sounds(words); };
     const rows = [
