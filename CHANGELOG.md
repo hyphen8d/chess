@@ -2,6 +2,22 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## Beta 5
+
+*Being built.*
+
+### New
+
+- **A How To Win lesson:** the goal of the game, giving check, getting out of check, two checkmates to find, and how not to spoil a win with a stalemate. Lessons you've already finished keep their ticks.
+
+### Better
+
+- **New to chess?** Until you've finished the lessons, solved a puzzle, trained or won a game, the gold button on the menu is **Lessons**, and Old Tock points you there.
+
+### Fixed
+
+- **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
+
 ## Beta 4
 
 *December 2026.* Old Tock tells stories, shakes your hand, and minds being poked.
