@@ -2,6 +2,14 @@
 
 From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Every change goes here in full, under the version being built. The What's New card ([`news.js`](news.js)) shows only the short version: about ten things to try.
 
+## Beta 4
+
+*Being built.*
+
+### New
+
+- **GitHub** in the corner of the start card opens the game's code and notes in a new tab.
+
 ## Beta 3
 
 *December 2026.* Old Tock comes to life, trains you, and has a hall worth exploring.
