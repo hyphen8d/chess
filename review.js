@@ -50,6 +50,7 @@ export function createReview({ board, ui, control, tock, sfx, engine, later, sav
       if (!seen.has(fens[i])) { if (i % 4 === 0 || !ui.model || ui.model.title !== 'Winding Back') wait(i); try { seen.set(fens[i], await engine.think(fens[i], { depth: DEPTH, lines: 1 })); } catch (e) {} if (my !== run) return; }
       evals[i] = seen.get(fens[i]) || null;
     }
+    if (!evals.slice(0, steps.length).some(Boolean)) { tock.react('no'); ui.say('My thinking gears are stuck. Let us look at this game a little later.'); return ui.show({ kicker: 'GAME REVIEW', title: 'Not Just Now', body: ['Old Tock could not load his chess engine. Check the internet connection.'], buttons: [{ label: 'Try Again', kind: 'gold', on: () => open(rec, seen) }, { label: 'Menu', on: () => menu() }] }); }
     const M = moments(steps, evals, rec.side), L = M.list, who = `${robot.name} on ${robot.label}`, won = rec.result === 'won', fixed = new Set(), drill = topic(L.filter(isBad).map(x => ({ loss: x.j.loss, kind: lessonOf(steps[x.i].fen, x.m, evals[x.i], evals[x.i + 1]).kind })));
     const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
     function summary() {

@@ -53,7 +53,7 @@ Then open http://localhost:8000/. The screen and touch versions work locally. VR
 ## Layout
 
 ```
-index.html        start card, screen card and speech bubble styles
+index.html        start card, screen card and speech bubble styles, and the start card's words when the game can't load (window.loading)
 logo.svg          the start screen's logo: Old Tock's head over the game's name, the letters drawn as shapes
 main.js           start, seat and recentre in VR, screen framing, loop, window.__chess
 play.js           the menu, lesson steps, Free Board, promotion card, engine speed test
@@ -139,7 +139,7 @@ outside.js        the view from the windows (one shader): sky, clouds, city ligh
 skylight.js       light through the glass roof, shooting stars
 ambience.js       clock ticks and the music box
 kit.js            shape and texture helpers, bake() merges a model into a few draw calls
-engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest()
+engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest(). WAIT sets how long anyone waits for it: after that think() fails, stuck is true, and the caller goes on without it
 sfx.js            WebAudio wood clicks, coins and chimes
 save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
 fresh.js          Start Fresh in Settings: asks twice, resets all progress on this device and keeps one copy (chess:kept) for Bring It Back

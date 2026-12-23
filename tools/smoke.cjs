@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf'],
+  ['secret', 'scarf', 'trouble'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes', 'lessons'],
 ];
@@ -60,7 +60,7 @@ function serve() {
   return new Promise(r => srv.listen(0, '127.0.0.1', () => r(srv)));
 }
 
-async function open(browser, base, url, { seed } = {}) {
+async function open(browser, base, url, { seed, block } = {}) { // block: files that never arrive, as [pattern, what to do with the request]
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
   const errs = [], seen = new Map();
   page.on('pageerror', e => errs.push(e.message));
@@ -68,6 +68,7 @@ async function open(browser, base, url, { seed } = {}) {
   page.on('request', r => { const [p, q = ''] = r.url().split('?'); if (!seen.has(p)) seen.set(p, new Set()); seen.get(p).add(q); });
   if (seed) await page.addInitScript(s => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); } }, seed);
   else await page.addInitScript(() => { if (!sessionStorage.seeded) { sessionStorage.seeded = 1; localStorage.clear(); } });
+  if (block) await page.route(...block);
   await page.goto(base + url);
   return { page, errs, dups: () => [...seen].filter(([, q]) => q.size > 1).map(([p]) => p.replace(base, '')) };
 }
@@ -170,7 +171,7 @@ function check(name, t) {
         await t.page.waitForFunction(() => window.__chess.play.party.busy, null, { timeout: 20000 }); const cb = await t.page.evaluate(() => [JSON.parse(localStorage.getItem('chess:wins')).tock.won, JSON.parse(localStorage.getItem('chess:trophies')).tock.move, window.__chess.play.trophies.made.tock.visible, /Checkmate/.test(document.getElementById('card').innerText)].join());
         await t.page.waitForFunction(() => /You Won/.test(document.getElementById('card').innerText), null, { timeout: 20000 });
         // then he holds out his hand: a tap on the hall shakes it, and the board comes back
-        const shook = await t.page.evaluate(async () => { const C = window.__chess, S = C.play.shake, until = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }, out = [await until(() => S.on && C.tock.palm)]; await until(() => { S.press(); return S.held; }); out.push(await until(() => C.tock.palm?.grip > 0.9), /Good game/.test(document.getElementById('say').textContent), C.control.hands[1].fingers.mesh.visible, await until(() => !S.on), C.control.hands[1].fingers.mesh.visible); return out.join(); });
+        const shook = await t.page.evaluate(async () => { const C = window.__chess, S = C.play.shake, until = async (f) => { for (let i = 0; i < 400 && !f(); i++) await new Promise(r => setTimeout(r, 50)); return !!f(); }, out = [await until(() => S.on && C.tock.palm)]; await until(() => { S.press(); return S.held; }); out.push(await until(() => C.tock.palm?.grip > 0.9), await until(() => /Good game/.test(document.getElementById('say').textContent)), C.control.hands[1].fingers.mesh.visible, await until(() => !S.on), C.control.hands[1].fingers.mesh.visible); return out.join(); });
         shook === 'true,true,true,true,true,false' ? ok('a handshake after the game, and the glove is put away again') : fail(`${name}: handshake ${shook}`);
         const cb2 = await t.page.evaluate(() => { const C = window.__chess, m = C.play.trophies.made.tock; return [C.play.party.busy, m.visible, m.position.x < -5, C.screen.big].join(); }); cb === '1,Queen takes f7,false,true' && cb2 === 'false,true,true,true' ? ok('a first win: saved, then celebrated, and its trophy lands over the fireplace') : fail(`${name}: celebration ${cb} | ${cb2}`);
         const end = await t.page.evaluate(() => [localStorage.getItem('chess:game'), localStorage.getItem('chess:wins'), localStorage.getItem('chess:learn')].join(' '));
@@ -493,9 +494,10 @@ function check(name, t) {
     if (mine('lessons')) {
       // a newcomer's gold button is Lessons; finished lessons keep their ticks beside the How To Win lesson, which plays through; a stalemate is explained
       const name = 'lessons', old = { rook: [2, 4, 4], bishop: [2, 4, 4], queen: [2, 4, 5], knight: [2, 4, 5], king: [3, 1, 1], pawn: [3, 4, 1], special: [1, 1, 1] }, hero = () => { window.__chess.play.menu(); return window.__chess.ui.model.hero.label; };
-      console.log(name); const n = await open(browser, base, ''), t = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:learn': JSON.stringify(old), 'chess:wins': '{"tock":{"won":1,"lost":0,"drawn":0}}' } });
+      console.log(name); const still = async (o) => { await o.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await o.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); return o; }; // the first page stops drawing before the second opens, or a slow machine can't load it in time
+      const n = await still(await open(browser, base, '')), t = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:learn': JSON.stringify(old), 'chess:wins': '{"tock":{"won":1,"lost":0,"drawn":0}}' } });
       try {
-        for (const p of [n.page, t.page]) { await p.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await p.evaluate(() => { window.__chess.renderer.render = () => {}; }); await p.click('#btnScreen'); }
+        await still(t); for (const p of [n.page, t.page]) await p.click('#btnScreen');
         const first = [await n.page.evaluate(hero), await n.page.evaluate(() => window.__chess.ui.model.tiles.map(x => x.label).join()), await t.page.evaluate(hero)].join(' ');
         first === 'Lessons Play,Challenges,Train Train' ? ok('Lessons is the gold button for a newcomer, Train for everyone else') : fail(`${name}: first menu ${first}`);
         const ticks = await t.page.evaluate(() => { window.__chess.play.lessons(); return window.__chess.ui.model.tiles.filter(x => !x.tick).map(x => x.label).join(); });
@@ -605,6 +607,44 @@ function check(name, t) {
       check(name, t); await t.page.close();
     }
 
+    if (mine('trouble')) {
+      // things that go wrong on a real device: the chess engine never arrives, the game doesn't load, a call stops the sound, the graphics are taken away
+      console.log('trouble');
+      try {
+        const t = await open(browser, base, '?game=2', { block: ['**/*.wasm', r => r.abort()] }); await t.page.setViewportSize({ width: 480, height: 320 }); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const g = await t.page.evaluate(async () => {
+          const C = window.__chess, M = C.play.match, { WAIT } = await import('./engine.js'), until = async (f, secs = 40) => { const t = performance.now(); while (!f()) { if (performance.now() - t > secs * 1000) return false; await new Promise(r => setTimeout(r, 50)); } return true; }, out = {};
+          Object.assign(WAIT, { load: 6, giveUp: 7, retry: 0.5 }); C.begin('screen'); await until(() => C.control.game); C.control.tap('e2'); C.control.tap('e4');
+          out.hint = C.ui.find('hint') >= 0; if (out.hint) C.ui.press(C.ui.find('hint')); // the button is still there for a moment after your move
+          out.thinks = await until(() => /Thinking/.test(C.ui.model.title), 10) && !C.engine.stuck; out.moved = await until(() => M.game.history().length === 2); out.told = await until(() => /gears are stuck/.test(document.getElementById('say').textContent), 3);
+          await until(() => C.control.game); const t = performance.now(); C.control.tap('d2'); C.control.tap('d3'); out.again = await until(() => M.game.history().length === 4); out.secs = (performance.now() - t) / 1000; return out;
+        });
+        g.hint && g.thinks && g.moved && g.told && g.again ? ok(`no engine: Old Tock says so and plays on (second move after ${g.secs.toFixed(1)} s)`) : fail(`trouble: no engine ${JSON.stringify(g)}`);
+        await t.page.unroute('**/*.wasm'); const best = await t.page.evaluate(async () => { const { WAIT } = await import('./engine.js'); WAIT.giveUp = 60; for (let i = 0; i < 60; i++) { const r = await window.__chess.engine.think('6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1', { depth: 6 }).catch(() => null); if (r) return [r.best, window.__chess.engine.stuck].join(' '); await new Promise(r => setTimeout(r, 500)); } });
+        best === 'd1d8 false' ? ok('the engine is used again once it can be fetched') : fail(`trouble: engine back ${best}`); const bad = t.errs.filter(e => !/ERR_FAILED|wasm|fetch/i.test(e)); bad.length ? fail(`trouble: ${bad[0]}`) : 0; await t.page.close();
+
+        const u = await open(browser, base, '', { block: ['**/board.js', r => r.abort()] }); await u.page.waitForSelector('#oops:not([hidden])', { timeout: 60000 }); const words = await u.page.textContent('#oops'), label = await u.page.textContent('#btnScreen');
+        await u.page.unroute('**/board.js'); await u.page.click('#btnScreen'); await u.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const clear = await u.page.evaluate(() => document.getElementById('oops').hidden && document.getElementById('btnScreen').textContent === 'Play On Screen');
+        /could not load/.test(words) && label === 'Try Again' && clear ? ok('the start card says when the game could not load, and Try Again works') : fail(`trouble: start card ${JSON.stringify({ words, label, clear })}`); await u.page.close();
+
+        const v = await open(browser, base, '?game=1'); await v.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const aims = await v.page.evaluate(async () => { // a finger on the middle of every pawn you can see, and on every piece in front of them, in both views
+          const C = window.__chess, { sqX, sqZ, Y0 } = await import('./board.js'), el = C.renderer.domElement, wrong = []; el.setPointerCapture = () => {}; C.begin('screen'); C.fly.stop(); for (let i = 0; i < 200 && !C.control.game; i++) await new Promise(r => setTimeout(r, 50));
+          const tap = (s, k) => { const p = C.camera.position.clone().set(sqX(s), Y0 + C.board.height(s) * k, sqZ(s)).project(C.camera), at = { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: (p.x + 1) / 2 * innerWidth, clientY: (1 - p.y) / 2 * innerHeight }; el.dispatchEvent(new PointerEvent('pointerdown', at)); el.dispatchEvent(new PointerEvent('pointerup', at)); return C.control.selected; };
+          for (const view of ['big', 'table']) { if (view === 'table') document.querySelector('#acts [data-swap]').click(); C.screen.frame(); C.camera.updateMatrixWorld(true); for (const f of 'abcdefgh') for (const [s, ks] of [[f + 2, [0, 0.25, 0.5, 0.9]], [f + 1, [0.1, 0.5, 0.65]]]) for (const k of ks) { C.control.use(C.control.game); if (tap(s, k) !== s) wrong.push(`${view} ${s} ${k}`); } }
+          return wrong.join();
+        });
+        aims ? fail(`trouble: a tap picked the wrong piece: ${aims}`) : ok('a tap on a pawn picks the pawn, not the piece in front of it');
+        const back = await v.page.evaluate(async () => {
+          const C = window.__chess, R = C.renderer, x = R.domElement, gl = R.getContext(), lose = gl.getExtension('WEBGL_lose_context'), wait = (ms) => new Promise(r => setTimeout(r, ms)), was = C.scene.environment, S = C.scene, cam = C.camera;
+          const shot = () => { R.setScissorTest(false); R.setViewport(0, 0, innerWidth, innerHeight); R.render(S, cam); const w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, d = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, d); let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] + d[i + 1] + d[i + 2]; return n / (w * h * 3); };
+          const a = shot(), lost = new Promise(r => x.addEventListener('webglcontextlost', r)), here = new Promise(r => x.addEventListener('webglcontextrestored', r)); lose.loseContext(); await lost; await wait(100); lose.restoreContext(); await here; const b = shot(); return { a, b, drawn: S.environment !== was };
+        });
+        back.drawn && Math.abs(back.a - back.b) < 1.5 ? ok(`the picture is the same after the graphics come back (${back.a.toFixed(1)}, ${back.b.toFixed(1)})`) : fail(`trouble: graphics ${JSON.stringify(back)}`);
+        const snd = await v.page.evaluate(async () => { const { createSfx } = await import('./sfx.js'), s = createSfx(); s.start(); await s.ctx.suspend(); const was = s.ctx.state; dispatchEvent(new PointerEvent('pointerdown')); for (let i = 0; i < 40 && s.ctx.state !== 'running'; i++) await new Promise(r => setTimeout(r, 50)); return `${was} ${s.ctx.state}`; });
+        snd === 'suspended running' ? ok('sound that was stopped comes back with the next touch') : fail(`trouble: sound ${snd}`); const e = v.errs.filter(e => !/context/i.test(e)); e.length ? fail(`trouble: ${e[0]}`) : 0; await v.page.close();
+      } catch (e) { fail(`trouble: ${e.message.split('\n')[0]}`); }
+    }
     if (mine('saved progress')) {
       console.log('saved progress');
       // chess: the hall's old times become Auto (Night stays Night) with the volumes kept and a backup, and Auto follows the clock

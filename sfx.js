@@ -1,11 +1,15 @@
 // Chess Quest: small sounds, all made in the browser (wooden pieces, coins, chimes). Old Tock's voice is in voice.js.
 export function createSfx() {
   let ctx = null, out = null, noise = null;
+  // a phone call, Siri or an alarm stops the sound without always hiding the page, and an iPad may only let a touch start it again. So every touch checks
+  const wake = () => { if (ctx && ctx.state !== 'running' && ctx.state !== 'closed' && !document.hidden) ctx.resume?.()?.catch?.(() => {}); };
+  for (const e of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown', 'focus', 'pageshow']) addEventListener(e, wake, true);
   const tone = (f, t, len, vol, type = 'sine', to = f) => { if (!ctx) return; const o = ctx.createOscillator(), g = ctx.createGain(), s = ctx.currentTime + t; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(to, s + len); g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(vol, s + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, s + len); o.connect(g).connect(out); o.start(s); o.stop(s + len + 0.02); };
   const knock = (f, t, len, vol, q = 3) => { if (!ctx) return; const b = ctx.createBufferSource(), k = ctx.createBiquadFilter(), g = ctx.createGain(), s = ctx.currentTime + t; b.buffer = noise; k.type = 'bandpass'; k.frequency.value = f; k.Q.value = q; g.gain.setValueAtTime(vol, s); g.gain.exponentialRampToValueAtTime(0.0001, s + len); b.connect(k).connect(g).connect(out); b.start(s); b.stop(s + len); };
   return {
     get ctx() { return ctx; }, // hall sounds share it (ambience.js)
     get kit() { return ctx && { ctx, out, noise }; }, // what voice.js makes his voice with
+    wake,
     start() { // from a tap or click
       if (ctx) { ctx.resume?.(); return; }
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
