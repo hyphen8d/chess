@@ -42,7 +42,8 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   const reactions = createReactions({ tock, board, control, ui, sfx }), trophies = createTrophies({ scene, save: Save }), sparks = createSparks({ scene, renderer });
   const party = createCelebration({ scene, camera, board, tock, ui, sfx, hall, control, trophies, sparks, inVR, home, stage: (on) => { view = on ? 'won' : 'game'; } }); // 'won' is the seat across from him, also when you play on the Big Board
   const steps = createSteps(sfx), shake = createShake({ camera, tock, ui, sfx, voice, control, steps, sparks, inVR, home, stage: (on) => { if (on) view = 'won'; else if (view === 'won') view = 'game'; } });
-  board.lively.onFear = () => steps.fear(); board.onGo = (w) => { if (w.o.userData.type === 'q') sparks.add(V(w.o.position.x, Y0 + 0.012, w.o.position.z), V((Math.random() - 0.5) * 0.05, 0.03, (Math.random() - 0.5) * 0.05), { life: 0.7, size: 0.013, g: 0 }); }; // the queen leaves a little gold behind her
+  board.lively.onFear = () => steps.fear(); board.onGo = (w) => { if (w.o.userData.type === 'q') sparks.add(V(w.o.position.x, Y0 + 0.012, w.o.position.z), V((Math.random() - 0.5) * 0.05, 0.03, (Math.random() - 0.5) * 0.05), { life: 1.1, size: 0.026, g: 0 }); }; // the queen leaves a trail of gold behind her
+  board.lively.onQueen = (p) => sparks.burst(V(p.x, Y0 + 0.02, p.z), 26, 0.28, { life: 0.7, g: 0.1, size: 0.02 });
   const glance = (s) => tock.lookAt(V(sqX(s), Y0, sqZ(s)));
   const START = () => { const m = {}; for (const row of new Chess().board()) for (const q of row) if (q) m[q.square] = q.color === 'w' ? q.type.toUpperCase() : q.type; return m; };
 

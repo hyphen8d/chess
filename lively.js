@@ -1,5 +1,5 @@
 // Chess With Old Tock: every kind of piece moves in its own way. The knight rears up and leaps, the rook slides and lands with a
-// thud that makes its neighbours hop, the queen glides, the bishop leans into its slope like a skater, a pawn marches a step for
+// thud that makes its neighbours hop, the queen floats in on a trail of gold and the pieces around her bow, the bishop leans into its slope like a skater and ends with a bow, a pawn marches a step for
 // each square, the king rocks from foot to foot, and a king in check trembles. board.js asks where a piece is on its way; this file only
 // bends and lifts it, so a piece always ends exactly where the rules say. The table and the view never shake.
 //   GAIT.n.secs   how long a move takes when you tap it (Old Tock's hand has its own time, HAND in tock.js)
@@ -11,9 +11,9 @@ const ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k
 export const GAIT = {
   p: { secs: 0.36, rock: 0.06, at: (k, n) => { const s = Math.min(3, Math.max(1, Math.round(n))), q = k * s, i = Math.min(s - 1, Math.floor(q)), f = q - i; return [(i + ease(f)) / s, sin(f * PI) * 0.24, 0, (i % 2 ? -1 : 1) * sin(f * PI) * 0.1]; } },
   n: { secs: 0.54, rock: 0.17, at: (k) => { const up = ease(k / 0.24), f = Math.min(1, Math.max(0, (k - 0.17) / 0.83)); return [f * (0.35 + 0.65 * ease(f)), 4 * f * (1 - f) * 1.75 + up * (1 - f) * 0.08, (-0.5 * up * (1 - ease((f - 0.15) / 0.6)) + 0.3 * sin(PI * Math.max(0, f - 0.45) / 0.55)), 0]; } },
-  b: { secs: 0.42, rock: 0.05, at: (k) => [ease(k), 0.05 * sin(k * PI), 0.08 * sin(k * PI), 0.24 * sin(k * PI)] },
+  b: { secs: 0.52, rock: 0, at: (k) => [ease(k), 0.06 * sin(k * PI), 0.1 * sin(k * PI), 0.5 * sin(k * 2 * PI)] },
   r: { secs: 0.4, rock: 0.05, at: (k) => [k ** 2.3, 0, -0.1 * sin(Math.min(1, k * 1.25) * PI), 0] },
-  q: { secs: 0.58, rock: 0, at: (k) => { const e = k * k * k * (k * (k * 6 - 15) + 10); return [e, 0.32 * ease(k / 0.25) * ease((1 - k) / 0.3), 0.17 * sin(k * 2 * PI), 0]; } },
+  q: { secs: 0.72, rock: 0, at: (k) => { const e = k * k * k * (k * (k * 6 - 15) + 10); return [e, 0.6 * ease(k / 0.25) * ease((1 - k) / 0.3), 0.26 * sin(k * 2 * PI), 0]; } },
   k: { secs: 0.46, rock: 0.04, at: (k) => [ease(k), Math.abs(sin(k * 2 * PI)) * 0.07, 0, 0.13 * sin(k * 2 * PI)] },
 };
 // the same in his hand: high enough to clear the pieces between, and no more lean than his fingers can follow
@@ -42,7 +42,9 @@ export function createLively({ root, things, Y0, SQ, yaw }) {
     },
     secs: (o) => GAIT[o.userData.type].secs,
     land(o, a, b, hard = 1) { // it is down: a nod to settle, and a rook shakes its neighbours
-      const t = o.userData.type; if (!known(o)) return; dir.subVectors(b, a); if (dir.lengthSq() < 1e-5) return; say(o, { rock: GAIT[t].rock * hard, t: 0, x: dir.x, z: dir.z }); if (t !== 'r') return;
+      const t = o.userData.type; if (!known(o)) return; dir.subVectors(b, a); if (dir.lengthSq() < 1e-5) return; say(o, { rock: GAIT[t].rock * hard, t: 0, x: dir.x, z: dir.z }); if (t === 'b') say(o, { bow: 0, deep: 0.5 });
+      if (t === 'q') { for (const s in things) { const p = things[s], x = b.x - p.position.x, z = b.z - p.position.z, d = Math.hypot(x, z) / SQ; if (p !== o && d < 2.3 && known(p) && p !== king) say(p, { bow: -d * 0.16, deep: 0.42 / Math.max(1, d * 0.8), x, z }); } api.onQueen?.(b); }
+      if (t !== 'r') return;
       ring = 0; thud.position.set(b.x, Y0 + 0.0012, b.z); for (const s in things) { const p = things[s], d = Math.hypot(p.position.x - b.x, p.position.z - b.z) / SQ; if (p !== o && d < 2.4 && known(p)) say(p, { jolt: 0.13 * hard / Math.max(1, d), j: -d * 0.035 }); }
     },
     perk(o) { if (known(o) && !o.userData.held) say(o, { perk: 0 }); },
@@ -61,6 +63,7 @@ export function createLively({ root, things, Y0, SQ, yaw }) {
         if (o.userData.held || !o.parent || moving(o)) { busy.delete(o); continue; } let y = 0, f = 0, s = 0, x = b.x ?? 0, z = b.z ?? -yawDir(), on = false;
         if (b.rock) { b.t += dt; const e = Math.exp(-b.t * 9); f += b.rock * sin(b.t * 24) * e; if (b.t > 0.5) b.rock = 0; else on = true; }
         if (b.jolt) { b.j += dt; const k = b.j / 0.17; if (k > 0 && k < 1) { y += sin(k * PI) * b.jolt; s += sin(k * PI) * b.jolt * 0.35; } if (k >= 1) b.jolt = 0; else on = true; }
+        if (b.bow != null) { b.bow += dt / 0.62; const k = Math.min(1, b.bow); f += b.deep * ease(k / 0.35) * ease((1 - k) / 0.45); if (k >= 1) b.bow = null; else on = true; } // down, a moment, and up again
         if (b.perk != null) { b.perk += dt / 0.34; const [h, a, c] = PERK[o.userData.type], k = Math.min(1, b.perk), e = sin(k * PI); y += e * h; f += e * a; s += sin(k * 2 * PI) * c; if (k >= 1) b.perk = null; else on = true; }
         if (b.fear != null && o === king) { // a shrug away from whoever threatens him, with a shiver on top: long at first, then a short one every three seconds
           const T = b.fear, c = T < 1.1 ? ease(T / 0.12) * ease((1.1 - T) / 0.4) : 0.6 * ease(((T - 1.1) % 3 - 2.3) / 0.1) * ease((3 - (T - 1.1) % 3) / 0.25), by = o.userData.from; if (by) { x = o.position.x - by.position.x; z = o.position.z - by.position.z; } f += 0.07 * ease(T / 0.2) + c * 0.05 * sin(clock * 71); s += c * 0.085 * sin(clock * 83); on = true;
