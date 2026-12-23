@@ -38,10 +38,11 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   function trail(more = []) { const m = game.history({ verbose: true }).at(-1), t = m ? [[m.from, 'last'], [m.to, 'last']] : []; if (game.inCheck()) t.push([kingOf(game.turn()), 'bad']); board.trail([...t, ...more]); }
 
   // Hint: first which piece, then where. Asked of the engine only when you want it.
-  let tips = 0, asked = null;
+  let tips = 0, asked = null, excused = false; // excused: he has told you this game that his engine is stuck
   function hint() {
+    if (game?.turn() !== me) { ui.say('One moment. I am looking at your move.'); return; } // the card still shows Hint right after your move
     const t = turn; tock.react('think'); asked ||= before || look(game.fen());
-    asked.then(a => { if (t !== turn || !game) return; const b = a?.r.best; if (!b) { asked = null; ui.say('Hmm. No idea just yet.'); return; } const nm = NAME[game.get(b.slice(0, 2)).type]; book.hinted(game.fen());
+    asked.then(a => { if (t !== turn || !game) return; const b = a?.r.best; if (!b) { asked = before = null; ui.say('Hmm. No idea just yet.'); return; } const nm = NAME[game.get(b.slice(0, 2)).type]; book.hinted(game.fen());
       if (++tips === 1) ui.say(`I like your ${nm} on *${b.slice(0, 2)}*. Where could it go?`); else ui.say(`Try your ${nm} to *${b.slice(2, 4)}*.`); trail([[b.slice(0, 2), 'good'], ...(tips > 1 ? [[b.slice(2, 4), 'good']] : [])]); if (tips === 1) card(); });
   }
   function card() {
@@ -65,7 +66,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     control.use(null); const t = turn, fen = game.fen(), at = performance.now(), n = game.moves().length, ply = game.history().length; reactions.thinking(true);
     engine.think(fen, { depth: robot.depth, lines: n }).then(r => pickMove(robot, fen, r.lines, { ply, last: game?.history({ verbose: true }).at(-1)?.lan })?.move).catch(() => null).then(move => {
       if (t !== turn) return; const wait = Math.max(0.05, 0.9 + Math.random() * 0.7 - (performance.now() - at) / 1000);
-      soon(wait, () => { let m; try { m = apply(game, move || simpleMove(game), false, true); } catch (e) { m = apply(game, simpleMove(game), false, true); } note = said(robot.name, m); keep(); comment(m); turn++; soon(HAND.done, go); });
+      soon(wait, () => { let m; try { m = apply(game, move || simpleMove(game), false, true); } catch (e) { m = apply(game, simpleMove(game), false, true); } note = said(robot.name, m); keep(); comment(m); if (engine.stuck && !excused && !game.isGameOver()) { excused = true; ui.say('*My thinking gears are stuck.* I will play simple moves until they turn again.'); } turn++; soon(HAND.done, go); });
     });
   }
   const look = (fen) => engine.think(fen, { depth: DEPTH, lines: 1 }).then(r => { seen.set(fen, r); return { fen, r }; }).catch(() => null);
@@ -73,6 +74,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   async function weigh(m) {
     const t = turn, seen = before, fen = game.fen(), on = () => { if (t === turn && game) { turn++; soon(reactions.moved(m, game), go); } };
     if (!seen || game.isCheckmate()) return on();
+    if (!game.isGameOver()) soon(0.6, card); // still waiting for the engine: say that he's thinking
     const [a, b] = await Promise.all([seen, game.isGameOver() ? { r: { lines: [] } } : look(fen)]); if (t !== turn || !game) return; if (!a || !b || a.fen !== m.before) return on();
     const j = judge(a.fen, m.lan, a.r, b.r); api.last = j;
     if (j.grade !== 'blunder') { if (j.why && (j.grade === 'best' || j.grade === 'good')) find = m; if ((j.grade === 'best' || j.grade === 'good') && j.why) { tock.react('nod'); ui.say(j.why); } else if (j.grade === 'best' && Math.random() < 0.25) ui.say(pick(['Precisely the move I feared.', 'Oh, that is a good one.', 'Tidy.'])); return on(); }
@@ -115,7 +117,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   }
   const greet = (k) => (me === 'b' && robot.say[k + 'Black']) || robot.say[k];
   function open(fresh = false, who = null, as = null, line = null) { // as: 'w' or 'b' for this game only, otherwise the colour you like. line: moves already played (test links)
-    enter('game'); if (fresh && !line) settle(); game = new Chess(); const old = line || (fresh ? null : saved()); note = null; find = null; again = null; id = (!fresh && savedRobot()) || (LEVELS[who] ? who : LADDER[who - 1] || 'tock'); robot = LEVELS[id]; me = old && !line ? savedSide() : as || (liked === 'any' ? pick(['w', 'b']) : liked === 'b' ? 'b' : 'w'); seen.clear();
+    enter('game'); if (fresh && !line) settle(); game = new Chess(); const old = line || (fresh ? null : saved()); note = null; find = null; again = null; excused = false; id = (!fresh && savedRobot()) || (LEVELS[who] ? who : LADDER[who - 1] || 'tock'); robot = LEVELS[id]; me = old && !line ? savedSide() : as || (liked === 'any' ? pick(['w', 'b']) : liked === 'b' ? 'b' : 'w'); seen.clear();
     if (old) try { for (const m of old) game.move(m); } catch (e) { game = new Chess(); }
     if (!game.history().length) { save.set('game', null); book.fresh(); }
     const m = game.history({ verbose: true }).at(-1); if (m) note = said(m.color === me ? 'You' : robot.name, m);

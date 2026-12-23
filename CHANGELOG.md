@@ -20,6 +20,12 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### Fixed
 
 - **The Knight lesson** no longer says that the square next door is the hardest one to reach. It takes three hops, and now it says so.
+- **Old Tock always moves.** If his chess engine can't load or stops answering, he says so, plays simple moves, and goes back to his real strength once it works again. Hints, reviews and puzzles no longer wait forever either.
+- **While he looks at your move,** the panel says he is thinking, and Hint no longer trips over the piece you just moved.
+- **The start card tells you** when the game can't load or is slow, with a **Try Again** button.
+- **Tapping a pawn picks the pawn,** not the king or queen standing in front of it. The same goes for an empty square behind a tall piece.
+- **Sound comes back** with your next touch after a call or an alarm.
+- **Colors stay right** when the device takes the graphics away for a moment and gives them back.
 - **A win counts** even if you leave right after checkmate.
 - **Play Again** in a game review asks first if you have an unfinished game.
 - **Two windows:** an old window left open no longer saves over newer progress. It loads again instead.

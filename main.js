@@ -41,12 +41,13 @@ renderer.xr.enabled = true; renderer.xr.setReferenceSpaceType('local-floor'); re
 $('view').appendChild(renderer.domElement);
 const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.02, 60), dolly = new THREE.Group(); dolly.add(camera); scene.add(dolly);
 scene.environment = reflections(renderer); scene.environmentIntensity = 0.55;
+renderer.domElement.addEventListener('webglcontextrestored', () => { scene.environment = reflections(renderer); }); // the device took the graphics away for a while: these were drawn, not loaded, so draw them again
 
 const sfx = createSfx(), engine = createEngine();
 const hall = createHall({ scene, renderer, time: Q.get('time'), often: Q.has('sky') }), board = createBoard(scene), tock = createTock(scene), scarf = createScarf({ scene, tock, wear: Q.get('scarf') });
 const ui = createUI({ scene, card: $('card'), bubble: $('say'), onPress: () => sfx.click(), onSay: (s) => voice.say(s), onLayout: () => screen?.layout(), swap: () => screen?.swap() });
 const voice = createVoice({ sfx, tock, reveal: (n) => ui.reveal(n) }); // a tap or a pinch anywhere shows the rest of what he's saying
-addEventListener('pointerdown', (e) => { play.stories.tap(e); voice.skip(); if (e.target === renderer.domElement) play.shake.press(); play.party.skip(); }, true); addEventListener('keydown', () => play.party.skip()); for (const i of [0, 1]) renderer.xr.getController(i).addEventListener('selectstart', () => { if (!(control.hands[i].over?.i >= 0)) play.stories.tap(); voice.skip(); play.party.skip(i); });
+addEventListener('pointerdown', (e) => { play.stories.tap(e); voice.skip(); if (e.target === renderer.domElement) play.shake.press(); play.party.skip(); }, true); addEventListener('keydown', () => play.party.skip()); for (const i of [0, 1]) renderer.xr.getController(i).addEventListener('selectstart', () => { sfx.wake(); if (!(control.hands[i].over?.i >= 0)) play.stories.tap(); voice.skip(); play.party.skip(i); });
 const control = createControl({ renderer, scene, camera, dolly, board, ui, sfx });
 const clock = createClock({ scene, ui }); control.panels.push(clock); // its Hint and Take Back buttons can be pressed like the card's
 let screen = null; const timers = [], later = (secs, fn) => timers.push({ t: secs, fn });
@@ -96,3 +97,4 @@ renderer.setAnimationLoop((now) => {
 screen.frame(); board.set({ a1: 'R', b1: 'N', c1: 'B', d1: 'Q', e1: 'K', f1: 'B', g1: 'N', h1: 'R', a2: 'P', b2: 'P', c2: 'P', d2: 'P', e2: 'P', f2: 'P', g2: 'P', h2: 'P', a8: 'r', b8: 'n', c8: 'b', d8: 'q', e8: 'k', f8: 'b', g8: 'n', h8: 'r', a7: 'p', b7: 'p', c7: 'p', d7: 'p', e7: 'p', f7: 'p', g7: 'p', h7: 'p' });
 
 window.__chess = { around, pokes, scarf, renderer, scene, camera, dolly, board, tock, hall, ui, voice, control, play, screen, fly, news, engine, LESSONS, lessonCheck, begin, leave, seat, get lift() { return lift; }, get mode() { return mode; } };
+window.loading?.done(); // the start card's own watch (index.html)
