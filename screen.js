@@ -36,8 +36,8 @@ export function createScreen({ renderer, scene, camera, dolly, tock, clock, play
     const cardW = show && !tall ? panel.offsetWidth : 0, cardH = show && tall && !full ? panel.offsetHeight : 0, vw = w - cardW, vh = h - cardH; room = full && show ? null : [0, 0, vw, vh];
     if (big()) {
       const m = Math.min(vw, vh) * 0.02; camera.fov = 35; camera.position.set(0, 2.05, 0.8); camera.lookAt(0, Y0, 0); fit(camera, FIT, [m, m, vw - m * 2, vh - m * 2], w, h);
-    } else if (show && play.games.framed) { // a secret game with its own things on the table, and Old Tock behind them
-      const m = Math.min(vw, vh) * 0.03; camera.fov = 40; const { SEAT = [[0, 1.42, 0.95], [0, 1.12, -0.2]], FACES } = play.games.framed; camera.position.set(...SEAT[0]); camera.lookAt(...SEAT[1]); fit(camera, FACES, [m, m, vw - m * 2, vh - m * 2], w, h);
+    } else if (show && (play.games.framed || play.stories.framed)) { // his stories page (stories.js), or a secret game with its own things on the table, and Old Tock behind them
+      const m = Math.min(vw, vh) * 0.03; camera.fov = 40; const { SEAT = [[0, 1.42, 0.95], [0, 1.12, -0.2]], FACES } = play.games.framed || play.stories.framed; camera.position.set(...SEAT[0]); camera.lookAt(...SEAT[1]); fit(camera, FACES, [m, m, vw - m * 2, vh - m * 2], w, h);
     } else { // wide enough for the whole board side to side, tall enough for the board and Old Tock's face. The menus also show the key on his head (secret.js)
       camera.aspect = vw / vh; camera.fov = Math.max(play.resting ? 62 : 56, 2 * Math.atan(Math.tan(23 * Math.PI / 180) / camera.aspect) * 180 / Math.PI);
       camera.position.set(0, 1.62, 0.74); camera.lookAt(0, play.resting ? 1.03 : 0.98, -0.2); camera.setViewOffset(vw, vh, 0, 0, w, h); camera.updateProjectionMatrix(); play.closer.aim();
@@ -60,6 +60,7 @@ export function createScreen({ renderer, scene, camera, dolly, tock, clock, play
     swap: () => playing() ? { label: table ? 'Big Board' : 'Table View', icon: table ? 'board' : 'eye', on: () => { table = !table; save.set('view', table ? 'table' : 'big'); ui.redraw(); } } : null,
     gaze: () => on() && window_ && !body.contains('around') ? mug.position : null,
     face() {
+      if (on() && play.stories.on) { play.stories.draw(); return false; }
       if (!on() || fly.flying || body.contains('around')) { renderer.setScissorTest(false); return true; } const h = innerHeight; renderer.setScissorTest(true);
       if (window_) { follow(); const [x, y, a, b] = window_; renderer.setViewport(x, h - y - b, a, b); renderer.setScissor(x, h - y - b, a, b); renderer.render(scene, mug); renderer.setViewport(0, 0, innerWidth, h); }
       if (!room) return false; const [x, y, a, b] = room; renderer.setScissor(x, h - y - b, a, b); return true;

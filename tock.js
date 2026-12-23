@@ -13,7 +13,7 @@ export const HAND = { wait: 0.55, secs: 0.6, done: 1.25 }; // seconds: his hand 
 // how his hand is turned: resting, waving, and at his chin (fingers up along the arm, palm to his face)
 const facing = (z, back) => { const y = new THREE.Vector3(...back), Z = new THREE.Vector3(...z).normalize(); y.addScaledVector(Z, -y.dot(Z)).normalize(); return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(y.clone().cross(Z), y, Z)); };
 const FLAT = new THREE.Quaternion(), WAVE = facing([0, 1, 0.12], [0, 0, -1]), CHIN = facing([-0.6, 0.8, 0], [0.25, 0, 1]);
-const HEART = facing([-1, 0.25, 0.2], [0, 0, 1]), HOLD = [-1, 1].map(s => facing([0, 0.1, 1], [s, 0, 0])), TIP = facing([-0.75, 0.2, 0.4], [0, 1, 0]), POINT = facing([-1, 0.15, 0.1], [0, 1, 0.3]), COVER = [-1, 1].map(s => facing([-s, 0.12, 0], [0, 0, 1])); // hand on heart, a trophy between both hands, at his key, showing you the fireplace, over his mustache
+const HEART = facing([-1, 0.25, 0.2], [0, 0, 1]), HOLD = [-1, 1].map(s => facing([0, 0.1, 1], [s, 0, 0])), TIP = facing([-0.75, 0.2, 0.4], [0, 1, 0]), POINT = [-1, 1].map(s => facing([s, 0.15, 0.1], [0, 1, 0.3])), COVER = [-1, 1].map(s => facing([-s, 0.12, 0], [0, 0, 1])); // hand on heart, a trophy between both hands, at his key, showing you the fireplace, over his mustache
 const V = (x, y, z) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = THREE.MathUtils.clamp, ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const BRASS = fin(0xdfaa50, { rough: 0.28, metal: 0.76, grain: 1 }), COPPER = fin(0xbd6a3e, { rough: 0.3, metal: 0.8, grain: 1 }), DARK = fin(0x2f3340, { rough: 0.5, metal: 0.5, grain: 0.5 }), PIT = fin(0x1a1512, { rough: 0.8 }), DIAL = fin(0xffffff, { rough: 0.4, grain: 1 });
 const IVORY = fin(0xf3e8cf, { rough: 0.42 }), GOLD = fin(0xf0c468, { rough: 0.22, metal: 0.85 }), STEEL = fin(0x18264f, { rough: 0.25, metal: 0.4 }), RUBY = fin(0xc21f3f, { rough: 0.15, glow: 0.12 });
@@ -108,7 +108,7 @@ export function createTock(scene) {
     // cups.js: both = [{ p, grip, over }, { p, grip, over }] takes over his two hands: p where each one is (world), grip 0 open to 1 holding, over 1 = elbow up, to reach past the other arm
     both: null, offer: null, fist: false, knuckles: V(0, 0, 0), get ready() { return fisted > 0.9; }, bump() { knock = 0; mood('happy', 3); wiggle = 1.6; }, whirl(secs) { whirl = secs; }, acting: (...k) => k.includes(act) && since < 3,
     tense: 0, pondering: false, onHand: null, curious() { if (feelFor <= 0) mood('curious', 0.9); },
-    react(kind, side = 1) { by = side; act = kind; since = 0; api.pondering = false; slapped = kind !== 'grumble'; if (kind === 'cheer' || kind === 'nod') wiggle = kind === 'cheer' ? 2.2 : 0.8; if (FEEL[kind]) mood(...FEEL[kind]); }, // 'nod', 'think', 'no', 'cheer', 'reach', 'grumble', 'bow', 'tip' (his key, like a hat), 'point' (at the fireplace), 'swat' and 'wave' (with the hand on that side: poke.js)
+    react(kind, side = 1) { by = side; act = kind; since = 0; api.pondering = false; slapped = kind !== 'grumble'; if (kind === 'cheer' || kind === 'nod') wiggle = kind === 'cheer' ? 2.2 : 0.8; if (FEEL[kind]) mood(...FEEL[kind]); }, // 'nod', 'think', 'no', 'cheer', 'reach', 'grumble', 'bow', 'tip' (his key, like a hat), 'point' (at the fireplace; side -1: to your right), 'swat' and 'wave' (with the hand on that side: poke.js)
     lookAt(p, secs = 1.5) { look.copy(p); lookFor = secs; },   // world position; goes back to you after a while
     syllable(hard = 1) { talk = hard; if (hard === 1) sway = -sway; }, // one beat of his voice (voice.js): jaw, mustache and head go with it, then settle
     get feeling() { return feel; },
@@ -155,7 +155,7 @@ export function createTock(scene) {
           else if (act === 'tip' && i && since < 2.2) { goal = TIP; key.getWorldPosition(G).sub(root.position); G.y += 0.075; c = 1.2; }
           else if (act === 'swat' && s === by && since < 3.2) { if (since < 0.85) { goal = WAVE; G.set(s * (0.2 - Math.cos(since * 17) * 0.13), 1.19, 0.36); } else { goal = COVER[i]; neck.localToWorld(G.set(s * 0.02, H - 0.075, 0.2)).sub(root.position); c = 0.3; } } // shoo, shoo, and then a hand over it
           else if (act === 'wave' && s === by && since < 1.6) { goal = WAVE; G.set(s * (0.36 + Math.sin(since * 12) * 0.05), 1.1, 0.33); }
-          else if (act === 'point' && !i && since < 2.6) { goal = POINT; G.set(-0.78, 1.06, 0.2); }
+          else if (act === 'point' && s === -by && since < 2.6) { goal = POINT[i]; G.set(s * 0.78, 1.06, 0.2); }
           else if (busy && i && since > 0.15 && since < 4.6) { goal = CHIN; const rub = Math.sin(t * 4) * 0.012; G.set(0.112 - rub, 1.125 + rub * 0.8, 0.15); c = 0.75 + Math.sin(t * 4 + 1) * 0.2; }
           else if (act === 'cheer' && since < 2) { goal = WAVE; G.set(s * (0.4 + Math.sin(since * 13) * 0.03), 1.4 + Math.sin(since * 13 + i) * 0.05, 0.24); } else if (act === 'grumble' && i && since < 0.5) { G.y += 0.11 * ease(since / 0.22) * (1 - ease((since - 0.26) / 0.1)); } // up, and down flat on the table
           else G.y += Math.sin(t * 1.3 + i * 2) * 0.002;
