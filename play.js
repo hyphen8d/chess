@@ -47,12 +47,15 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   const START = () => { const m = {}; for (const row of new Chess().board()) for (const q of row) if (q) m[q.square] = q.color === 'w' ? q.type.toUpperCase() : q.type; return m; };
 
   // ---- the menu
+  // someone who has not finished the lessons, solved a puzzle, trained or won a game yet: the gold button is Lessons, and Train waits below
+  const rookie = () => !LESSONS.every(done) && !['quest', 'daily', 'run', 'train'].some(k => Save.json(k)) && !Object.values(Save.json('wins') || {}).some(w => w?.won);
+  const firstSteps = () => { const next = LESSONS.find(l => !done(l)); return { label: 'Lessons', sub: LESSONS.some(stepsDone) ? `Next: ${next.name}` : 'New to chess? Start here', icon: 'book', kind: 'gold', on: () => lessons() }; };
   function menu(hello = false) {
     enter('menu'); board.set(START());
-    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'What Shall We Do?', hero: train.hero(),
-      tiles: [{ label: match.saved() ? 'Continue' : 'Play', sub: LEVELS[match.savedRobot()]?.label || 'Six Levels', icon: 'tock', on: () => (match.saved() ? match.open() : match.pick()) }, { label: 'Challenges', sub: 'Find The Move', icon: 'target', on: () => quest.open() }, { label: 'Lessons', sub: 'Every Piece', icon: 'book', on: () => lessons() }],
+    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'What Shall We Do?', hero: rookie() ? firstSteps() : train.hero(),
+      tiles: [{ label: match.saved() ? 'Continue' : 'Play', sub: LEVELS[match.savedRobot()]?.label || 'Six Levels', icon: 'tock', on: () => (match.saved() ? match.open() : match.pick()) }, { label: 'Challenges', sub: 'Find The Move', icon: 'target', on: () => quest.open() }, rookie() ? { ...train.hero(), sub: '10 Minutes', kind: 'blue' } : { label: 'Lessons', sub: 'Moves And Mates', icon: 'book', on: () => lessons() }],
       buttons: [skills.button(), ...stories.button(), daily.button(), ...(match.saved() && !inVR() ? [{ label: 'New Game', on: () => match.renew() }] : []), ...(match.review.last() ? [{ label: 'Review Last Game', icon: 'chat', on: () => match.review.open() }] : []), { label: 'Settings', on: () => settings() }] });
-    ui.say(hello ? `Good evening. I am Old Tock. ${train.count ? 'Shall we train?' : 'Ten minutes with me, and your gears will shine.'}` : train.words()); if (hello) tock.react('nod'); book.wake();
+    ui.say(hello ? `Good evening. I am Old Tock. ${rookie() ? 'New to chess? Start with *Lessons*.' : train.count ? 'Shall we train?' : 'Ten minutes with me, and your gears will shine.'}` : rookie() ? 'A lesson, or a game? You choose.' : train.words()); if (hello) tock.react('nod'); book.wake();
   }
   // ---- settings. The hall (hall.js) and the chess sets (pieces.js) say what they offer; a row is only here if they do.
   function settings(say = 'Let us get comfortable.') {
@@ -76,9 +79,9 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   }
   function lessons() {
     enter('lessons'); board.set(START()); const n = LESSONS.filter(done).length, next = LESSONS.findIndex(l => !done(l));
-    ui.show({ kicker: 'PIECE LESSONS', title: 'Pick A Piece', body: [n === LESSONS.length ? 'All seven finished. Play any of them again.' : n ? `*${n}* of ${LESSONS.length} finished. Pick any lesson.` : 'Quick lessons for every piece. Skip what you know.'],
-      tiles: LESSONS.map((l, i) => ({ label: l.name, icon: l.id, tick: done(l), kind: i === next ? 'gold' : 'blue', on: () => lesson(i) })), buttons: [{ label: 'Menu', on: () => menu() }] });
-    ui.say(n === LESSONS.length ? 'Every piece, wound and ready.' : 'What shall we practise?');
+    ui.show({ kicker: 'LESSONS', title: 'Pick A Lesson', body: [n === LESSONS.length ? 'All of them finished. Play any one again.' : n ? `*${n}* of ${LESSONS.length} finished. Pick any lesson.` : 'New to chess? Start with *Rook* and go in order. Skip what you know.'],
+      tiles: LESSONS.map((l, i) => ({ label: l.name, icon: l.icon || l.id, tick: done(l), kind: i === next ? 'gold' : 'blue', on: () => lesson(i) })), buttons: [{ label: 'Menu', on: () => menu() }] });
+    ui.say(n === LESSONS.length ? 'Every piece, wound and ready.' : n ? 'What shall we practise?' : 'The goal of chess? Trap the enemy king. First, meet your pieces.');
   }
 
   // ---- a lesson step
@@ -118,7 +121,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
     const rules = rulesFor(game, { hide: st.hide, wrong(a, b) { const g = st.wrong === 'guard' ? game.attackers(b, 'b') : []; tock.react('no'); if (g.length) { board.mark(b, 'bad'); for (const x of g) board.mark(x, 'bad'); const nm = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' }[game.get(g[0]).type]; ui.say(`The ${nm} on ${g[0]} is watching ${b}.`); } else ui.say('Not a legal move. Look again.'); },
       after(m) {
         if (st.ok(m)) { control.use(null); glance(m.to); soon(0.7, () => stepDone(l, st, 1, 1)); return; }
-        control.use(null); tock.react('think'); ui.say('A legal move, but not the one we are after. ' + st.hint); soon(0.9, () => { game.undo(); board.sync(game); control.use(rules); });
+        control.use(null); tock.react('think'); ui.say(st.miss?.(game) || 'A legal move, but not the one we are after. ' + st.hint); soon(0.9, () => { game.undo(); board.sync(game); control.use(rules); });
       } });
     control.use(rules);
   }
