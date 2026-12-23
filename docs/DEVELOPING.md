@@ -148,7 +148,7 @@ fresh.js          Start Fresh, in My Progress: asks twice, resets all progress o
 daynight.js       is it day or night, by the device's own clock and the time of year
 version.js        the version shown on the start card
 LICENSE           all rights reserved, and the list of parts that keep their own licenses
-assets/           Lilita One, the font of the headings and buttons, with its license; link-preview.jpg, the picture a shared link shows
+assets/           Lilita One, the font of the headings and buttons, with its license; link-preview.jpg, the picture a shared link shows; home-icon.png, the iPad and iPhone Home Screen icon
 lib/              three.js (MIT), chess.js (rules, BSD-2) and Stockfish 19 lite (engine, GPL-3.0), with licences; see lib/README.md
 docs/             this page, the full guide, and the README's pictures (docs/images/). Not published with the game
 CHANGELOG.md      what changed in every version, in full
