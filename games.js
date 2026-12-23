@@ -8,11 +8,12 @@ import { createCheckers } from './checkers.js';
 import { createJack } from './jack.js';
 import { createCups } from './cups.js';
 import { createColors } from './colors.js';
+import { createChimes } from './chimes.js';
 
 export function createGames(parts) {
   const { ui, tock, sfx, sparks, save, enter, menu, soon } = parts, at = new THREE.Vector3(); let kept = save.json('secret', null) || {}, knocked = false;
   const store = { get data() { return kept; }, keep(more) { kept = { ...kept, ...more }; save.set('secret', kept); } }; // chess:secret, shared with four.js
-  const more = { ...parts, store, exit: () => pick() }, four = createFour(more), checkers = createCheckers(more), jack = createJack(more), cups = createCups(more), colors = createColors(more), LIST = [['Four In A Row', 'four', four], ['Checkers', 'checkers', checkers], ['Blackjack', 'cards', jack], ['Cups', 'cups', cups], ['Colors', 'colors', colors]];
+  const more = { ...parts, store, exit: () => pick() }, four = createFour(more), checkers = createCheckers(more), jack = createJack(more), cups = createCups(more), colors = createColors(more), chimes = createChimes(more), LIST = [['Four In A Row', 'four', four], ['Checkers', 'checkers', checkers], ['Blackjack', 'cards', jack], ['Cups', 'cups', cups], ['Colors', 'colors', colors], ['Chimes', 'chimes', chimes]];
   function pick(first = false) {
     enter('games'); if (!kept.found) store.keep({ found: true });
     // a number stays with its word: on a small page the score breaks after the comma, never before the last number
@@ -20,7 +21,7 @@ export function createGames(parts) {
     ui.say(first ? 'My secret games. Not a word to the chess pieces!' : 'What shall it be?');
   }
   return {
-    pick, four, checkers, jack, cups, colors, panels: [four, cups, colors], get framed() { return LIST.find(([, , g]) => g.on && g.FACES)?.[2]; }, // framed: a game that isn't on the chessboard, so screen.js has to fit it
+    pick, four, checkers, jack, cups, colors, chimes, panels: [four, cups, colors, chimes], get framed() { return LIST.find(([, , g]) => g.on && g.FACES)?.[2]; }, // framed: a game that isn't on the chessboard, so screen.js has to fit it
     stop() { knocked = false; for (const [, , g] of LIST) g.stop(); }, update(dt) { for (const [, , g] of LIST) g.update(dt); },
     knock(resting) {
       if (knocked) return; tock.whirl(1.4); for (let i = 0; i < 5; i++) soon(i * 0.09, () => sfx.tick()); if (!resting) { ui.say(LIST.some(([, , g]) => g.on) ? 'That tickles!' : 'That tickles! Try it again from the menu.'); return; }

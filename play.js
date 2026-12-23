@@ -164,7 +164,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
 
   const book = createNotebook({ save: Save, engine, resting: () => ['menu', 'none', 'settings', 'lessons', 'lesson', 'ladder', 'trophies', 'quest', 'train', 'skills'].includes(view) }); // he reads your games when nothing else needs the engine
   const parts = { board, ui, control, tock, sfx, engine, later, save: Save, inVR, rulesFor, apply, enter, menu, closer, reactions, party, trophies, book, train: () => train, practise: (...a) => quest.practise(...a) }; match = createMatch(parts); quest = createQuest({ ...parts, run: () => run_ }); daily = createDaily({ ...parts, quest }); run_ = createRun({ ...parts, quest, clock }); train = createTrain({ ...parts, quest, match, start: START, skills: () => skills, stage: (on) => { view = on ? 'trained' : 'game'; } }); skills = createSkills({ ...parts, quest, machine });
-  games = createGames({ ...parts, scene, camera, renderer, sparks, soon });
+  games = createGames({ ...parts, scene, camera, renderer, sparks, hall, soon });
   const play = { menu, games, knock: () => games.knock(play.resting), get resting() { return RESTING.has(view); }, settings, tray, closer, reactions, party, trophies, sparks, book, lessons, lesson, free, match, quest, questCheck, daily, dailyCheck, run: run_, train, skills, engineTest, leave() { enter('none'); ui.hide(); }, frame: null, game: null, speed: null, get view() { return view; }, get at() { return at; }, get learn() { return learn; } };
   return play;
 }
