@@ -29,7 +29,18 @@ export function createControl({ renderer, scene, camera, dolly, board, ui, sfx }
     if (sel) { if (s === sel || !s) { choose(null); return; } putDown(s); }
   }
   // the piece or square a ray points at: tall pieces first, then the board itself
-  function aim(r) { let best = null, bd = 1e9; for (const s in board.things) { const h = board.height(s), x = sqX(s), z = sqZ(s); for (let k = 0.15; k <= 0.95; k += 0.2) { tmp.set(x, Y0 + h * k, z); const d = r.distanceToPoint(tmp), a = tmp.distanceTo(r.origin); if (d < SQ * (k > 0.4 ? 0.22 : 0.32) && a < bd) { bd = a; best = s; } } } if (best && (game?.canPick(best) || sel || game?.tap)) return best; return r.intersectPlane(plane, hit) ? board.at(hit) : best; }
+  // On a screen the piece whose middle is closest wins, not the one in front: a tall king's crown covers the pawn behind him, or the empty square he guards
+  function aim(r) {
+    const near = mode === 'screen'; let best = null, bd = 1e9;
+    for (const s in board.things) {
+      const h = board.height(s), x = sqX(s), z = sqZ(s); let a = 1e9;
+      for (let k = 0.15; k <= 0.95; k += 0.2) { tmp.set(x, Y0 + h * k, z); if (r.distanceToPoint(tmp) < SQ * (k > 0.4 ? 0.22 : 0.32)) a = Math.min(a, tmp.distanceTo(r.origin)); }
+      if (a < 1e9 && near) a = r.distanceToPoint(tmp.set(x, Y0 + h * 0.45, z)); if (a < bd) { bd = a; best = s; }
+    }
+    const down = r.intersectPlane(plane, hit), flat = down ? board.at(hit) : null;
+    if (near && best && sel && flat && !board.things[flat] && game.targets(sel).includes(flat) && r.distanceToPoint(tmp.set(sqX(flat), Y0, sqZ(flat))) < bd) return flat;
+    return best && (game?.canPick(best) || sel || game?.tap) ? best : down ? flat : best;
+  }
 
   // ---- screen: mouse and touch
   const el = renderer.domElement; let down = null;
