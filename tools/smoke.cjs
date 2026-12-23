@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret'],
+  ['secret', 'scarf'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes'],
 ];
@@ -484,6 +484,16 @@ function check(name, t) {
           const push = () => { for (const d of [0.05, 0.03, 0.005]) { h.fingers.point.copy(at()); h.fingers.point.z += d; real(); } h.fingers.point.set(0, 1.2, 0.3); real(); }, hit = () => P.since('nose') < 0.4;
           point(); out.point = hit(); await wait(900); h.src.hand = {}; const was = h.fingers.update; h.fingers.update = () => true; h.aimAt.visible = false; out.before = hit(); push(); out.push = hit(); await wait(900); C.play.free(); push(); out.game = hit(); h.fingers.update = was; h.src = null; K.update = real; C.leave(); return out; });
         !missed.length && /\d:\d\d/.test(time) && /whiskers|mustache|unwound/.test(swat) && acted && small && !busy && vr.point && !vr.before && vr.push && !vr.game ? ok('poking Old Tock: every part answers a tap, he swats, pointing and a fingertip work in the headset, never during a game') : fail(`${name}: ${JSON.stringify([missed, time, swat, acted, small, busy, vr])}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
+    if (mine('scarf')) {
+      // Old Tock's holiday scarf: on through his last day, off the moment the next one starts, and light enough for the headset
+      const name = 'scarf'; console.log(name); const t = await open(browser, base, '');
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
+        const r = await t.page.evaluate(() => { const C = window.__chess, real = Date.now, on = (...d) => { Date.now = () => new Date(...d).getTime(); C.scarf.update(0.016); return !!C.scarf.mesh?.visible; }; try { return { eve: on(2026, 11, 24, 12), last: on(2026, 11, 26, 23, 59, 59), after: on(2026, 11, 27), tris: C.scarf.mesh.geometry.index.count / 3 }; } finally { Date.now = real; } });
+        r.eve && r.last && !r.after && r.tris < 1300 ? ok(`the scarf comes off after December 26 (${r.tris} tris)`) : fail(`${name}: ${JSON.stringify(r)}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }

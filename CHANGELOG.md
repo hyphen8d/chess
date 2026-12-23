@@ -14,6 +14,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **Start Fresh** in Settings takes your progress on this device back to zero, as if you had never played. It asks twice, your settings stay, and **Bring It Back** undoes it.
 - **Poke Old Tock:** between games, tap, click or touch any part of him. His mustache twirls (until he's had enough and swats you away), his nose honks, the clock in his chest chimes and he tells you the time, and his eyes, ears, hands, head and chest have answers of their own.
 - **Old Tock's stories:** twelve short tales about things in the hall. After a game or training, press **Hear A Story**: the hall goes dim, he leans in, and a tap or a pinch brings each line while the view drifts to what he's talking about (in the headset he points, and you look). The first comes after one game, then a new one after every second game or training. **Stories** on the menu keeps the ones you've heard, to hear again. The last one waits for a Level 6 win.
+- **A holiday scarf:** Old Tock wears a knitted scarf with Christmas trees on it through December 26.
 
 ### Better
 
