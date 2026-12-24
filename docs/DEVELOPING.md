@@ -45,6 +45,7 @@ None of these save.
 - [`?pointers=1`](https://hyphen8d.github.io/chess/?pointers=1) Old Tock points out buttons as if you had never played
 - [`?jokes=22`](https://hyphen8d.github.io/chess/?jokes=22) brings out the joke machine, starting with that joke (its place in `jokebook.js`, from 1)
 - [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
+- [`?tree=1`](https://hyphen8d.github.io/chess/?tree=1) puts the Christmas tree in the hall, whatever the date (`?tree=0` takes it away)
 
 ## Run it locally
 
@@ -128,6 +129,7 @@ poke.js           poking him between games: where each part is, what it does, it
 jokes.js          Old Tock's Dad Jokes, behind his nose (HONKS in poke.js): the joke machine, printing on paper, and his laugh
 jokebook.js       the words of every joke. New ones go at the end, because saves remember a joke by its place
 scarf.js          his holiday scarf: the knitting, how it follows his head and body, and LAST, the last day he wears it
+tree.js           the Christmas tree: boughs, ornaments, lights and presents, where it stands (SPOT), and LAST, its last day. When it goes for good, lower BUDGET in tools/smoke.cjs again
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
 rig.js            robot bones and telescoping arms with jointed hands: a whole robot in one draw call
 pieces.js         the four chess sets (SETS), createFlock(), which draws every piece in the scene with one draw call per kind, and coins

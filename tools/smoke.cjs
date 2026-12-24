@@ -13,7 +13,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
-const BUDGET = { tris: 170000, calls: 85 }; // per view. 2026-12-21: 95k/75 before the furnished hall. Shared out: hall 57k/13, pieces and Old Tock 100k/55, cards and hands the rest
+const BUDGET = { tris: 176000, calls: 85 }; // per view. 170k without the Christmas tree (tree.js, 5.9k, through 26 December 2026): put it back when the tree goes. 2026-12-21: 95k/75 before the furnished hall. Shared out: hall 57k/13, pieces and Old Tock 100k/55, cards and hands the rest
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 // Who tests what when the check is split over several machines. Sized to finish together: software drawing makes each page
@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf', 'trouble', 'progress guard', 'help', 'jokes'],
+  ['secret', 'scarf', 'tree', 'trouble', 'progress guard', 'help', 'jokes'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
 ];
@@ -415,7 +415,7 @@ function check(name, t) {
           C.play.book.puzzle('fork', 2, 'p'); C.play.book.puzzle('fork', 2, 'p'); C.play.book.puzzle('mate', 0, 'p'); C.play.book.puzzle('mate', 0, 'p'); C.play.skills.open(); out.after = S(); C.camera.updateMatrixWorld(true); const v = M.spot(3).project(C.camera), r = document.querySelector('canvas').getBoundingClientRect(); return Object.assign(out, { x: r.left + (v.x + 1) / 2 * r.width, y: r.top + (1 - v.y) / 2 * r.height }); });
         await t.page.mouse.click(got.x, got.y); const card = await t.page.evaluate(() => window.__chess.ui.model.title), back = await t.page.evaluate(() => { const C = window.__chess, M = C.play.skills.machine; let hit = false; const V = C.camera.position.constructor, p = M.spot(1), n = new V(0, 1, 0); hit = M.near(p.clone())?.i === 1 && M.near(p.clone().addScaledVector(n, 0.3)) === null; C.play.menu(); return hit + '' + M.on + C.board.root.visible; });
         got.list === 'free slow 2,escape slow 1,save rusty 0,fork rusty 2,mate humming 4,pin good 0,trick new 0' && got.after === 'free slow 2,escape slow 1,save rusty 0,fork good 2,mate good 4,pin good 0,trick new 0' && !got.board && card === 'Forks' && back === 'truefalsetrue' ? ok('gears follow the notebook, practice cleans the rust, lamps stay lit, a tap opens a gear') : fail(`${name}: ${JSON.stringify(got)} ${card} ${back}`);
-        got.tris < 170000 && got.calls < 85 ? ok(`with the machine: ${got.tris} triangles, ${got.calls} draws`) : fail(`${name}: over budget, ${got.tris} triangles, ${got.calls} draws`);
+        got.tris <= BUDGET.tris && got.calls <= BUDGET.calls ? ok(`with the machine: ${got.tris} triangles, ${got.calls} draws`) : fail(`${name}: over budget, ${got.tris} triangles, ${got.calls} draws`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }
@@ -535,6 +535,16 @@ function check(name, t) {
         await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
         const r = await t.page.evaluate(() => { const C = window.__chess, real = Date.now, on = (...d) => { Date.now = () => new Date(...d).getTime(); C.scarf.update(0.016); return !!C.scarf.mesh?.visible; }; try { return { eve: on(2026, 11, 24, 12), last: on(2026, 11, 26, 23, 59, 59), after: on(2026, 11, 27), tris: C.scarf.mesh.geometry.index.count / 3 }; } finally { Date.now = real; } });
         r.eve && r.last && !r.after && r.tris < 1300 ? ok(`the scarf comes off after December 26 (${r.tris} tris)`) : fail(`${name}: ${JSON.stringify(r)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
+    if (mine('tree')) {
+      // the Christmas tree: there through its last day, gone the moment the next one starts, never built on another day, and light enough for the headset
+      const name = 'tree'; console.log(name); let t = await open(browser, base, '?tree=0');
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const none = await t.page.evaluate(() => !window.__chess.tree.root); check(name, t); await t.page.close();
+        t = await open(browser, base, ''); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const r = await t.page.evaluate(() => { const C = window.__chess, real = Date.now, on = (...d) => { Date.now = () => new Date(...d).getTime(); C.tree.update(0.016); return !!C.tree.root?.visible; }; try { const out = { eve: on(2026, 11, 24, 12), last: on(2026, 11, 26, 23, 59, 59), after: on(2026, 11, 27), tris: 0 }; C.tree.root.traverse(o => { if (o.isMesh) out.tris += o.geometry.index.count / 3; }); return out; } finally { Date.now = real; } });
+        none && r.eve && r.last && !r.after && r.tris < 6000 ? ok(`the tree is gone after December 26 (${r.tris} tris)`) : fail(`${name}: ${none} ${JSON.stringify(r)}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }
