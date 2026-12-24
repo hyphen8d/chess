@@ -27,7 +27,7 @@ export const KEYS = {
   news: 'chess:news',   // ['voice', ...] the ids of the What's New lines already seen, for the dot on the start card (news.js)
   shown: 'chess:shown', // { move: 1, hint: 1, ... } the buttons Old Tock has pointed out, or that you found by yourself (pointers.js)
   stories: 'chess:stories', // { told: how many of Old Tock's stories he has heard to the end, in order, since: games and trainings finished since the last one } (stories.js)
-  jokes: 'chess:jokes', // { told: jokes told so far, heard: [places in jokebook.js, the latest last] } Old Tock's Dad Jokes, once they're found (jokes.js)
+  jokes: 'chess:jokes', // { told: jokes told so far, heard: [places in jokebook.js, the latest last], stars: [favorites, by the same places, the newest last; missing in saves from the first day] } Old Tock's Dad Jokes, once they're found (jokes.js)
   hall: 'chess:hall',   // { time: 'auto' | 'day' | 'night', clocks, music: 0..4 } the hall's look and background volumes (hall.js). Older saves also hold fire and rain, which nothing reads now
 };
 export const SCHEMA = 2;

@@ -1,6 +1,7 @@
 // Chess With Old Tock: Old Tock's Dad Jokes, a secret of its own. Honk his nose three times on a menu (poke.js counts) and he brings out his joke
 // machine: he turns the crank, a slip of paper climbs out with the question, and he reads it aloud. Then it's your turn to guess. The answer is
 // printed when you ask for it, and nobody laughs harder than he does. The words are in jokebook.js. No joke comes back until all of them have been told.
+// A joke worth keeping gets a star, and My Favorites lists those, to hear one again.
 //   const jokes = createJokes({ ...play.js's parts, scene, sparks, voice, soon })   jokes.open()   jokes.stop()   jokes.update(dt)
 //   jokes.open(37)   that joke first, for ?jokes=37      jokes.framed   what a screen has to show (screen.js)
 //   jokes.ray, near, heat, press: the machine and its paper, for control.js, like the card (ui.js). Touching them does what the gold button does
@@ -9,6 +10,7 @@ import { TOP } from './room.js';
 import { gear } from './carve.js';
 import { plan, mumble } from './voice.js';
 import { group, any, bake, rbox, tube, ball, matte, metal, canvasTexture, V } from './kit.js';
+import { drawIcon } from './icons.js';
 import { JOKES } from './jokebook.js';
 
 const PW = 1024, PH = 1130, WIDE = 0.42, PX = WIDE / PW, EDGE = 14; // the paper: pixels, metres wide, and how deep its torn edge is
@@ -18,6 +20,7 @@ const FACES = [[-0.3, TOP, 0.12], [0.3, TOP, 0.12], [-0.22, TOP + 0.55, 0], [0.2
 const pick = (a) => a[Math.floor(Math.random() * a.length)], clamp = THREE.MathUtils.clamp, ease = (k) => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
 const SAY = {
   first: 'That does it. You have found my joke machine!', again: ['More jokes? My nose thanks you.', 'You honked? Jokes it is.', 'Stand back. These are terrible.'],
+  star: ['A star! It goes in my good drawer.', 'Kept. Oiled. Ready to tell again.', 'You have excellent taste in terrible jokes.'], unstar: 'Back in the pile with it.', none: 'No stars yet. Give one to a joke you like!', list: 'Ah, the good ones! Which shall I tell?',
   after: ['I oiled that one myself.', 'I have been saving that one.', 'You may groan. I will wait.', 'That one is older than my mustache.', 'My gears are giggling.', 'Tell that one at dinner.', 'I crack myself up. Good thing I am brass.'],
 };
 // one joke as lines to print: { say, own } own = your part of a knock-knock joke, already on the paper. ask = what your button says before the next part. It keeps its place under your finger, so Menu is a short word
@@ -25,11 +28,12 @@ export function script(j) {
   if (j[0] === 'Knock') return { parts: [[{ say: 'Knock, knock!' }], [{ own: 'Who\'s there?' }, { say: j[1] + (/ (go|say)$/.test(j[1]) ? '...' : '.') }], [{ own: `${j[1]} who?` }, { say: j[2], end: true }]], ask: ['Who\'s There?', `${j[1].replace(/\b[a-z]/g, c => c.toUpperCase())} Who?`] };
   const w = /^(Why|What|How|Where)\b/.exec(j[0]); return { parts: [[{ say: j[0] }], [{ say: j[1], end: true }]], ask: [w ? `${w[1]}?` : 'Go On'] };
 }
+const titleOf = (j) => (j[0] === 'Knock' ? `Knock, knock! ${j[1]}.` : j[0]), PAGE = 5; // a favorite on the list, and how many fit on a page of it
 const spoken = (part) => part.find(l => l.say).say;
 
 // ---- the slip of paper. Gives how far down each part ends, in pixels, so the machine knows how much to feed
 const INK = '#2b1d16', RED = '#b0301c', FAINT = '#8a745c', PAPER = '#fbf1d9';
-function print(g, parts, n) {
+function print(g, parts, n, starred = false) {
   const fill = (t, w) => { const out = ['']; for (const x of t.split(' ')) { const s = out.at(-1); if (s && g.measureText(s + ' ' + x).width > w) out.push(x); else out[out.length - 1] = s ? s + ' ' + x : x; } return out; };
   const wrap = (t, w) => { let best = fill(t, w); const n = best.length; while (n > 1 && w > 200) { const next = fill(t, w -= 30); if (next.length > n) break; best = next; } return best; }; // lines of about the same length, so no word is left alone
   const font = (l, k) => (l.own ? `italic 600 ${50 * k}px Georgia, serif` : l.end ? `${100 * k}px "Lilita One", system-ui, sans-serif` : `700 ${84 * k}px Georgia, serif`);
@@ -38,7 +42,7 @@ function print(g, parts, n) {
   g.clearRect(0, 0, PW, PH); g.fillStyle = PAPER; g.beginPath(); g.moveTo(0, PH); g.lineTo(0, EDGE); for (let i = 0; i < 32; i++) { g.lineTo((i + 0.5) * PW / 32, i % 2 ? 2 : 5); g.lineTo((i + 1) * PW / 32, EDGE); } g.lineTo(PW, PH); g.fill();
   g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = FAINT; g.font = '46px "Lilita One", system-ui, sans-serif'; g.fillText('OLD TOCK\'S DAD JOKES', PW / 2, 74); g.font = 'italic 600 38px Georgia, serif'; g.fillText(`No. ${n}`, PW / 2, 126);
   g.strokeStyle = FAINT; g.lineWidth = 3; g.setLineDash([14, 10]); g.beginPath(); g.moveTo(80, 164); g.lineTo(PW - 80, 164); g.stroke(); g.setLineDash([]);
-  for (const { text, l, y } of laid) { g.font = font(l, k); g.fillStyle = l.own ? FAINT : l.end ? RED : INK; g.fillText(text, PW / 2, y); } return ends;
+  for (const { text, l, y } of laid) { g.font = font(l, k); g.fillStyle = l.own ? FAINT : l.end ? RED : INK; g.fillText(text, PW / 2, y); } if (starred) { drawIcon(g, 'star', PW - 112, 92, 104, '#a8701c', PAPER); drawIcon(g, 'star', PW - 112, 92, 84, '#f2b431', PAPER); } return ends;
 }
 
 // ---- its sounds: cogs, tearing paper, and the drums after a joke
@@ -50,7 +54,7 @@ function createNoises(sfx) {
 
 export function createJokes({ scene, board, ui, tock, sfx, sparks, save, voice, enter, menu, soon, inVR }) {
   const noise = createNoises(sfx), at = V(0, 0, 0), box = new THREE.Box3(), wait = (secs, fn) => { const t = turn; soon(secs, () => { if (on && t === turn) fn(); }); };
-  let kept = { told: 0, heard: [], ...save.json('jokes', {}) }, root = null, paper = null, crank = null, tex = null, g2 = null, on = false, turn = 0, phase = 'off', joke = -1, S = null, ends = [], step = 0, hot = -1, hands = [];
+  let kept = { told: 0, heard: [], stars: [], ...save.json('jokes', {}) }, root = null, paper = null, crank = null, tex = null, g2 = null, on = false, turn = 0, phase = 'off', joke = -1, S = null, ends = [], step = 0, hot = -1, hands = [];
   let out = 0, from = 0, goal = 0, secs = 1, fed = 1, torn = -1, idle = 9, spin = 0; // out: metres of paper showing. fed: seconds into feeding the next piece. torn: seconds since the old slip was torn off
 
   function build() { // made the first time it's needed
@@ -67,8 +71,18 @@ export function createJokes({ scene, board, ui, tock, sfx, sparks, save, voice, 
   }
 
   // ---- the flow
-  const buttons = (label, icon) => [{ label, icon, kind: 'gold', on: go }, { label: 'Menu', on: () => menu() }];
-  const show = (body, more = {}, label = null, icon = 'chat') => ui.show({ kicker: 'A SECRET', title: 'Old Tock\'s Dad Jokes', icon: 'chat', body, buttons: label ? buttons(label, icon) : buttons('Next', 'next').slice(1), ...more });
+  const starred = () => kept.stars.includes(joke), mine = () => kept.stars.filter(i => JOKES[i]), keep = (more) => { kept = { ...kept, ...more }; save.set('jokes', kept); };
+  const fave = { label: 'My Favorites', icon: 'list', on: () => favorites() }, buttons = (label, icon) => [{ label, icon, kind: 'gold', on: go }, { label: starred() ? 'Starred' : 'Star It', icon: 'star', kind: starred() ? 'teal' : 'blue', on: star }, fave, { label: 'Menu', on: () => menu() }]; // always the same four, so none moves under a quick finger
+  function star() { // a gold star on the slip, and the joke is on the list
+    const on_ = !starred(); keep({ stars: on_ ? [...kept.stars, joke] : kept.stars.filter(i => i !== joke) }); print(g2, S.parts, joke + 1, on_); tex.needsUpdate = true; ui.show({ ...ui.model, buttons: buttons(ui.model.buttons[0].label, ui.model.buttons[0].icon) });
+    if (on_) { sfx.coin(2); sparks.burst(at.set(0.16, HIGH + out * 0.9, 0.02).multiplyScalar(root.scale.x).add(root.position), 16, 0.4, { life: 0.6, g: 0.5 }); } if (phase !== 'ask') ui.say(on_ ? pick(SAY.star) : SAY.unstar); // while he waits for your guess, the question stays in his bubble
+  }
+  function favorites(page = 0) { // the newest star first
+    const all = mine().reverse(), pages = Math.ceil(all.length / PAGE); if (!all.length) { if (phase === 'ready') return open(); return ui.say(SAY.none); }
+    turn++; phase = 'list'; fed = secs; out = from = goal = 0; torn = -1; shape(); ui.say(SAY.list);
+    ui.show({ kicker: 'DAD JOKES', title: 'My Favorites', icon: 'star', counts: [{ n: all.length, label: all.length === 1 ? 'Star' : 'Stars' }], buttons: [...all.slice(page * PAGE, page * PAGE + PAGE).map(i => ({ label: titleOf(JOKES[i]), long: true, on: () => next(i) })), ...(pages > 1 ? [{ label: 'More', icon: 'next', on: () => favorites((page + 1) % pages) }] : []), { label: 'New Joke', icon: 'chat', kind: 'gold', on: () => next() }, { label: 'Menu', on: () => menu() }] });
+  }
+  const show = (body, more = {}, label = null, icon = 'chat') => ui.show({ kicker: 'A SECRET', title: 'Old Tock\'s Dad Jokes', icon: 'chat', body, buttons: label ? buttons(label, icon) : [...(mine().length ? [fave] : []), { label: 'Menu', on: () => menu() }], ...more });
   function open(n = 0) {
     enter('jokes'); if (!root) build(); on = true; turn++; phase = 'ready'; board.root.visible = false; root.visible = true; out = goal = from = 0; torn = -1; fed = secs = 1; idle = 9; hot = -1; shape(); place(inVR());
     const first = !kept.told; ui.say(first ? SAY.first : pick(SAY.again)); tock.mood('happy', 3); show(['I turn the crank, the paper tells the joke. You guess the answer!']); wait(first ? 2.6 : 1.7, () => next(n - 1));
@@ -79,12 +93,12 @@ export function createJokes({ scene, board, ui, tock, sfx, sparks, save, voice, 
   }
   function next(n = -1) {
     turn++; phase = 'tear'; if (out > 0) { torn = 0; noise.tear(); } joke = JOKES[n] ? n : choose(); S = script(JOKES[joke]); step = 0;
-    wait(out > 0 ? 0.5 : 0, () => { torn = -1; out = goal = 0; ends = print(g2, S.parts, joke + 1); tex.needsUpdate = true; tell(); });
+    wait(out > 0 ? 0.5 : 0, () => { torn = -1; out = goal = 0; ends = print(g2, S.parts, joke + 1, starred()); tex.needsUpdate = true; tell(); });
   }
   function tell() { // the next part: he says it while it's printed
     const words = spoken(S.parts[step]), last = step === S.parts.length - 1; turn++; phase = last ? 'last' : 'ask'; from = out; goal = ends[step] * PX; fed = 0; secs = Math.max(0.9, plan(words).end); if (!tock.both) hands = tock.arms.map(a => ({ p: a.p.clone().add(tock.root.position), grip: 0, over: 0 })); tock.both = hands; idle = 0;
     tock.mood(last ? 'happy' : 'sly', secs + 1); ui.say(words); if (!last) return show([step ? '' : 'Can you guess it?'].filter(Boolean), {}, S.ask[step]);
-    kept = { told: kept.told + 1, heard: [...kept.heard.filter(i => i !== joke), joke] }; save.set('jokes', kept); show([], { counts: [{ n: kept.told, label: kept.told === 1 ? 'Joke Told' : 'Jokes Told' }] }, 'Another One', 'next');
+    keep({ told: kept.told + 1, heard: [...kept.heard.filter(i => i !== joke), joke] }); show([], { counts: [{ n: kept.told, label: kept.told === 1 ? 'Joke Told' : 'Jokes Told' }] }, 'Another One', 'next');
   }
   function go() { if (!on) return; if (phase === 'ask') { out = goal; fed = secs; step++; tell(); } else if (phase === 'last' || phase === 'laugh') next(); }
   function laugh() { // drums, and then he can't help himself
@@ -108,7 +122,7 @@ export function createJokes({ scene, board, ui, tock, sfx, sparks, save, voice, 
   // ---- touching the machine or its paper
   const live = () => on && fed > 0.4 && (phase === 'ask' || phase === 'laugh'), solid = () => { const k = root.scale.x, p = root.position; box.min.set(-0.24 * k, TOP, p.z - 0.11 * k); box.max.set(0.24 * k, TOP + (HIGH + out) * k, p.z + 0.075 * k); return box; };
   return {
-    open, stop, update, press: () => { if (live()) go(); }, heat(i) { hot = i; }, get on() { return on; }, get framed() { return on ? { FACES, SEAT } : null; }, get state() { return { phase, joke, step, parts: S?.parts, ask: S?.ask, out, goal, ends, kept, hands, paper, root, hot }; },
+    open, stop, update, press: () => { if (live()) go(); }, heat(i) { hot = i; }, get on() { return on; }, get framed() { return on ? { FACES, SEAT } : null; }, favorites, get state() { return { phase, joke, step, parts: S?.parts, ask: S?.ask, out, goal, ends, kept, hands, paper, root, hot }; },
     fits: () => { const g = document.createElement('canvas').getContext('2d'); return JOKES.flatMap((j, i) => (j && print(g, script(j).parts, i + 1).at(-1) > PH ? [i + 1] : [])); }, // the jokes that are too long for the paper
     ray(r) { if (!live() || !r.intersectBox(solid(), at)) return null; return { d: at.distanceTo(r.origin), i: 0 }; }, near(v) { if (!live()) return null; const d = solid().distanceToPoint(v); return d > 0.04 ? null : { d: d || -0.001, i: 0 }; },
   };

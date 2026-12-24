@@ -43,6 +43,7 @@
   #card.on { display: flex; flex-direction: column; }
   body:not(.faced) #card { background: var(--walnut); } #face { display: none; flex: none; height: 24vh; margin-bottom: 14px; border-radius: 18px; box-shadow: 0 0 0 200vmax #2d1b13, inset 0 0 0 4px #c8923c, inset 0 0 0 6px #5e3a14; } .faced #face { display: block; }
   #say, #main, #taken, #acts { position: relative; } #main { padding: 0 1px 4px; } #main { min-height: 0; overflow-y: auto; touch-action: pan-y; }
+  #acts button.wordy { flex: 1 1 100%; min-width: 0; white-space: normal; font-size: 17px; line-height: 1.15; min-height: 46px; padding: 6px 12px; }
   #acts { margin-top: auto; padding-top: 14px; } #taken:empty { display: none; } #taken { margin-top: 10px; } body:not(.big) #taken { display: none; }
   .cap { display: flex; align-items: center; min-height: 30px; font-size: 14px; font-weight: 700; color: #a9b5cf; } .cap .who { flex: 0 0 104px; } .got { display: flex; flex-wrap: wrap; align-items: center; } .got .ic { width: 24px; height: 24px; margin-right: -4px; } .got.w { color: #c98a5c; } .got.b { color: #fbf4e4; } .got b { margin-left: 10px; color: #3fd0c0; font-size: 15px; }
   #card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
