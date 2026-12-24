@@ -44,6 +44,7 @@ None of these save.
 - [`?help=1`](https://hyphen8d.github.io/chess/?help=1) opens How It Works (`?help=trouble` one page: moving, game, menu, settings, progress, trouble)
 - [`?pointers=1`](https://hyphen8d.github.io/chess/?pointers=1) Old Tock points out buttons as if you had never played
 - [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
+- [`?tree=1`](https://hyphen8d.github.io/chess/?tree=1) puts the Christmas tree in the hall, whatever the date (`?tree=0` takes it away)
 
 ## Run it locally
 
@@ -125,6 +126,7 @@ storyboard.js     the page of twelve pictures, and the plate under his bubble in
 stories.jpg       those pictures. tools/storyshots.cjs makes it again from the hall
 poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js
 scarf.js          his holiday scarf: the knitting, how it follows his head and body, and LAST, the last day he wears it
+tree.js           the Christmas tree: boughs, ornaments, lights and presents, where it stands (SPOT), and LAST, its last day. When it goes for good, lower BUDGET in tools/smoke.cjs again
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
 rig.js            robot bones and telescoping arms with jointed hands: a whole robot in one draw call
 pieces.js         the four chess sets (SETS), createFlock(), which draws every piece in the scene with one draw call per kind, and coins
