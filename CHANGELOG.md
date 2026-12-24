@@ -10,6 +10,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 - **Help, on the menu.** It opens How It Works: six short pages of pictures and few words about moving a piece, the buttons in a game, what is on the menu, the settings, keeping your progress, and what to do when something is wrong. The words fit what you play on: touch, a mouse, or your hands in the headset.
 - **Old Tock points things out.** The first time a button would help, he says so, once: how to move a piece, Hint when you've been thinking for a while, Take Back when he takes a piece, Look Around, and keeping your progress safe. He never mentions one you've already used, and if you've finished games before, he skips the basics.
+- **Old Tock's Dad Jokes,** a new secret. Honk his nose three times quickly, on any menu, and he brings out his joke machine. He turns the crank, a slip of paper climbs out with the question, and he reads it aloud. Guess, then ask for the answer. There are 174 jokes, some of them knock-knocks, in a random order, and none comes back until you've heard them all.
 
 ### Fixed
 
