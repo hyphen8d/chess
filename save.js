@@ -1,7 +1,7 @@
 // Chess Quest: the one door to saved progress.
 //   Save.json('learn', {})   Save.set('learn', {...})
 // Rules: add new keys to KEYS. Never change what an existing key holds in place: bump SCHEMA and add a step
-// to MIGRATE (everything is copied to 'chess:backup' first; a step has to be safe to run on settings that already had it, since Bring It Back can repeat it). Test flags (?lesson, ?free, ?game, ?quest, ?daily, ?run, ?train, ?skills, ?story, ?stories, ?recall, ?help, ?pointers, ?engine, ?time, ?hour, ?intro) call Save.off().
+// to MIGRATE (everything is copied to 'chess:backup' first; a step has to be safe to run on settings that already had it, since Bring It Back can repeat it). Test flags (?lesson, ?free, ?game, ?quest, ?daily, ?run, ?train, ?skills, ?story, ?stories, ?recall, ?help, ?pointers, ?jokes, ?engine, ?time, ?hour, ?intro) call Save.off().
 export const KEYS = {
   learn: 'chess:learn', // { rook: [2, 4, null], ... } fewest moves used on each step of each lesson (lessons.js); null = not done yet
   game: 'chess:game',   // { robot: 'tock' (the level, by its key in levels.js), moves: ['e2e4', ...], side: 'b' } the full game being played, or null. side = your colour; games kept before you could play Black have none, and were White
@@ -27,6 +27,7 @@ export const KEYS = {
   news: 'chess:news',   // ['voice', ...] the ids of the What's New lines already seen, for the dot on the start card (news.js)
   shown: 'chess:shown', // { move: 1, hint: 1, ... } the buttons Old Tock has pointed out, or that you found by yourself (pointers.js)
   stories: 'chess:stories', // { told: how many of Old Tock's stories he has heard to the end, in order, since: games and trainings finished since the last one } (stories.js)
+  jokes: 'chess:jokes', // { told: jokes told so far, heard: [places in jokebook.js, the latest last] } Old Tock's Dad Jokes, once they're found (jokes.js)
   hall: 'chess:hall',   // { time: 'auto' | 'day' | 'night', clocks, music: 0..4 } the hall's look and background volumes (hall.js). Older saves also hold fire and rain, which nothing reads now
 };
 export const SCHEMA = 2;

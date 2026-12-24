@@ -43,6 +43,7 @@ None of these save.
 - [`?recall=7`](https://hyphen8d.github.io/chess/?recall=7) starts a game with one of his lines about past games (1 to 44), with made-up numbers
 - [`?help=1`](https://hyphen8d.github.io/chess/?help=1) opens How It Works (`?help=trouble` one page: moving, game, menu, settings, progress, trouble)
 - [`?pointers=1`](https://hyphen8d.github.io/chess/?pointers=1) Old Tock points out buttons as if you had never played
+- [`?jokes=22`](https://hyphen8d.github.io/chess/?jokes=22) brings out the joke machine, starting with that joke (its place in `jokebook.js`, from 1)
 - [`?scarf=1`](https://hyphen8d.github.io/chess/?scarf=1) puts Old Tock's holiday scarf on, whatever the date (`?scarf=0` takes it off)
 - [`?tree=1`](https://hyphen8d.github.io/chess/?tree=1) puts the Christmas tree in the hall, whatever the date (`?tree=0` takes it away)
 
@@ -125,6 +126,8 @@ tales.js          the words of all twelve, and where each one looks
 storyboard.js     the page of twelve pictures, and the plate under his bubble in the headset
 stories.jpg       those pictures. tools/storyshots.cjs makes it again from the hall
 poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js
+jokes.js          Old Tock's Dad Jokes, behind his nose (HONKS in poke.js): the joke machine, printing on paper, and his laugh
+jokebook.js       the words of every joke. New ones go at the end, because saves remember a joke by its place
 scarf.js          his holiday scarf: the knitting, how it follows his head and body, and LAST, the last day he wears it
 tree.js           the Christmas tree: boughs, ornaments, lights and presents, where it stands (SPOT), and LAST, its last day. When it goes for good, lower BUDGET in tools/smoke.cjs again
 voice.js          how Old Tock talks: plan() times his words and syllables, mumble() makes the sound
@@ -149,7 +152,7 @@ ambience.js       clock ticks and the music box
 kit.js            shape and texture helpers, bake() merges a model into a few draw calls
 engine.js         runs Stockfish in a worker: think(fen, { depth }), speedTest(). WAIT sets how long anyone waits for it: after that think() fails, stuck is true, and the caller goes on without it
 sfx.js            WebAudio wood clicks, coins and chimes
-save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:shown, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
+save.js           the one door to saved chess progress (chess:learn, chess:quest, chess:daily, chess:run, chess:coach, chess:voice, chess:game, chess:side, chess:wins, chess:review, chess:trophies, chess:set, chess:table, chess:view, chess:intro, chess:secret, chess:checkers, chess:news, chess:shown, chess:jokes, chess:hall), and Start Fresh. A new key counts as progress there unless it is listed in SETTINGS
 copy.js           My Progress in Settings: Save A Copy and Load A Copy. The file is a PNG with the progress in a part of its own (toCk), because the Quest's browser has trouble reading picked .json files
 guard.js          says so when progress can't be saved, or when another window has saved since (chess:writer)
 fresh.js          Start Fresh, in My Progress: asks twice, resets all progress on this device and keeps up to three copies (chess:kept, chess:kept2, chess:kept3) for Bring It Back

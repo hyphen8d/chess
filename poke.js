@@ -5,7 +5,7 @@
 //   pokes.update(dt, busy)   after tock.update(): it moves his parts a little on top of what he was doing      pokes.hush(3)   leave him alone for 3 seconds
 import * as THREE from 'three';
 
-const H = 0.13, ENOUGH = 4; // the head's middle above the neck (tock.js), and how many quick tugs on his mustache he puts up with
+const H = 0.13, ENOUGH = 4, HONKS = 3; // the head's middle above the neck (tock.js), how many quick tugs on his mustache he puts up with, and how many honks of his nose bring out his joke machine
 const LINES = { // in turn, so he doesn't repeat himself
   mustache: ['Careful. I polished that this morning.', 'It curls all by itself, you know.', 'Twirl it gently. It is my only one.'],
   swat: ['Shoo! Hands off the whiskers!', 'Enough! A gentleman needs his mustache.', 'Away with you! It will come unwound!'], guard: ['Closed for repairs.', 'Not until you behave.'],
@@ -49,7 +49,7 @@ function createNoises(sfx) {
 
 export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
   const P = tock.parts, SPOTS = spots(P, tock.arms), BOXES = boxes(P), ALL = [...SPOTS, ...BOXES], noise = createNoises(sfx), age = {}, turn = {}, at = new THREE.Vector3(), ray = new THREE.Raycaster(), inv = new THREE.Matrix4(), local = new THREE.Ray();
-  let calm = 0, quiet = 0, time = 0, tugs = 0, tugged = -9, guard = -9, spoke = -9, last = '', told = '', queue = []; // age: seconds since each part was poked, by name and side
+  let calm = 0, quiet = 0, time = 0, tugs = 0, tugged = -9, honks = 0, honked = -9, guard = -9, spoke = -9, last = '', told = '', queue = []; // age: seconds since each part was poked, by name and side
   const since = (id, side = 1) => age[id + side] ?? 99, open = () => calm > 0.3 && quiet <= 0 && play.resting, later = (t, fn) => queue.push({ t, fn, model: ui.model }); // dropped if he has moved on to another page
   const line = (id) => { const L = LINES[id], n = turn[id] = (turn[id] ?? -1) + 1; return L[n % L.length]; }, say = (words) => { spoke = time; ui.say(words); }, fresh = (id) => { const ok = id !== last || time - spoke > 1.6; last = id; return ok; }; // quick taps all get their sound and movement, but he finishes his sentence
   const clockSays = () => { const d = new Date(); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -60,7 +60,8 @@ export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
       tugs = time - tugged > 4 ? 1 : tugs + 1; tugged = time; noise.mustache();
       if (tugs >= ENOUGH) { tugs = 0; guard = time + 3.4; last = 'swat'; noise.swat(); tock.react('swat', side); say(line('swat')); } else if (fresh('mustache')) { tock.mood('wow', 0.9); say(line('mustache')); }
     },
-    nose() { const talk = fresh('nose'); noise.nose(); tock.mood('wow', 0.55); if (talk) { spoke = time; later(0.6, () => { tock.lookAt(at.set(1.5, 1.75, 0.3), 2.2); tock.mood('curious', 2.2); say(line('nose')); }); } }, // a moment of horror, then he looks at the ceiling. The old words stay until then: an empty bubble would make the buttons jump
+    nose() { const talk = fresh('nose'); honks = time - honked > 4 ? 1 : honks + 1; honked = time; noise.nose(); tock.mood('wow', 0.55); if (honks >= HONKS) { honks = 0; tock.mood('wow', 1.4); say('Ha! Stop! That *tickles*!'); return later(1.5, () => play.jokes.open()); } // his secret joke machine (jokes.js)
+      if (talk) { spoke = time; later(0.6, () => { tock.lookAt(at.set(1.5, 1.75, 0.3), 2.2); tock.mood('curious', 2.2); say(line('nose')); }); } }, // a moment of horror, then he looks at the ceiling. The old words stay until then: an empty bubble would make the buttons jump
     clock() { noise.clock(); tock.lookAt(P.torso.localToWorld(at.set(0, 0.2, 0.6)), 1); tock.mood('happy', 1.6); if (!fresh('clock')) return; const t = clockSays(); say(line(t === told ? 'still' : 'clock').replace('{t}', t)); told = t; },
     eye() { noise.eye(); tock.mood('worry', 1.2); if (fresh('eye')) say(line('eye')); }, ear() { noise.ear(); tock.mood('happy', 1.4); if (fresh('ear')) say(line('ear')); },
     head() { noise.head(); tock.mood('curious', 1.2); if (fresh('head')) say(line('head')); }, chest() { noise.chest(); tock.lookAt(P.torso.localToWorld(at.set(0, 0.1, 0.6)), 0.8); tock.mood('curious', 1.2); if (fresh('chest')) say(line('chest')); },
