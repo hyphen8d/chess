@@ -14,7 +14,7 @@
 export const NEWS = [
   { version: '1.0', building: true,
     new: [
-      ['tree', 'A Christmas tree!', 'It stands in the hall through December 26. Press Look Around to find it.'],
+      ['tree', 'A Christmas tree and lights!', 'They are in the hall through December 26. Press Look Around to find them.'],
       ['help', 'Not sure what a button does?', 'Press Help on the menu.'],
       ['jokes', 'Old Tock knows a few jokes.', 'He only tells them when his nose tickles.'],
     ] },

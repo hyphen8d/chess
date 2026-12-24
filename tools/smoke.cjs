@@ -13,7 +13,7 @@
 const { chromium } = require('playwright');
 const http = require('http'), fs = require('fs'), path = require('path');
 
-const BUDGET = { tris: 176000, calls: 85 }; // per view. 170k without the Christmas tree (tree.js, 5.9k, through 26 December 2026): put it back when the tree goes. 2026-12-21: 95k/75 before the furnished hall. Shared out: hall 57k/13, pieces and Old Tock 100k/55, cards and hands the rest
+const BUDGET = { tris: 177500, calls: 85 }; // per view. 170k without the Christmas tree (tree.js, 5.9k) and the holiday lights (lights.js, 1.3k), both through 26 December 2026: put it back when they go. 2026-12-21: 95k/75 before the furnished hall. Shared out: hall 57k/13, pieces and Old Tock 100k/55, cards and hands the rest
 const ROOT = path.resolve(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm' };
 // Who tests what when the check is split over several machines. Sized to finish together: software drawing makes each page
@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf', 'tree', 'trouble', 'progress guard', 'help', 'jokes'],
+  ['secret', 'scarf', 'tree', 'lights', 'trouble', 'progress guard', 'help', 'jokes'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
 ];
@@ -545,6 +545,16 @@ function check(name, t) {
         await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const none = await t.page.evaluate(() => !window.__chess.tree.root); check(name, t); await t.page.close();
         t = await open(browser, base, ''); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const r = await t.page.evaluate(() => { const C = window.__chess, real = Date.now, on = (...d) => { Date.now = () => new Date(...d).getTime(); C.tree.update(0.016); return !!C.tree.root?.visible; }; try { const out = { eve: on(2026, 11, 24, 12), last: on(2026, 11, 26, 23, 59, 59), after: on(2026, 11, 27), tris: 0 }; C.tree.root.traverse(o => { if (o.isMesh) out.tris += o.geometry.index.count / 3; }); return out; } finally { Date.now = real; } });
         none && r.eve && r.last && !r.after && r.tris < 6000 ? ok(`the tree is gone after December 26 (${r.tris} tris)`) : fail(`${name}: ${none} ${JSON.stringify(r)}`);
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
+    if (mine('lights')) {
+      // the holiday lights: up through their last day, gone the moment the next one starts, never built on another day, and light enough for the headset
+      const name = 'lights'; console.log(name); let t = await open(browser, base, '?lights=0');
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const none = await t.page.evaluate(() => !window.__chess.lights.root); check(name, t); await t.page.close();
+        t = await open(browser, base, ''); await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const r = await t.page.evaluate(() => { const C = window.__chess, real = Date.now, on = (...d) => { Date.now = () => new Date(...d).getTime(); C.lights.update(0.016); return !!C.lights.root?.visible; }; try { const out = { eve: on(2026, 11, 24, 12), last: on(2026, 11, 26, 23, 59, 59), after: on(2026, 11, 27), tris: 0 }; C.lights.root.traverse(o => { if (o.isMesh) out.tris += o.geometry.index.count / 3; }); return out; } finally { Date.now = real; } });
+        none && r.eve && r.last && !r.after && r.tris < 1500 ? ok(`the lights are gone after December 26 (${r.tris} tris)`) : fail(`${name}: ${none} ${JSON.stringify(r)}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }
