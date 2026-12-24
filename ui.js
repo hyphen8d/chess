@@ -1,6 +1,7 @@
 // Chess Quest: the card (what to do now + buttons) and Old Tock's speech bubble. His words appear one at a time (reveal, driven by voice.js).
 // In VR both are signs drawn on a canvas; on a screen the same content is plain HTML over the view.
 //   ui.show({ kicker, title, body: [..], dots: { n, done }, buttons: [{ label, kind, tick, on }], tiles, rows })   ui.say('...')
+//   a button with long: true holds a whole sentence (jokes.js): smaller words, a row to itself, two lines if it needs them. Screen only: in VR words shrink anyway
 //   tiles: big choices with a picture: [{ label, sub, icon | badge, state, kind, tick, on }] (no `on` = can't be pressed yet)
 //   hero: one big gold choice above the tiles: { label, sub, icon, on }   plan: steps to follow: [{ label, sub, icon, state: 'done' | 'now' }]   goal: one thing to remember: { label, sub, icon }
 //   rows:  settings: [{ label, icon, options: [{ label, sel, on }] }] or [{ label, icon, value, level, less, more }] (level 0 to 4)
@@ -104,7 +105,7 @@ export function createUI({ scene, card: el, bubble: bel, onPress, onSay, onLayou
       const b = (text, cls, i, say) => { const e = add('button', cls, text, box); if (say) e.setAttribute('aria-label', say); e.onclick = () => press(i); return e; };
       if (r.options) for (const o of r.options) b(o.label, o.sel ? 'gold' : 'blue', at++).setAttribute('aria-pressed', !!o.sel); else { b('−', 'blue', at++, `${r.label} down`); if (r.level != null) { const p = add('span', 'pips', '', box); for (let k = 0; k < 4; k++) add('i', k < r.level ? 'on' : '', '', p); } else add('span', 'val', r.value, box); b('+', 'blue', at++, `${r.label} up`); }
     }
-    const put = (b, go) => { const e = add('button', b.kind || 'blue', '', acts), ic = b.tick ? 'check' : iconOf(b); if (ic) pic(e, iconSVG(ic)); add('span', '', b.label, e); e.onclick = go; return e; };
+    const put = (b, go) => { const e = add('button', `${b.kind || 'blue'}${b.long ? ' wordy' : ''}`, '', acts), ic = b.tick ? 'check' : iconOf(b); if (ic) pic(e, iconSVG(ic)); add('span', '', b.label, e); e.onclick = go; return e; };
     const more = /^(Menu|Stop Here|Other Games|All )/.test(m.buttons?.at(-1)?.label) ? swap?.() : null; (m.buttons || []).forEach((b, i) => { if (more && i && i === nb - 1) put(more, () => { onPress?.(more); more.on(); }).dataset.swap = 1; put(b, () => press(i)); }); // Table View goes just before the last button (Menu, All Ranks...)
     if (took) for (const [i, side] of (took.me === 'b' ? ['b', 'w'] : ['w', 'b']).entries()) if (took[side].length) { // captured pieces, best first
       const line = add('div', 'cap', '', lost), up = i ? -(m.lead || 0) : m.lead || 0; add('span', 'who', `${took.who[i]} Took`, line); const box = add('span', `got ${side}`, '', line);
