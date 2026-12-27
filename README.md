@@ -141,7 +141,7 @@ Tap for the next line, while the view drifts to what he's talking about. In the 
 <td width="50%" valign="top">
 <img src="docs/images/stories.jpg" alt="Old Tock behind a board of twelve pictures. Five stories have been told, and seven spots still show a question mark.">
 <br><b>Yours to keep</b><br>
-Every story you've heard gets its picture on the board. Tap one to hear it again.
+Every story you've heard gets its picture on the board. Tap one to hear it again. Tell the last page, and there's a second book behind it: twelve more, and each one waits for something you do at the chessboard.
 </td>
 </tr>
 </table>

@@ -2,19 +2,25 @@
 // second one, in order (tales.js has the words). A story he hasn't heard waits for him; they don't pile up. The hall goes dim and the fire warm, he leans in, and a tap or a pinch brings each line. On a screen the
 // view drifts to the thing he's talking about, with his face in a round window by the bubble. In the headset the view is never moved: he looks and points.
 // Told stories hang on the stories page, to hear again. The last one waits for a Level 6 win, and asks who you are.
+// Then comes Book Two (tales2.js): twelve more. Each waits for its own goal (booktwo.js) instead of a number of games, and they have their own page.
 //   const stories = createStories({ ...the parts play.js has..., page, plate });   buttons: stories.offer([...])   his card's buttons, with Hear A Story in front when there is one
+//   stories.also([...])   the same for any other card, once Book Two is open: nothing is counted
 //   stories.open()   the page      stories.button()   its button for the menu, once there's something on it      stories.stop()   play.js calls it whenever the view changes
 //   stories.tap(e)   any tap or pinch (main.js, before voice.skip())      stories.update(dt)   before tock.update()      stories.draw()   screen.js: the whole picture, while a story is told on a screen
 import * as THREE from 'three';
-import { TALES, HIM } from './tales.js';
+import { TALES as ONE, HIM } from './tales.js';
+import { BOOK2 } from './tales2.js';
+import { near } from './board.js';
+import { Chess } from './lib/chess.js';
 
 const V = (a) => new THREE.Vector3(...a), UP = V([0, 1, 0]), ease = (k) => { k = Math.min(1, Math.max(0, k)); return k * k * (3 - 2 * k); };
-const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'], ALL = TALES.length, LAST = ALL - 1, DIM = 0.5, WARM = 0.4, EVERY = 2; // EVERY: games or trainings between two stories. On a test link the next one is always ready, the last one too
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven'], TALES = [...ONE, ...BOOK2], ALL = TALES.length, HALF = ONE.length, LAST = HALF - 1, BOOKS = ["Old Tock's Stories", 'The Three Spare Gears'], DIM = 0.5, WARM = 0.4, EVERY = 2; // EVERY: games or trainings between two stories. On a test link the next one is always ready, the last one too
 
-export function createStories({ scene, camera, renderer, board, tock, ui, voice, sfx, hall, party, shake, save, inVR, home, enter, menu, start, match, stage, page, plate }) {
-  let S = { told: 0, since: 0, ...save.json('stories', {}) }, on = false, tale = null, lines = [], n = 0, asking = false, over = null, there = false, dim = 0, nudge = 0, bird = -1, hushed = false, age = 0;
-  const champion = () => match().wins('zenith').won > 0 || !save.writing, next = () => (S.told < LAST || (S.told === LAST && champion()) ? S.told : -1);
-  const test = !save.writing, need = () => (test ? 0 : S.told ? EVERY : 1), left = () => need() - S.since, fresh = () => (left() > 0 ? -1 : next()), keep = (o) => { S = { ...S, ...o }; save.set('stories', S); };
+export function createStories({ scene, camera, renderer, board, tock, ui, voice, sfx, hall, party, shake, save, inVR, home, enter, menu, start, match, stage, page, plate, goals, postcard }) {
+  let S = { told: 0, since: 0, ...save.json('stories', {}) }, on = false, tale = null, lines = [], n = 0, asking = false, over = null, there = false, dim = 0, nudge = 0, bird = -1, hushed = false, age = 0, book = 0, table = null; // book: the page that is open, 0 or 1. table: what stood on the board before a story put its own pieces there
+  const champion = () => match().wins('zenith').won > 0 || !save.writing, next = () => (S.told < LAST || (S.told === LAST && champion()) || (S.told >= HALF && S.told < ALL && (test || goals().done(S.told - HALF))) ? S.told : -1);
+  const test = !save.writing, need = () => (test || S.told >= HALF ? 0 : S.told ? EVERY : 1), left = () => need() - S.since, fresh = () => (left() > 0 ? -1 : next()), keep = (o) => { S = { ...S, ...o }; save.set('stories', S); settle(); };
+  function settle() { tock.spare = [2, 4, 7].filter(n => S.told >= HALF + n).length; postcard.stand(S.told >= ALL); if (S.told >= HALF) goals().begin(); } // what Book Two leaves in the hall: the spare gears in his chest, and the postcard
 
   // ---- on a screen: the page over the hall. His bubble is the card's own, borrowed, so his words and voice work as they always do
   const body = document.body.classList, still = matchMedia('(prefers-reduced-motion: reduce)'), say = document.getElementById('say'), seat = say.parentElement;
@@ -34,10 +40,15 @@ export function createStories({ scene, camera, renderer, board, tock, ui, voice,
     camera.aspect = a; camera.fov = 2 * Math.atan(Math.tan(lens * Math.PI / 360) * Math.min(1.7, Math.max(1, 1.25 / a))) * 180 / Math.PI; camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * low, innerWidth, innerHeight); camera.updateProjectionMatrix(); // an upright page sees a taller piece of the hall
   }
 
+  // ---- the pieces and the postcard a story needs
+  const letter = ({ type, color }) => (color === 'w' ? type.toUpperCase() : type);
+  function setting(t) { if (t.board) board.set(t.board === 'start' ? start() : Object.fromEntries(new Chess(t.board).board().flat().filter(Boolean).map(q => [q.square, letter(q)]))); postcard.hold(!!t.card); }
+
   // ---- telling one. done(told) runs when it's over: told = he got to the end
   function tell(i, done) {
     party.stop(); shake.stop(); tale = TALES[i]; lines = tale.say.map((s, j) => (tale.earned && j === tale.say.length - 1 && champion() ? tale.earned : s)); over = done; n = -1; age = 0; asking = there = false; lens = Math.min(75, Math.max(20, camera.fov)); low = 0; const p = camera.position.clone(), q = camera.quaternion.clone();
-    stage(true); on = true; nudge = 0; hall.sound.duck(0.45, 1.2); tock.react('nod'); ui.hide();
+    if (tale.board) { table = { near, had: Object.fromEntries(Object.entries(board.things).map(([s, o]) => [s, letter(o.userData)])) }; board.sit('w'); }
+    setting(tale); stage(true); on = true; nudge = 0; hall.sound.duck(0.45, 1.2); tock.react('nod'); ui.hide();
     if (!inVR()) { document.getElementById('card').classList.remove('long'); document.activeElement?.blur?.(); body.add('telling'); talk.prepend(say); ask.replaceChildren(); $('.name').textContent = tale.title; home(); camera.position.copy(p); camera.quaternion.copy(q); drift(HIM, 0.02); look(0); }
     step();
   }
@@ -51,37 +62,50 @@ export function createStories({ scene, camera, renderer, board, tock, ui, voice,
   }
   function question() { // who are you? The answer isn't kept, so it can be asked again
     const buttons = tale.ask.map(([label, rest], i) => ({ label, icon: i ? 'chat' : 'check', kind: i ? 'blue' : 'gold', on: () => { asking = false; ask.replaceChildren(); if (inVR()) ui.show(null); tock.react(i ? 'nod' : 'cheer'); lines = [...lines, ...rest]; step(); } }));
-    if (inVR()) return ui.show({ kicker: 'THE LAST PAGE', title: 'Is That You?', buttons }); ask.replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.className = b.kind; e.textContent = b.label; e.onclick = () => { sfx.click(); b.on(); }; return e; }));
+    if (inVR()) return ui.show({ kicker: tale.q?.[0] || 'THE LAST PAGE', title: tale.q?.[1] || 'Is That You?', buttons }); ask.replaceChildren(...buttons.map(b => { const e = document.createElement('button'); e.className = b.kind; e.textContent = b.label; e.onclick = () => { sfx.click(); b.on(); }; return e; }));
   }
   function put() { // everything on the page back where it was
-    on = asking = there = hushed = false; tock.tense = 0; el.classList.remove('there'); plate.hide(); hall.sound.duck(1, 1); if (bird >= 0) { bird = -1; hall.pop(0); } if (body.contains('telling')) { body.remove('telling'); seat.append(say); }
+    on = asking = there = hushed = false; tock.tense = 0; postcard.hold(false); el.classList.remove('there'); plate.hide(); hall.sound.duck(1, 1); if (bird >= 0) { bird = -1; hall.pop(0); } if (body.contains('telling')) { body.remove('telling'); seat.append(say); }
   }
-  function end(told) { if (!on) return; const done = over; over = null; put(); stage(false); if (!inVR()) home(); tock.react('nod'); done?.(told); }
-  function stop() { nudge = 0; page.hide(); if (on) { over = null; put(); } if (dim) { dim = 0; hall.stage(0, 0, 0); } }
+  function end(told) { if (!on) return; const done = over; over = null; put(); if (table) { board.sit(table.near); board.set(table.had); table = null; } stage(false); if (!inVR()) home(); tock.react('nod'); done?.(told); }
+  function stop() { nudge = 0; page.hide(); if (on) { over = null; put(); table = null; } if (dim) { dim = 0; hall.stage(0, 0, 0); } }
   const onward = () => { if (on && !asking && age > 0.4 && !voice.talking) n < lines.length - 1 ? step() : end(true); }; // while he's talking, a tap only shows the rest of the line (voice.js)
   plate.onPress = (i) => { if (!i) { onward(); voice.skip(); } else end(false); };
   addEventListener('keydown', (e) => { if (!on || inVR() || e.metaKey || e.ctrlKey || e.altKey) return; const press = e.target.closest?.('#story button'); if (e.key === 'Escape') end(false); else if ((e.key === ' ' || e.key === 'Enter') && !press) { e.preventDefault(); onward(); voice.skip(); } else return; e.stopPropagation(); }, true);
 
   // ---- the button after a game or a training
   function offer(buttons) { // call it once for each game or training that is finished: it counts them, too
-    keep({ since: Math.min(need(), S.since + 1) }); const i = fresh(); if (i < 0) return buttons; nudge = 3.2;
-    return [{ label: 'Hear A Story', icon: 'fire', kind: 'gold', story: true, on: () => { const m = ui.model, first = !S.told; tell(i, (told) => { if (!told) { ui.show(m); ui.say('Another time, then. It will keep.'); return; } ui.show({ ...m, buttons }); ui.say(i === LAST ? 'That was the last page. The next story is yours.' : first ? 'That one is yours now. Look for *Stories* on the menu.' : i === LAST - 1 && !champion() ? 'Level 6. Then the last page.' : 'Play me again, and I may think of another.'); }); } }, ...buttons.map(b => ({ ...b, kind: b.kind === 'gold' ? 'blue' : b.kind }))];
+    keep({ since: Math.min(need(), S.since + 1) }); return hear(buttons);
+  }
+  const also = (buttons) => (S.told < HALF ? buttons : hear(buttons));
+  function hear(buttons) {
+    const i = fresh(); if (i < 0) return buttons; nudge = 3.2;
+    return [{ label: 'Hear A Story', icon: 'fire', kind: 'gold', story: true, on: () => { const m = ui.model, first = !S.told; tell(i, (told) => { if (!told) { ui.show(m); ui.say('Another time, then. It will keep.'); return; } ui.show({ ...m, buttons }); ui.say(i === ALL - 1 ? 'Both books, to the very last page. Shall we play?' : i > LAST ? (fresh() < 0 ? 'The next one is waiting for something. Look at *Stories*.' : 'And I have one more, if you like.') : i === LAST ? 'That was the last page. The next story is yours.' : first ? 'That one is yours now. Look for *Stories* on the menu.' : i === LAST - 1 && !champion() ? 'Level 6. Then the last page.' : 'Play me again, and I may think of another.'); }); } }, ...buttons.map(b => ({ ...b, kind: b.kind === 'gold' ? 'blue' : b.kind }))];
   }
 
-  // ---- the page with twelve pictures
-  function open(words = 'Which one shall I tell again?') {
-    enter('stories'); board.set(start()); board.root.visible = false; page.show(S.told, inVR()); const more = ALL - S.told, ready = fresh() >= 0;
-    ui.show({ kicker: 'STORIES', title: more ? `${NUM[S.told]} Told` : 'All Twelve Told', icon: 'fire', body: [...(more ? [`*${more}* more to come.`] : []), `${inVR() ? 'Touch' : 'Tap'} a picture to hear it again.`, ...(!more ? [] : S.told === LAST && !champion() ? ['Beat *Level 6* to hear the last page.'] : [ready ? 'The next one is ready!' : `*${left()}* more ${left() === 1 ? 'game or training' : 'games or trainings'} until the next one.`])], buttons: [...(ready ? [{ label: 'Hear A Story', icon: 'fire', kind: 'gold', on: () => again(S.told) }] : []), { label: 'Menu', kind: ready ? 'blue' : 'gold', on: () => menu() }] });
+  // ---- the page with twelve pictures, one for each book
+  function open(words = 'Which one shall I tell again?', b = S.told >= HALF ? 1 : 0) {
+    enter('stories'); board.set(start()); board.root.visible = false; book = b; const got = Math.min(HALF, Math.max(0, S.told - b * HALF)), more = HALF - got, ready = more > 0 && fresh() >= 0, touch = inVR() ? 'Touch' : 'Tap';
+    page.show(got, inVR(), b, BOOKS[b], b ? BOOK2.map((_, i) => goals().at(i)) : null); const g = b && more ? goals().at(got) : null;
+    const body = !more ? [`${touch} a picture to hear it again.`] : b ? (ready ? ['The next one is ready!'] : [`Next: ${g.text}.${g.need > 1 ? ` *${g.have}* of ${g.need}.` : ''}`, `${touch} any story to see its goal.`])
+      : [`*${more}* more to come.`, `${touch} a picture to hear it again.`, S.told === LAST && !champion() ? 'Beat *Level 6* to hear the last page.' : ready ? 'The next one is ready!' : `*${left()}* more ${left() === 1 ? 'game or training' : 'games or trainings'} until the next one.`];
+    const first = ready ? { label: 'Hear A Story', icon: 'fire', kind: 'gold', on: () => again(S.told) } : g ? { label: g.label, icon: g.icon, kind: 'gold', on: g.go } : null;
+    ui.show({ kicker: b ? 'BOOK TWO' : 'STORIES', title: more ? `${NUM[got]} Told` : 'All Twelve Told', icon: 'fire', body, buttons: [...(first ? [first] : []), ...(S.told >= HALF ? [{ label: b ? 'The First Book' : 'The Second Book', icon: 'book', on: () => open(undefined, 1 - b) }] : []), { label: 'Menu', kind: first ? 'blue' : 'gold', on: () => menu() }] });
     ui.say(words);
   }
-  const again = (i) => { page.hide(); board.root.visible = true; tell(i, () => open('Shall I tell another?')); };
-  page.onPress = (i) => { if (i < S.told || i === fresh()) again(i); else ui.say(i === S.told ? 'That one comes next. Patience.' : 'One at a time. I have to remember them first.'); };
+  function wants(i) { // what a story in Book Two is waiting for
+    const g = goals().at(i), go = !g.done && !g.wait && g.go;
+    ui.show({ kicker: `BOOK TWO: STORY ${i + 1}`, title: g.done ? 'Goal Done!' : 'To Hear This One', icon: g.done ? 'check' : 'lock', body: [`${g.text}.`, ...(g.done ? ['It opens when the ones before it are told.'] : g.wait ? ['Hear the stories before it first.'] : [g.need > 1 ? `*${g.have}* of ${g.need} so far.` : '', g.more].filter(Boolean))], buttons: [...(go ? [{ label: g.label, icon: g.icon, kind: 'gold', on: go }] : []), { label: 'Back', icon: 'back', on: () => open('', 1) }, { label: 'Menu', on: () => menu() }] });
+    ui.say(g.done ? 'You have earned that one. In good time.' : g.wait ? 'One at a time. I have to remember them first.' : 'I would tell you, but I need a little help first.');
+  }
+  const again = (i) => { page.hide(); board.root.visible = true; tell(i, () => open('Shall I tell another?', i >= HALF || (i === LAST && S.told === HALF) ? 1 : 0)); };
+  page.onPress = (k) => { const i = k + book * HALF; if (i < S.told || i === fresh()) again(i); else if (book) wants(k); else ui.say(i === S.told ? 'That one comes next. Patience.' : 'One at a time. I have to remember them first.'); };
   const FACES = (() => { const w = 0.35, x = [-w, w]; return [...x.flatMap(a => [[a, 0.79, 0.12], [a, 1.29, -0.16]]), [-0.2, 1.5, -0.7], [0.2, 1.5, -0.7]]; })(); // what screen.js has to fit on the page: the board of pictures, and his face over it
 
   return {
-    offer, open, again, tell, stop, page, get on() { return on; }, get S() { return S; }, get line() { return n; }, get there() { return there; }, get asking() { return asking; }, end,
-    button: () => (S.told ? [{ label: 'Stories', icon: 'fire', on: () => open() }] : []),
-    pretend(told) { S = { told: Math.min(ALL, Math.max(0, told)), since: 0 }; }, undo() { if (S.since) keep({ since: S.since - 1 }); }, // pretend: ?story and ?stories. undo: a lost game was taken back
+    offer, also, settle, setting, open, again, tell, stop, page, get on() { return on; }, get S() { return S; }, get line() { return n; }, get there() { return there; }, get asking() { return asking; }, end,
+    button: () => (S.told ? [{ label: S.told >= HALF && fresh() >= 0 ? 'New Story' : 'Stories', icon: 'fire', on: () => open() }] : []),
+    pretend(told) { S = { told: Math.min(ALL, Math.max(0, told)), since: 0 }; settle(); }, undo() { if (S.since) keep({ since: S.since - 1 }); }, // pretend: ?story and ?stories. undo: a lost game was taken back
     get framed() { return page.on ? { SEAT: [[0, 1.62, 0.74], [0, 1.06, -0.2]], FACES } : null; },
     tap(e) { if (e?.target?.closest?.('#story button')) return; onward(); }, // e: a tap on the page. In the headset, a pinch
     gaze: () => (on && !inVR() ? (there ? face.position : camera.position) : null),

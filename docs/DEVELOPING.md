@@ -28,7 +28,7 @@ None of these save.
 - [`?daily=5`](https://hyphen8d.github.io/chess/?daily=5) opens the Daily Puzzle as if it were day 5 of a streak
 - [`?run=1`](https://hyphen8d.github.io/chess/?run=1) opens Beat The Clock
 - [`?train=1`](https://hyphen8d.github.io/chess/?train=1) opens a training
-- [`?story=2`](https://hyphen8d.github.io/chess/?story=2) one of his stories (1 to 12), [`?stories=5`](https://hyphen8d.github.io/chess/?stories=5) the stories page with that many told. On any test link the next story is always ready, so [`?win=1`](https://hyphen8d.github.io/chess/?win=1) shows **Hear A Story** after a game
+- [`?story=2`](https://hyphen8d.github.io/chess/?story=2) one of his stories (1 to 24, and 13 is the first of Book Two), [`?stories=5`](https://hyphen8d.github.io/chess/?stories=5) the stories page with that many told. On any test link the next story is always ready, so [`?win=1`](https://hyphen8d.github.io/chess/?win=1) shows **Hear A Story** after a game. [`?riddle=1`](https://hyphen8d.github.io/chess/?riddle=1) the riddle of the three gears, [`?mabel=1`](https://hyphen8d.github.io/chess/?mabel=1) Mabel's game
 - [`?skills=1`](https://hyphen8d.github.io/chess/?skills=1) opens the skill machine (`?skills=fork` one gear: free, escape, save, fork, mate, pin, trick)
 - [`?time=night`](https://hyphen8d.github.io/chess/?time=night) sets the time of day in the hall (day, night, auto; add `&hour=21` to auto to pretend it's 9 PM); add `&sky=1` for a shooting star every few seconds at night
 - [`?set=marble`](https://hyphen8d.github.io/chess/?set=marble) shows a chess set (wood, marble, robot, holo)
@@ -128,6 +128,10 @@ tock.js           Old Tock: model, clock and gears, moods, reactions, carry(), w
 reactions.js      when Old Tock reacts: watching your hand, tension() for leaning in, drumming while he thinks, his lost queen. How it looks is in tock.js
 stories.js        Old Tock's stories: when one is offered (EVERY), telling it on a screen and in the headset, and the stories page
 tales.js          the words of all twelve, and where each one looks
+tales2.js         Book Two: the words of twelve more stories, and the position in Mabel's game
+booktwo.js        Book Two's goals (NEED has the numbers) and what counts toward them, the riddle and Mabel's game
+postcard.js       Mabel's postcard: in his hands, and then in the hall
+stories2.jpg      Book Two's pictures: node tools/storyshots.cjs 2
 storyboard.js     the page of twelve pictures, and the plate under his bubble in the headset
 stories.jpg       those pictures. tools/storyshots.cjs makes it again from the hall
 poke.js           poking him between games: where each part is, what it does, its sound and his words (LINES). The swat and the wave are poses in tock.js

@@ -6,7 +6,7 @@
 //   lens    how wide that view is, in degrees      while: [first, last] the lines it is about, counted from 0. The others are between you and him
 //   side    the hand he points with: 1 on your left, -1 on your right      pic: another view for its picture
 //   pop: the line on which the cuckoo comes out      hush: the lines on which every clock in the hall falls silent
-const at = (deg, r, y) => { const a = deg * Math.PI / 180; return [Math.sin(a) * r, y, -Math.cos(a) * r]; }; // like the hall: 0 is behind Old Tock, 90 on your right
+export const at = (deg, r, y) => { const a = deg * Math.PI / 180; return [Math.sin(a) * r, y, -Math.cos(a) * r]; }; // like the hall: 0 is behind Old Tock, 90 on your right
 export const HIM = { there: [[0, 1.42, 0.86], [0, 1.08, -0.7]], lens: 46 }; // across the table, close enough to hear a secret
 
 export const TALES = [
