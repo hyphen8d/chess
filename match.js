@@ -10,6 +10,8 @@ import { pickMove } from './brain.js';
 import { createReview, tell } from './review.js';
 import { praise } from './celebrate.js';
 import { plan } from './voice.js';
+import { createBoast } from './boast.js';
+import { winning, day } from './trophies.js';
 
 const pick = (a) => a[Math.floor(Math.random() * a.length)], TOCK = LEVELS.tock.name;
 // if the engine can't run on this device: take the best piece on offer, or play anything legal
@@ -19,7 +21,7 @@ export function simpleMove(game, rnd = Math.random) { const ms = game.moves({ ve
 export const drawWhy = (game) => (game.isStalemate() ? 'Stalemate: no legal move, but no check.' : game.isThreefoldRepetition() ? 'The same position came up three times.' : game.isInsufficientMaterial() ? 'Nobody can win from here.' : 'Fifty moves each, with no capture and no pawn move.');
 
 export function createMatch({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, reactions, inVR, practise, party, shake, trophies, book, train, stories, memory }) {
-  let id = 'tock', robot = LEVELS.tock, me = 'w'; const seen = new Map(); // seen: what the engine said about each position of this game, for the review
+  const boast = createBoast({ ui, tock, trophies, inVR }); let id = 'tock', robot = LEVELS.tock, me = 'w'; const seen = new Map(); // seen: what the engine said about each position of this game, for the review
   let game = null, turn = 0, note = null, rules = null, before = null, find = null, again = null; // find: the last of your moves the coach liked. again: ?win= only, false = play the first win's celebration, true = a later one's. turn: goes up whenever something changes, so a late answer can tell it is late
   const wins = (who = id) => ({ won: 0, lost: 0, drawn: 0, ...save.json('wins', {})[who] }), open_ = (i) => i <= 0 || !save.writing || wins(LADDER[i - 1]).won > 0; // beat one level to open the next (test links: all of them)
   const coaching = () => save.json('coach', true) !== false, DEPTH = 9; // how far the coach looks
@@ -96,7 +98,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     const why = drawWhy(game);
     const good = mate && !won ? praise(game, me, find) : ''; if (!won) { if (mate) party.lost(old || `${say.wins} ${good}`); else { tock.react('nod'); ui.say(say.draw); } }
     const card = () => { shake.offer(kind); ui.show({ kicker: VS(), title: won ? 'You Won!' : mate ? `${robot.name} Wins` : 'Draw', tone: won ? 'win' : mate ? 'him' : null, body: [mate ? `Checkmate in *${Math.ceil(moves.length / 2)}* moves.` : why, ...(good ? [`What you did well: ${good[0].toLowerCase()}${good.slice(1)}`] : []), first && next ? `*${LEVELS[next].label}* is open. He plays smarter there.` : first ? 'You have beaten every level!' : `Won ${w.won}, lost ${w.lost}, drawn ${w.drawn}.`],
-      buttons: (trained ? (b) => b : stories().offer)([...(trained ? [trained] : []), { label: 'Review Game', kind: trained ? 'blue' : 'gold', icon: 'chat', on: () => review.open(rec, seen) }, ...(won && next ? [{ label: `Next: ${LEVELS[next].label}`, kind: first && !trained ? 'gold' : 'blue', on: () => open(true, next) }] : []), { label: 'Play Again', kind: trained || (won && first && next) ? 'blue' : 'gold', on: () => open(true, id) }, { label: `Play As ${COLOUR[other()]}`, icon: 'king', on: () => { like(other()); open(true, id); } },
+      buttons: (trained ? (b) => b : stories().offer)([...(trained ? [trained] : []), { label: 'Review Game', kind: trained ? 'blue' : 'gold', icon: 'chat', on: () => review.open(rec, seen) }, ...(won && next ? [{ label: `Next: ${LEVELS[next].label}`, kind: first && !trained ? 'gold' : 'blue', on: () => open(true, next) }] : []), { label: 'Play Again', kind: trained || (won && first && next) ? 'blue' : 'gold', on: () => open(true, id) }, { label: `Play As ${COLOUR[other()]}`, icon: 'king', on: () => { like(other()); open(true, id); } }, ...(won ? boast.button(id, { move: winning(last), day: day() }) : []),
         ...(won ? [] : [{ label: 'Take Back', on: () => { count(kind, -1); save.set('review', null); book.undo(); if (!trained) stories().undo(); back(); } }]), { label: 'Menu', on: () => menu() }]) }); };
     if (!won) return card(); // a win is celebrated first, then the card comes
     party.win({ id, first, king: kingOf(game.turn()), line: old || pick(say.beaten), done: card }); ui.show({ kicker: VS(), title: 'Checkmate!', tone: 'win', body: [inVR() ? 'Pinch to skip.' : 'Tap to skip.'], buttons: [] });
@@ -115,7 +117,7 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     enter('trophies'); board.clear(); ui.show({ kicker: 'YOUR TROPHIES', title: 'Over The Fireplace', body: ['Pick one to see it up close.'], tiles: LADDER.map((r, i) => { const got = trophies.has(r); return { label: LEVELS[r].label, sub: got ? trophies.note(r)?.move || 'Won' : `Beat ${LEVELS[r].label}`, icon: got ? trophies.icon(r) : 'lock', kind: 'gold', on: got ? () => cup(r) : null }; }), buttons: [{ label: 'All Levels', icon: 'list', on: () => ladder() }, { label: 'Menu', on: () => menu() }] });
     ui.say('They stand on the shelf over the fireplace, to your left.'); tock.react('point');
   }
-  function cup(r) { enter('trophies'); board.clear(); trophies.show(r); sfx.coin(3); ui.show({ kicker: 'YOUR TROPHIES', title: `${LEVELS[r].label} Trophy`, body: trophies.words(r).length ? trophies.words(r) : ['Won before I kept a chisel. Beat this level again and I will engrave it.'], buttons: [{ label: 'All Trophies', icon: 'cup', kind: 'gold', on: () => cups() }, { label: 'Menu', on: () => menu() }] }); ui.say('Polished it myself.'); tock.react('nod'); }
+  function cup(r) { enter('trophies'); board.clear(); trophies.show(r); sfx.coin(3); ui.show({ kicker: 'YOUR TROPHIES', title: `${LEVELS[r].label} Trophy`, body: trophies.words(r).length ? trophies.words(r) : ['Won before I kept a chisel. Beat this level again and I will engrave it.'], buttons: [{ label: 'All Trophies', icon: 'cup', kind: 'gold', on: () => cups() }, ...boast.button(r), { label: 'Menu', on: () => menu() }] }); ui.say('Polished it myself.'); tock.react('nod'); }
   function swap(r, going) { // never throw a game away on one press
     ui.show({ kicker: 'PLAY A GAME', title: 'Leave Your Game?', body: [`Your ${LEVELS[going].label} game will be gone.`], buttons: [{ label: `Continue ${LEVELS[going].label}`, kind: 'gold', on: () => open(false, going) }, { label: r === going ? 'Start Over' : `Play ${LEVELS[r].label}`, on: () => open(true, r) }, { label: 'Back', on: () => ladder() }] });
   }
@@ -133,5 +135,5 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     if (me === 'w') { go(); soon(Math.max(0.6, plan(hi).words.at(-2) - 0.15), () => tock.react('luck')); } else { card(); control.use(null); soon(1.3, go); }
   }
   const review = createReview({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, practise, again: (r) => { const going = savedRobot(); going ? swap(r, going) : open(true, r); } }); // an unfinished game is never thrown away without asking
-  const api = { last: null, open, pick: () => ladder(), renew, review, saved, savedRobot, wins, cups, cup, almost(who, later) { open(true, who, 'w', ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']); again = later; ui.say('One move from beating me. Queen takes f7!'); }, next: () => LEVELS[LADDER.find(r => !wins(r).won)] || null, unlocked: () => LADDER.filter((_, i) => open_(i)), stop() { turn++; game = null; reactions.thinking(false); reactions.read(); review.stop(); }, get game() { return game; }, get robot() { return robot; }, get id() { return id; }, get side() { return me; } }; return api;
+  const api = { boast, last: null, open, pick: () => ladder(), renew, review, saved, savedRobot, wins, cups, cup, almost(who, later) { open(true, who, 'w', ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']); again = later; ui.say('One move from beating me. Queen takes f7!'); }, next: () => LEVELS[LADDER.find(r => !wins(r).won)] || null, unlocked: () => LADDER.filter((_, i) => open_(i)), stop() { turn++; game = null; reactions.thinking(false); reactions.read(); review.stop(); }, get game() { return game; }, get robot() { return robot; }, get id() { return id; }, get side() { return me; } }; return api;
 }

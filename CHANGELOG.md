@@ -19,6 +19,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **A new start screen.** The card is gone: the name of the game sits right on the hall, with Old Tock close by at his table and one button, **Take Your Seat**. If a game is waiting, the button says **Back To Your Game** and takes you straight there. It also shows how many levels you've beaten and your daily streak. The email address, GitHub and the credits moved to **About**.
 - **A menu with colors.** Play is felt green, Challenges is curtain red, the Daily Puzzle is night purple and Lessons is blue. The Daily Puzzle has a big button now, with a row of dots for your streak, and each button says what's next for you. Gold is only for what Old Tock suggests.
 - **The six levels** show the trophy each one gives, and how often you've won.
+- **"I Beat Old Tock!"** Win a game and press Save A Picture to keep a picture of it, or send it to someone. It shows the level, your winning move and the day, and no name. Your trophies have the button too.
 - **Old Tock's face on the browser tab,** instead of a white knight.
 - **His key turns** while the game loads and while he thinks about his move.
 

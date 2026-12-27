@@ -25,11 +25,26 @@ Free, with nothing to install and no account to make.
 
 He is there to teach. He explains each piece from the start, shows you how a game is won, warns you before a big mistake and says why, sets puzzles that fit how you're doing, and plays you at six levels, from easy going to champion. When you beat him, he takes it well.
 
-He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his mustache, honk his nose, or tap the clock in his chest and he'll tell you the time.
+He has good manners, too. He bows his head and says "Good luck!" as a game begins, and holds out his hand to shake when it's over, win, lose or draw. Between games, go ahead and poke him: tug his mustache, honk his nose, or tap the clock in his chest and he'll tell you the time. Catch him in the right mood and you may get a joke.
 
 The game was made with 💛 for Colson (and others) from his Dad. It suits anyone who is new to chess, coming back to it, or happy to be coached by a robot.
 
 ## What you can do
+
+<table>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/images/start.jpg" alt="The start screen: the Chess With Old Tock logo and one gold button, Take Your Seat, with Old Tock waiting at his table by night.">
+<br><b>One button to begin</b><br>
+Old Tock is already at the table. Left a game unfinished? The button takes you straight back to it.
+</td>
+<td width="50%" valign="top">
+<img src="docs/images/menu.jpg" alt="The menu: a gold Train button on top, then Play in green, Challenges in red, Daily Puzzle in purple and Lessons in blue.">
+<br><b>A menu that knows what's next</b><br>
+Your next level, your next rank, today's puzzle. Gold is what Old Tock would pick.
+</td>
+</tr>
+</table>
 
 ### Play a full game
 
@@ -105,6 +120,12 @@ One for each level, over the fireplace, with your winning move engraved on it.
 </td>
 </tr>
 </table>
+
+Proud of it? Press **Save A Picture** after a win, and keep it or send it to someone. There's no name on it.
+
+<div align="center">
+<img src="docs/images/win-picture.jpg" alt="The picture you can save: Old Tock with both arms in the air, and a brass plate that says I Beat Old Tock! Level 6: Champion." width="70%">
+</div>
 
 ### Hear his stories
 
