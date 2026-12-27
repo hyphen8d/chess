@@ -1,5 +1,5 @@
 // Chess With Old Tock: speaks up when progress can't be saved. save.js notices, this says so:
-//   'blocked'  the browser gives the game no storage, or there is no room: a note on the start card, and a word from him if it happens while you play
+//   'blocked'  the browser gives the game no storage, or there is no room: a note on the start screen, and a word from him if it happens while you play
 //   'stale'    the game was played in another window or tab since this one opened. What this page remembers is older, so it stops saving and loads again
 export function createGuard({ save, ui, play, note, mode }) {
   let told = false, busy = false; const load = () => location.reload();

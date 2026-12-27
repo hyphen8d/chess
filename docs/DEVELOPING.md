@@ -9,7 +9,7 @@ How the code is put together, how to run and check it, and the links for testing
 - **No build step.** Plain static HTML and JavaScript modules. Edit a file and reload.
 - **Three.js is vendored** in `lib/three/` (r187), so nothing loads from a CDN.
 - **Hosting:** GitHub Pages at https://hyphen8d.github.io/chess/. Merging to `main` runs the Deploy to Pages action ([`.github/workflows/deploy.yml`](../.github/workflows/deploy.yml)), which publishes the site.
-- **Version:** lives in one place, [`version.js`](../version.js), and shows in the corner of the start card.
+- **Version:** lives in one place, [`version.js`](../version.js), and shows in the corner of the start screen.
 - **Cache busting is automatic.** Never write `?v=` numbers by hand. On deploy, [`tools/stamp.cjs`](../tools/stamp.cjs) adds `?v=<commit>` to every script link and picture `src`, so browsers always load fresh, matching files.
 - **Checks:** every pull request runs [`tools/smoke.cjs`](../tools/smoke.cjs) headless. It plays through the whole game, fails on errors, duplicate modules or lost saves, and keeps triangles and draw calls under a budget. Run it yourself with `node tools/smoke.cjs` (about 5 minutes). On GitHub it is shared out over four machines (`PARTS` in that file).
 - **Saved progress** goes through [`save.js`](../save.js) only. It has a schema number and makes a backup before migrating.
@@ -59,7 +59,9 @@ Then open http://localhost:8000/. The screen and touch versions work locally. VR
 ## Layout
 
 ```
-index.html        start card, screen card and speech bubble styles, and the start card's words when the game can't load (window.loading)
+index.html        the start screen and About, the styles for them, the screen card and the speech bubble, and what the start screen says while the game loads or when it can't (window.loading)
+front.js          the start screen's words: Take Your Seat, Back To Your Game, and how far you are
+assets/tab-icon.svg  Old Tock's face for the browser tab: only his eyes, mustache and key (tab-icon.png is the same, for browsers that want one)
 logo.svg          the start screen's logo: Old Tock's head over the game's name, the letters drawn as shapes
 main.js           start, seat and recentre in VR, screen framing, loop, window.__chess
 play.js           the menu, lesson steps, Free Board, promotion card, engine speed test
@@ -107,7 +109,7 @@ ui.js             the card (buttons, picture tiles, settings rows) and Old Tock'
 brass.js          the panel's look, Brass Workshop: plates, number wheels, tips and buttons, on a screen and in the headset (its colors and sizes are in index.html)
 tock-face.jpg     Old Tock's face beside his speech bubble
 icons.js          every icon and the six rank badges, as paths drawn on canvas or as SVG
-flyby.js          the way in on a screen: the slow drift round the hall behind the start card (TOUR), then the swoop into the seat
+flyby.js          the camera behind the start screen (VIEW, SWAY), then the glide into the seat
 news.js           the What's New card on the start page, and its lines (NEWS): about ten short ones a version
 news-voice.jpg    its picture for Beta 3
 news-story.jpg    its picture for Beta 4
@@ -159,7 +161,7 @@ copy.js           My Progress in Settings: Save A Copy and Load A Copy. The file
 guard.js          says so when progress can't be saved, or when another window has saved since (chess:writer)
 fresh.js          Start Fresh, in My Progress: asks twice, resets all progress on this device and keeps up to three copies (chess:kept, chess:kept2, chess:kept3) for Bring It Back
 daynight.js       is it day or night, by the device's own clock and the time of year
-version.js        the version shown on the start card
+version.js        the version shown on the start screen
 LICENSE           all rights reserved, and the list of parts that keep their own licenses
 assets/           Lilita One, the font of the headings and buttons, with its license; link-preview.jpg, the picture a shared link shows; home-icon.png, the iPad and iPhone Home Screen icon
 lib/              three.js (MIT), chess.js (rules, BSD-2) and Stockfish 19 lite (engine, GPL-3.0), with licences; see lib/README.md

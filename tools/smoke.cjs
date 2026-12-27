@@ -21,7 +21,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'applic
 // Change the number of parts here and in .github/workflows/check.yml together (a mismatch fails).
 const PARTS = [
   ['game'],
-  ['secret', 'scarf', 'tree', 'lights', 'trouble', 'progress guard', 'help', 'jokes'],
+  ['secret', 'scarf', 'tree', 'lights', 'trouble', 'front', 'progress guard', 'help', 'jokes'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
   ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
 ];
@@ -91,7 +91,7 @@ function check(name, t) {
       const t = await open(browser, base, name === 'game' ? '' : name);
       try {
         await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
-        // the way in on a screen: the camera drifts round the hall, stays in the room and under the budget, swoops into the seat, and a tap skips it. Short after the first time that day, never in VR
+        // the way in on a screen: the camera sways near the table, stays in the room and under the budget, swoops into the seat, and a tap skips it. Short after the first time that day, never in VR
         const wy = await t.page.evaluate(() => {
           const C = window.__chess, F = C.fly, c = C.camera, I = C.renderer.info.render, at = () => c.position.toArray().map(x => +x.toFixed(2)).join(), out = { tour: document.body.classList.contains('tour'), tris: 0, calls: 0, far: 0, near: 9 };
           const room = () => { out.far = Math.max(out.far, Math.hypot(c.position.x, c.position.z)); out.near = Math.min(out.near, Math.hypot(c.position.x, c.position.y - 1.3, c.position.z + 0.84)); };
@@ -707,7 +707,7 @@ function check(name, t) {
         best === 'd1d8 false' ? ok('the engine is used again once it can be fetched') : fail(`trouble: engine back ${best}`); const bad = t.errs.filter(e => !/ERR_FAILED|wasm|fetch/i.test(e)); bad.length ? fail(`trouble: ${bad[0]}`) : 0; await t.page.close();
 
         const u = await open(browser, base, '', { block: ['**/board.js', r => r.abort()] }); await u.page.waitForSelector('#oops:not([hidden])', { timeout: 60000 }); const words = await u.page.textContent('#oops'), label = await u.page.textContent('#btnScreen');
-        await u.page.unroute('**/board.js'); await u.page.click('#btnScreen'); await u.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const clear = await u.page.evaluate(() => document.getElementById('oops').hidden && document.getElementById('btnScreen').textContent === 'Play On Screen');
+        await u.page.unroute('**/board.js'); await u.page.click('#btnScreen'); await u.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const clear = await u.page.evaluate(() => document.getElementById('oops').hidden && document.getElementById('btnScreen').textContent === 'Take Your Seat');
         /could not load/.test(words) && label === 'Try Again' && clear ? ok('the start card says when the game could not load, and Try Again works') : fail(`trouble: start card ${JSON.stringify({ words, label, clear })}`); await u.page.close();
 
         const v = await open(browser, base, '?game=1'); await v.page.waitForFunction(() => window.__chess, null, { timeout: 60000 });
@@ -759,6 +759,17 @@ function check(name, t) {
       bad.every(b => b === 'No Progress In There') && good === 'Load This Copy?' && /^old-tock-progress-.*\.png$/.test(named) && same(there, PROGRESS) && there['stomp:best'] === '3' && !there['chess:set'] && JSON.parse(there['chess:kept']).data['chess:learn'] === '{"king":[9]}' ? ok('Save A Copy and Load A Copy carry progress to another device, and turn down other files') : fail(`copy: ${JSON.stringify({ bad, good, named, there })}`);
       check('load a copy', u); await u.page.close();
       check('start fresh', t); await t.page.close();
+    }
+    if (mine('front')) {
+      // the start screen: one button the first time, straight back to a waiting game after that, About opens and shuts, and VR gets its own button
+      console.log('front');
+      const seen = (p) => p.evaluate(() => { const on = (id) => document.getElementById(id).offsetHeight > 0, txt = (id) => document.getElementById(id).textContent; return { back: on('btnBack') && txt('btnBack'), screen: txt('btnScreen'), sofar: on('sofar') && txt('sofar'), vr: on('btnVR'), wind: on('wind'), logo: document.querySelector('.front h1 img').offsetWidth > 100 }; });
+      const a = await open(browser, base, ''); await a.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await a.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); const first = await seen(a.page);
+      await a.page.click('text=About'); const about = await a.page.isVisible('.hello a'); await a.page.click('#about > button'); const shut = !(await a.page.isVisible('.hello a')); check('front', a); await a.page.close();
+      !first.back && first.screen === 'Take Your Seat' && !first.sofar && !first.vr && !first.wind && first.logo && about && shut ? ok('the start screen: one button the first time, and About') : fail(`front: first visit ${JSON.stringify({ first, about, shut })}`);
+      const c = await open(browser, base, '', { seed: { 'chess:schema': '2', 'chess:wins': '{"tock":{"won":2,"lost":1,"drawn":0}}', 'chess:game': '{"robot":"pip","side":"w","moves":["e2e4","e7e5"]}' } }); await c.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await c.page.evaluate(() => { window.__chess.renderer.render = () => {}; }); const later = await seen(c.page);
+      await c.page.click('#btnBack'); await c.page.evaluate(() => window.__chess.fly.stop()); await c.page.waitForFunction(() => window.__chess.control.game, null, { timeout: 25000 }); const there = await c.page.evaluate(() => { const C = window.__chess, out = [C.play.view, C.play.match.game.history().length].join(); C.leave(); return out; }); check('front', c); await c.page.close();
+      later.back === 'Back To Your GameLevel 2. It is your move.' && later.screen === 'Or Go To The Menu' && later.sofar === '1 Of 6 Beaten' && there === 'game,2' ? ok('the start screen: straight back to the game that is waiting') : fail(`front: coming back ${JSON.stringify({ later, there })}`);
     }
     if (mine('progress guard')) {
       console.log('progress guard');

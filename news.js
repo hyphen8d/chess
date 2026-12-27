@@ -1,4 +1,4 @@
-// Chess With Old Tock: the What's New card, opened from the version in the corner of the start card. Not in the headset.
+// Chess With Old Tock: the What's New card, opened from the version in the corner of the start screen. Not in the headset.
 //
 // THIS LIST ANSWERS ONE QUESTION: what can I try now? Keep a version to about ten lines. Matthew found 35 far too many.
 //   ['short-id', 'The thing to try.', 'At most one short sentence, written for an 11-year-old.']
@@ -6,7 +6,7 @@
 // already in the top version, and reword that line. Only something new to do or find gets a line of its own. Polish and
 // fixes share the note at the end. Secrets get a hint, never what they are.
 // The id is how the card knows he has seen a line. Rewording keeps the id. A new line, or one worth a new dot, gets a new id.
-// The top version has building: true while it grows, and the start card keeps showing the last finished one. When Matthew
+// The top version has building: true while it grows, and the start screen keeps showing the last finished one. When Matthew
 // says it's done: take building out, give it a date, and raise VERSION in version.js. The first change after
 // that starts the next version above it, here and in CHANGELOG.md.
 // It can also have better and fixed lists, like Beta 2.
@@ -14,7 +14,7 @@
 export const NEWS = [
   { version: '1.0', building: true,
     new: [
-      ['tree', 'A Christmas tree and lights!', 'They are in the hall through December 26. Press Look Around to find them.'],
+      ['front', 'Back to your game in one tap.', 'If a game is waiting, the big button on the start screen takes you there.'],
       ['help', 'Not sure what a button does?', 'Press Help on the menu.'],
       ['jokes', 'Old Tock knows a few jokes.', 'He only tells them when his nose tickles.'],
     ] },
@@ -84,7 +84,7 @@ const PARTS = [['new', 'New'], ['better', 'Better'], ['fixed', 'Fixed']];
 const linesOf = (v) => PARTS.flatMap(([k]) => v[k] || []);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
 
-// button = the version on the start card, card = the What's New card, start = the page they both stand on
+// button = the version on the start screen, card = the What's New card, start = the page they both stand on
 export function createNews({ save, button, card, start }) {
   const list = card.querySelector('.list'), all = NEWS.flatMap(linesOf).map(l => l[0]);
   const seen = () => { const s = save.json('news', []); return Array.isArray(s) ? s : []; };

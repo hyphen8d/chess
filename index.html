@@ -15,7 +15,7 @@
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="640">
 <meta property="og:image:alt" content="Old Tock, a brass robot with a white mustache, at his chessboard in a clock tower hall">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='8' y='8' width='84' height='84' rx='20' fill='%234f8380' stroke='%23152033' stroke-width='6'/><path d='M34 78h36l-4-12c6-14 2-34-14-42l-4-8-4 9c-10 5-18 15-20 24l6 6 12-5c0 8-8 12-8 28z' fill='%23fbf4e4' stroke='%23152033' stroke-width='4' stroke-linejoin='round'/></svg>">
+<link rel="icon" href="assets/tab-icon.png" type="image/png" sizes="96x96"><link rel="icon" href="assets/tab-icon.svg" type="image/svg+xml" sizes="any">
 <link rel="apple-touch-icon" href="assets/home-icon.png"><meta name="apple-mobile-web-app-title" content="Old Tock">
 <link rel="preload" href="assets/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -30,14 +30,10 @@
   button { --behind: #33507f; } button.gold { --behind: #f2b84b; background: #f2b84b; color: #152033; } button.teal { background: #3fd0c0; color: #152033; }
   .ic { display: inline-block; width: 1.05em; height: 1.05em; } .ic svg, .bd svg, .tick svg { display: block; width: 100%; height: 100%; }
   button:disabled { background: #39435c; color: #8c97b0; cursor: default; }
-  #start { position: fixed; inset: 0; z-index: 5; display: grid; padding: 16px; overflow-y: auto; background: radial-gradient(ellipse at 50% 45%, rgba(18,20,40,.35), rgba(18,20,40,.72)); }
-  .box { position: relative; width: 100%; max-width: 430px; margin: auto; padding: 22px 28px 60px; text-align: center; background: rgba(18,27,46,.94); border: 3px solid #f2b84b; border-radius: 26px; }
-  h1 { margin: 0 0 14px; font: 400 48px/1 "Lilita One", system-ui, sans-serif; color: #f2b84b; } h1 img { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; }
-  .box .from { margin: 0 0 14px; font: 400 clamp(12px, 3.4vw, 15px)/1.3 "Lilita One", system-ui, sans-serif; letter-spacing: .3px; color: #fbf4e4; text-wrap: balance; } .from svg { width: 1.15em; height: 1.15em; margin: 0 1px; vertical-align: -.22em; fill: #f2b84b; }
+  #start { position: fixed; inset: 0; z-index: 5; display: grid; padding: 16px; overflow-y: auto; }
+  .box { position: relative; width: 100%; max-width: 430px; margin: auto; padding: 22px 28px; text-align: center; background: rgba(18,27,46,.94); border: 3px solid #f2b84b; border-radius: 26px; }
   .box p { margin: 0 0 20px; font-size: 18px; line-height: 1.4; color: #d3dcee; text-wrap: pretty; }
   .box button { display: block; width: 100%; margin: 0 0 12px; min-height: 58px; font-size: 25px; }
-  .box #oops { margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fbf4e4; color: #152033; font-size: 17px; font-weight: 700; line-height: 1.35; } #oops[hidden] { display: none; }
-  .box #xrnote { min-height: 18px; margin: -4px 0 12px; font-size: 14px; color: #a9b5cf; }
   /* the panel: docked to the right, or along the bottom when the page is upright (screen.js). It has no background of its own: #face is a window to the robot drawn behind it, and the window's huge shadow paints the rest */
   #card { display: none; position: fixed; z-index: 3; right: 0; top: 0; bottom: 0; width: clamp(280px, 30vw, 370px); overflow: hidden; padding: max(16px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right)) max(18px, env(safe-area-inset-bottom)) 18px; border-left: 3px solid #f2b84b; }
   #card.on { display: flex; flex-direction: column; }
@@ -69,8 +65,6 @@
   #hand { position: fixed; z-index: 1; left: 0; top: 0; overflow: hidden; pointer-events: none; touch-action: none; } .around #hand { display: none; } #hand .zone { position: absolute; left: 0; width: 100%; pointer-events: auto; cursor: pointer; } #hand canvas { position: absolute; left: 0; top: 0; pointer-events: none; } #hand .fly { z-index: 150; width: 240px; height: 340px; transform-origin: 0 0; }
   #hand .one { transform-origin: 50% 100%; transition: transform .17s cubic-bezier(.2,.9,.3,1.15), filter .17s; filter: drop-shadow(-2px 2px 3px rgba(0,0,0,.45)); } #hand .dim { filter: brightness(.6) saturate(.8) drop-shadow(-2px 2px 3px rgba(0,0,0,.45)); } #hand .up { pointer-events: auto; cursor: pointer; filter: drop-shadow(0 10px 16px rgba(0,0,0,.6)); } #hand .up.dim { filter: brightness(.75) drop-shadow(0 10px 16px rgba(0,0,0,.6)); } #hand .drag { transition: none; } @media (prefers-reduced-motion: reduce) { #hand .one { transition: none; } }
   #btnMenu { display: none; position: fixed; z-index: 4; left: max(14px, env(safe-area-inset-left)); top: max(12px, env(safe-area-inset-top)); min-height: 44px; padding: 8px 18px; font-size: 18px; background: rgba(18,27,46,.9); border: 2px solid #f2b84b; }
-  /* the way in (flyby.js): while the hall drifts by, the start card stands to the right, or along the bottom of an upright page. The panel waits until you're nearly in your seat */
-  .tour #start { background: radial-gradient(ellipse at 50% 45%, rgba(18,20,40,0) 45%, rgba(18,20,40,.5)); } .tour .box { margin: auto max(8px, min(4vw, 60px)) auto auto; } @media (max-aspect-ratio: 95/100) { .tour .box { margin: auto auto max(8px, env(safe-area-inset-bottom)); } }
   #card, #btnMenu { transition: opacity .4s; } .flying #card, .flying #btnMenu { opacity: 0; pointer-events: none; transition: none; }
   /* Beat The Clock's time, score and misses (run.js). Upright, it stands where the captured pieces go: a run has none */
   #run { position: relative; flex: none; grid-area: taken; align-self: start; display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font: 400 20px/1 "Lilita One", system-ui, sans-serif; white-space: nowrap; } #run[hidden] { display: none; } #run span { margin-right: auto; }
@@ -93,14 +87,29 @@
   @media (max-width: 760px), (max-height: 500px) { #story .name { left: max(12px, env(safe-area-inset-left)); transform: none; max-width: 52vw; padding: 8px 14px; font-size: 18px; white-space: normal; } #story .out { min-height: 44px; padding: 8px 14px; font-size: 15px; } #story .tell { gap: 14px; bottom: max(16px, env(safe-area-inset-bottom)); } #story .mug { width: 84px; height: 84px; box-shadow: 0 0 0 4px #c8923c, 0 0 0 6px #5e3a14; } #story .talk { padding: 14px 18px 12px; } #story #say { font-size: 18px; } #story .foot { font-size: 14px; } #story .foot i { width: 8px; height: 8px; margin-right: 5px; } }
   #around p { position: absolute; left: 50%; top: max(16px, env(safe-area-inset-top)); transform: translateX(-50%); margin: 0; padding: 10px 20px; border-radius: 99px; background: rgba(18,27,46,.82); font-size: 17px; font-weight: 700; white-space: nowrap; pointer-events: none; transition: opacity .6s; } #around p.done { opacity: 0; }
   @media (max-width: 600px), (max-height: 480px) { #btnAround .t { display: none; } #btnAround { padding: 8px 12px; font-size: 21px; } }
-  .box { display: flex; flex-direction: column; } .novr #btnVR { display: none; } .novr #xrnote { order: 1; margin: 0; } .novr #btnScreen { --behind: #f2b84b; background: #f2b84b; color: #152033; }
-  .box .ver { position: absolute; right: 14px; bottom: 10px; width: auto; min-height: 40px; margin: 0; padding: 0 16px; font: 700 14px/1 system-ui, sans-serif; letter-spacing: 0; background: none; border: 2px solid #44516d; color: #c3cde2; } .ver.fresh::after { content: ""; position: absolute; right: 3px; top: -4px; width: 13px; height: 13px; border-radius: 50%; background: #3fd0c0; border: 2px solid #121b2e; }
-  .box .git { left: 14px; right: auto; border-radius: 999px; display: flex; align-items: center; gap: 7px; text-decoration: none; } .git svg { width: 17px; height: 17px; fill: currentColor; } .git:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } @media (max-width: 360px) { .box .ver { padding: 0 10px; font-size: 13px; } .box .git { left: 10px; } .box #btnNews { right: 10px; } }
-  #savenote { order: 1; margin: 6px 0 4px; padding: 10px 14px; border-radius: 12px; background: #fbf4e4; color: #152033; font: 700 15px/1.35 system-ui, sans-serif; } #savenote[hidden] { display: none; }
-  .box .hello { order: 2; margin-top: 10px; font: 600 15px/1.3 system-ui, sans-serif; color: #ecc98a; } .hello a { display: inline-block; padding: 8px 4px; color: #ffd98a; -webkit-user-select: text; user-select: text; } .hello a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 8px; } @media (max-height: 480px) { .box .hello { margin-top: 0; font-size: 14px; } .hello a { padding: 2px 4px; } }
-  .box .fine { order: 3; font: 600 13px/1.35 system-ui, sans-serif; color: #c3cde2; text-wrap: balance; } .fine a { display: inline-block; padding: 4px; color: #ffd98a; } .fine a:focus-visible { outline: 3px solid #fff; border-radius: 8px; }
-  /* What's New (news.js): it stands exactly where the start card does, which stays there unseen so the hall behind doesn't jump */
-  #start > .box { grid-area: 1 / 1; } #start.reading > .box:not(#news) { visibility: hidden; } #start:not(.reading) #news { display: none; }
+  .box { display: flex; flex-direction: column; }
+  /* the start screen: the logo over the hall, with Old Tock at his table beside it, or under it on an upright page (flyby.js aims the camera). front.js picks the words */
+  .front { position: absolute; inset: 0; min-height: 440px; padding: max(18px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(64px, calc(env(safe-area-inset-bottom) + 54px)) max(5vw, env(safe-area-inset-left)); display: flex; font-family: "Lilita One", system-ui, sans-serif; background: linear-gradient(transparent 78%, rgba(20,12,28,.9)), linear-gradient(90deg, rgba(20,12,28,.9), rgba(20,12,28,.62) 34%, rgba(20,12,28,0) 60%); }
+  .front .col { width: clamp(270px, 34vw, 400px); margin: auto 0; display: flex; flex-direction: column; align-items: center; } .front h1 { width: 100%; margin: 0 0 20px; font: 400 48px/1 "Lilita One", system-ui, sans-serif; color: #f2b84b; } .front h1 img { display: block; width: min(340px, 90%, 48vh); height: auto; margin: 0 auto; }
+  .front .do { width: 100%; max-width: 400px; display: flex; flex-direction: column; align-items: center; } .front .tag { margin: 0 0 20px; font-size: 23px; line-height: 1.2; text-align: center; text-wrap: balance; text-shadow: 0 2px 8px #000; }
+  .front .do button { width: 100%; min-height: 74px; margin: 0; padding: 10px 14px; border-radius: 22px; font-size: 31px; box-shadow: inset 0 3px 0 rgba(255,255,255,.35), inset 0 -5px 0 rgba(0,0,0,.24), 0 8px 22px rgba(0,0,0,.5); } .front .do button + button, .front #xrnote:not(:empty) + button { margin-top: 12px; } .front [hidden] { display: none !important; }
+  .front .do button small { display: block; margin-top: 3px; font: 700 15px/1.2 system-ui, sans-serif; letter-spacing: 0; } .front .gold, .novr .front #btnScreen { --behind: #ffc23d; background: #ffc23d; color: #2b1808; } body:not(.novr) .front #btnScreen { background: #2c4f73; min-height: 56px; font-size: 24px; } .novr #btnVR, body:not(.novr) #btnBack, body:not(.novr) #btnFar { display: none; }
+  .novr .front #btnBack:not([hidden]) ~ #btnScreen { order: 2; width: auto; min-height: 46px; margin-top: 8px; padding: 6px 18px; background: none; box-shadow: none; color: #ffd98a; font-size: 20px; text-shadow: 0 1px 6px #000; }
+  #sofar { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; margin-top: 16px; } #sofar span { display: flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: 12px; background: rgba(23,16,12,.88); box-shadow: var(--sunk); font-size: 17px; line-height: 1; white-space: nowrap; } #sofar .ic { width: 20px; height: 20px; color: #f2b84b; --behind: #17100c; }
+  #oops, #savenote { width: 100%; margin: 0 0 14px; padding: 12px 16px; border-radius: 14px; background: #fbf4e4; color: #152033; font: 700 16px/1.35 system-ui, sans-serif; text-align: center; } #savenote { order: 3; margin: 14px 0 0; font-size: 15px; } #xrnote:not(:empty) { margin-top: 10px; font: 600 14px/1.3 system-ui, sans-serif; color: #ecc98a; text-align: center; }
+  .foot { position: absolute; left: max(20px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: center; gap: 4px 20px; } .from { font-size: 16px; line-height: 1.25; text-wrap: balance; text-shadow: 0 1px 5px #000; } .from svg { width: 1.1em; height: 1.1em; vertical-align: -.2em; fill: #f2b84b; }
+  .foot div:last-child { display: flex; flex: none; } .foot button { position: relative; min-height: 44px; padding: 6px 12px; border-radius: 12px; background: none; font-size: 16px; color: #ffd98a; text-shadow: 0 1px 5px #000; } #btnNews.fresh::after { content: ""; position: absolute; right: 2px; top: 4px; width: 12px; height: 12px; border-radius: 50%; background: #3fd0c0; border: 2px solid #1a1020; }
+  /* Old Tock's key turns while something is being worked out: the game loading, and his own thinking */
+  @keyframes wind { to { transform: rotateY(360deg); } } #wind { display: none; align-items: center; gap: 14px; min-height: 74px; font-size: 25px; text-shadow: 0 2px 8px #000; } #wind svg { width: 52px; height: 52px; fill: #f2b84b; animation: wind 1.8s linear infinite; } .winding #wind { display: flex; } .winding .front .do button { display: none; }
+  #card[data-title$="Is Thinking"] .plate .ic { animation: wind 1.8s linear infinite; } @media (prefers-reduced-motion: reduce) { #wind svg, #card[data-title$="Is Thinking"] .plate .ic { animation: none; } }
+  @media (max-aspect-ratio: 95/100) { /* upright: the logo above him, the buttons below the board */
+    .front { padding: max(26px, env(safe-area-inset-top)) 22px max(92px, calc(env(safe-area-inset-bottom) + 84px)); background: linear-gradient(rgba(20,12,28,.8), rgba(20,12,28,.1) 40%, rgba(20,12,28,0) 56%, rgba(20,12,28,.92) 84%); } .front .col { width: 100%; margin: 0; justify-content: space-between; } .front h1 img { width: min(340px, 60vw, 36vh); } .front .tag { margin-bottom: 14px; }
+  }
+  @media (max-width: 700px) { .foot { flex-direction: column; justify-content: flex-end; text-align: center; } .from { font-size: 14px; } .foot button { font-size: 15px; padding: 6px 10px; } .front .tag { font-size: 20px; } }
+  @media (max-height: 480px) { .front { min-height: 0; padding-top: 10px; padding-bottom: 50px; } .front h1 { margin-bottom: 8px; } .front .tag { margin-bottom: 8px; font-size: 16px; } .front .do button, #wind { min-height: 50px; } .front .do button { padding: 4px 12px; font-size: 22px; } .front .do button small { margin-top: 0; font-size: 12px; } #sofar { margin-top: 8px; } #sofar span { padding: 6px 10px; font-size: 14px; } .novr .front #btnBack:not([hidden]) ~ #btnScreen { min-height: 40px; margin-top: 0; font-size: 16px; } #oops, #savenote { padding: 6px 12px; font-size: 13px; } }
+  #about h2 { margin: 0 0 12px; font: 400 34px/1 "Lilita One", system-ui, sans-serif; color: #f2b84b; } #about p { margin: 0 0 14px; font-size: 17px; } #about a { padding: 6px 4px; color: #ffd98a; -webkit-user-select: text; user-select: text; } #about a:focus-visible { outline: 3px solid #fff; border-radius: 8px; } #about .hello { font-weight: 700; } #about > button { margin: 4px 0 0; }
+  /* What's New (news.js) and About: a card over the start screen, which stays there unseen so the hall behind doesn't jump */
+  #start.reading .front, #start.about .front { visibility: hidden; } #start:not(.reading) #news, #start:not(.about) #about { display: none; }
   #news { max-height: min(760px, 100vh - 32px); max-height: min(760px, 100dvh - 32px); padding: 20px 10px 18px 24px; text-align: left; } #news > * { flex: none; margin-right: 14px; } #news h2 { margin: 0 14px 12px 0; font: 400 34px/1 "Lilita One", system-ui, sans-serif; color: #f2b84b; }
   #news .hi { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; } #news .hi i { flex: none; width: 74px; height: 51px; overflow: hidden; } #news .hi img { display: block; width: 112px; margin-left: -19px; } #news .hi p { position: relative; margin: 0; padding: 10px 16px; border-radius: 16px; background: #fbf4e4; color: #152033; font-size: 17px; font-weight: 700; line-height: 1.3; } #news .hi p::before { content: ""; position: absolute; left: -10px; top: calc(50% - 7px); border: 7px solid transparent; border-right: 11px solid #fbf4e4; border-left: 0; }
   #news .list { flex: 0 1 auto; min-height: 0; margin: 0 0 14px; padding-right: 14px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #44516d transparent; } #news > button { width: calc(100% - 14px); margin-bottom: 0; }
@@ -124,7 +133,7 @@
   .plan { padding: 6px 14px; margin-top: 12px; } .st .ic { background: #3a3d46; --behind: #3a3d46; box-shadow: 0 0 0 3px #c8923c, 0 0 0 4px #5e3a14; } .st + .st::before { background: #c8923c; } .st small { color: #efdcc0; } .st.now .ic { background: #ffc23d; --behind: #ffc23d; }
   .cap { margin-top: 6px; padding: 5px 12px; color: #ecc98a; } .cap .who { flex: 0 0 108px; } #card h2.small { font-size: 22px; } .got { flex: 1; } .got b { margin-left: auto; padding: 4px 9px; border-radius: 99px; background: var(--brass); color: #2b1808; }
   .row { --behind: #2d1b13; } .pips i { background: #17100c; box-shadow: var(--sunk); } .goal { background: #123f38; --behind: #123f38; border-color: #c8923c; }
-  .box { background: var(--walnut); } .box p, #news li, #news .more { color: #efdcc0; } .box #xrnote, .box .ver, #news summary { color: #ecc98a; } .box .ver { border-color: #6b4316; } #news details + details { border-color: #5e3a14; } .box button.gold, .novr #btnScreen { background: #ffc23d; --behind: #ffc23d; color: #2b1808; } #btnMenu, #btnAround { background: rgba(42,26,19,.92); }
+  .box { background: var(--walnut); } .box p, #news li, #news .more { color: #efdcc0; } #news summary { color: #ecc98a; } #news details + details { border-color: #5e3a14; } .box button.gold { background: #ffc23d; --behind: #ffc23d; color: #2b1808; } #btnMenu, #btnAround { background: rgba(42,26,19,.92); }
   #card button { border-radius: 16px; box-shadow: inset 0 2px 0 rgba(255,255,255,.22), inset 0 -3px 0 rgba(0,0,0,.26), 0 3px 5px rgba(0,0,0,.4); } #card button.blue { background: #2c4f73; --behind: #2c4f73; } #card button.gold { background: #ffc23d; --behind: #ffc23d; color: #2b1808; } #card button:disabled { background: #2b2522; --behind: #2b2522; color: #a08e7c; box-shadow: none; }
   #run { padding: 10px 14px; border-radius: 10px; background: #17100c; box-shadow: var(--sunk); } #run b { color: #ffc95c; }
   @media (min-width: 1500px) and (min-height: 820px) and (min-aspect-ratio: 95/100) { /* a big monitor: read from further away */
@@ -144,40 +153,53 @@
   @media (max-aspect-ratio: 95/100) { .faced #card:not(.long) #say::before { left: -11px; top: calc(50% - 9px); border: 9px solid transparent; border-right: 13px solid #fbf4e4; border-left: 0; } .plate, .big .match, .big .note, .big .tip { margin-top: 0; } .big .plate + * { margin-top: 8px; } .big .tip { padding: 6px 12px 6px 9px; } .big .tip .ic { width: 36px; height: 36px; padding: 8px; } .big .plate { padding: 9px 20px; } .big .note { padding: 6px 14px; } .big .note p { font-size: 16px; line-height: 1.3; } .big .note p + p { margin-top: 2px; } .big .goal { margin-top: 8px; } }
   @media (orientation: portrait), (max-height: 500px) { .big #main:has(.goal) .tip { display: none; } } /* no room for both: the goal matters more */
   @media (max-aspect-ratio: 95/100) and (max-width: 600px) { /* a phone held upright: the buttons become a row of pictures with small words */
-    .big #card { height: clamp(290px, 50vh, 360px); } #card .kick { display: none; } #card .top { min-height: 0; } #face { width: 84px; height: 84px; margin: 0 12px 8px 0; } .faced #card.long { background: var(--walnut); } #card.long #face { display: none; } #talk { margin-bottom: 8px; } #talk img { width: 46px; height: 46px; } #say { font-size: 15px; padding: 8px 12px; } #card h2 { font-size: 23px; margin: 0; } #card p { font-size: 15px; margin: 0; } .tile { padding: 8px 4px; }
+    .big #card { height: clamp(290px, 50vh, 360px); } #card .kick { display: none; } #card .top { min-height: 0; } #face { width: 84px; height: 84px; margin: 0 12px 8px 0; } .faced #card.long { background: var(--walnut); } #card.long #face { display: none; } .faced #card.long #talk img { display: block; } .faced #card.long #say::before { left: -11px; top: calc(50% - 9px); border: 9px solid transparent; border-right: 13px solid #fbf4e4; border-left: 0; } #talk { margin-bottom: 8px; } #talk img { width: 46px; height: 46px; } #say { font-size: 15px; padding: 8px 12px; } #card h2 { font-size: 23px; margin: 0; } #card p { font-size: 15px; margin: 0; } .tile { padding: 8px 4px; }
     #card.on:not(.long) { grid-template: "face say" auto "main main" minmax(0, 1fr) "taken taken" auto "acts acts" auto / auto minmax(0, 1fr); } #taken { margin: 4px 0 0; max-width: none; } .cap { min-height: 22px; font-size: 13px; } .got .ic { width: 20px; height: 20px; }
     .big .btns { flex-wrap: nowrap; gap: 6px; } .big .btns button { flex: 1 1 0; min-width: 0; flex-direction: column; gap: 3px; padding: 7px 2px; font-size: 14px; line-height: 1; border-radius: 16px; white-space: normal; } .big .btns .ic { width: 20px; height: 20px; }
   }
   @media (max-aspect-ratio: 95/100) and (max-width: 600px), (max-height: 480px) { #card .kick { display: none; } #card .dots { margin: 1px 0 3px; } #card .dots i { width: 8px; height: 8px; } .plate { gap: 9px; padding: 7px 18px; } .plate .ic { width: 22px; height: 22px; } .plate.win .ic { width: 32px; height: 32px; padding: 6px; } .match, .counts, .bank, .note, .tip, .plan { margin-top: 7px; } .note { padding: 6px 12px; } .note p + p { margin-top: 3px; } .match b { padding: 8px 4px; font-size: 19px; } .dial b { width: 27px; font-size: 28px; line-height: 36px; } .counts small { margin-top: 4px; } .counts .vs { margin-top: -14px; } .tip { padding: 5px 12px 5px 8px; } .tip .ic { width: 30px; height: 30px; padding: 6px; } .big .tip small, .big .tip b { display: inline; margin: 0 6px 0 0; } .tip b { font-size: 17px; } .cap { margin-top: 4px; padding: 2px 10px; } }
   @media (max-aspect-ratio: 95/100) and (max-height: 620px) { #taken { display: none; } .big #face { width: 56px; height: 56px; } }
-  @media (max-height: 760px) { h1 { margin-bottom: 10px; } h1 img { max-width: 270px; } .box p { margin-bottom: 14px; font-size: 17px; } } @media (max-height: 680px) { h1 img { max-width: 235px; } .box { padding-top: 16px; } }
   @media (min-aspect-ratio: 95/100) and (min-height: 481px) and (max-height: 760px) { /* an iPad on its side, with every button on the menu */
     .home #talk { margin-bottom: 10px; } .home .hero { padding: 6px 16px; } .home .hero .ic { width: 42px; height: 42px; } .home .hero b { font-size: 26px; } .home .hero small { margin-top: 2px; } .home .plate { padding: 8px 20px; } .home .tile { padding: 8px 4px; } .home .tile .ic { width: 38px; height: 38px; } .home .btns button { min-height: 46px; padding: 6px 10px; font-size: 18px; } .home #acts { padding-top: 10px; }
   }
   @media (min-aspect-ratio: 95/100) and (min-height: 481px) and (max-height: 860px) { /* How It Works (help.js) on an iPad on its side: every line without scrolling */
     .tight .plate { padding: 8px 20px; } .tight .tip { margin-top: 7px; padding: 6px 10px 6px 8px; gap: 10px; } .tight .tip .ic { width: 38px; height: 38px; padding: 8px; } .tight .tip small { font-size: 13px; } .tight .tip b { margin-top: 1px; font-size: 17px; } .tight .btns button { min-height: 46px; padding: 6px 10px; } .tight .tile b { font-size: 17px; }
   }
-  @media (max-height: 480px) { .bank { flex-direction: column; gap: 5px; } .bank > span { padding: 6px 10px; } #card h2.small { font-size: 18px; } body:not(.big) #card { overflow-y: auto; touch-action: pan-y; } body:not(.big) #main { flex: none; } #card { padding: 10px max(12px, env(safe-area-inset-right)) 10px 12px; } #face { height: 46px; margin-bottom: 8px; } .cap { min-height: 20px; font-size: 12px; } .got .ic { width: 18px; height: 18px; } #taken { margin-top: 4px; } #card h2 { font-size: 21px; margin: 0; } #card p { font-size: 14px; line-height: 1.25; } .big .note { margin-top: 5px; padding: 4px 10px; } .big .plate { padding: 5px 16px; } .btns { gap: 6px; } #acts { padding-top: 8px; } .btns button { min-height: 44px; font-size: 14px; padding: 6px; gap: 5px; } #talk { margin-bottom: 6px; } #talk img { width: 36px; height: 36px; } #say { font-size: 13px; padding: 7px 11px; } .tiles { gap: 6px; margin-top: 6px; } .tile { padding: 6px 2px; } .tile b { font-size: 15px; } .tile small { display: none; } .tile .ic { width: 28px; height: 28px; } .tile .bd { width: 42px; height: 44px; } .box { padding: 12px 22px 54px; } #news { padding: 12px 6px 10px 18px; } #news h2 { font-size: 26px; margin-bottom: 8px; } #news .hi { display: none; } #news .pic { height: 92px; object-fit: cover; object-position: 50% 35%; } #news .list { margin-bottom: 8px; } h1 { margin-bottom: 6px; } .box .from { margin-bottom: 6px; font-size: 14px; } h1 img { width: auto; height: 26vh; } .box p { margin-bottom: 10px; font-size: 15px; } .box button { min-height: 46px; margin-bottom: 8px; font-size: 20px; } }
+  @media (max-height: 480px) { .bank { flex-direction: column; gap: 5px; } .bank > span { padding: 6px 10px; } #card h2.small { font-size: 18px; } body:not(.big) #card { overflow-y: auto; touch-action: pan-y; } body:not(.big) #main { flex: none; } #card { padding: 10px max(12px, env(safe-area-inset-right)) 10px 12px; } #face { height: 46px; margin-bottom: 8px; } .cap { min-height: 20px; font-size: 12px; } .got .ic { width: 18px; height: 18px; } #taken { margin-top: 4px; } #card h2 { font-size: 21px; margin: 0; } #card p { font-size: 14px; line-height: 1.25; } .big .note { margin-top: 5px; padding: 4px 10px; } .big .plate { padding: 5px 16px; } .btns { gap: 6px; } #acts { padding-top: 8px; } .btns button { min-height: 44px; font-size: 14px; padding: 6px; gap: 5px; } #talk { margin-bottom: 6px; } #talk img { width: 36px; height: 36px; } #say { font-size: 13px; padding: 7px 11px; } .tiles { gap: 6px; margin-top: 6px; } .tile { padding: 6px 2px; } .tile b { font-size: 15px; } .tile small { display: none; } .tile .ic { width: 28px; height: 28px; } .tile .bd { width: 42px; height: 44px; } .box { padding: 12px 22px; } #news { padding: 12px 6px 10px 18px; } #news h2 { font-size: 26px; margin-bottom: 8px; } #news .hi { display: none; } #news .pic { height: 92px; object-fit: cover; object-position: 50% 35%; } #news .list { margin-bottom: 8px; } .box p { margin-bottom: 10px; font-size: 15px; } .box button { min-height: 46px; margin-bottom: 8px; font-size: 20px; } }
 </style>
 <script type="importmap">{ "imports": { "three": "./lib/three/three.module.js" } }</script>
 </head>
-<body class="novr">
-<script>if (!/OculusBrowser/.test(navigator.userAgent) && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('tour'); // the card's place from the first moment (flyby.js)</script>
+<body class="novr winding">
 <div id="view"></div>
 <div id="start">
-  <div class="box">
-    <h1><img src="logo.svg" width="604" height="498" alt="Chess With Old Tock" draggable="false"></h1>
-    <div class="from">Made with <svg viewBox="0 0 24 24" role="img" aria-label="love"><path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.6A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13Z"/></svg> for Colson (and others) from his Dad</div>
-    <p>Sit down across from Old Tock, the clockwork chess coach. Warm up your pieces, then try to beat him.</p>
-    <div id="oops" role="alert" hidden></div>
-    <button id="btnVR" class="gold" disabled>Enter VR</button>
-    <div id="xrnote">Open this page on the Quest to play in VR.</div>
-    <button id="btnScreen">Play On Screen</button>
-    <div id="savenote" role="status" hidden></div>
-    <div class="hello">Say hello: <a href="mailto:matt@gial.co?subject=Chess%20With%20Old%20Tock" draggable="false">matt@gial.co</a></div>
-    <div class="fine">Free, with no ads and no accounts. Your progress stays on this device. <a href="https://github.com/hyphen8d/chess#credits" target="_blank" rel="noopener" draggable="false">Credits</a></div>
-    <a class="ver git" href="https://github.com/hyphen8d/chess" target="_blank" rel="noopener" draggable="false"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>GitHub</a>
-    <button id="btnNews" class="ver"><span data-version></span> · What's New</button>
+  <div class="front">
+    <div class="col">
+      <h1><img src="logo.svg" width="604" height="498" alt="Chess With Old Tock" draggable="false"></h1>
+      <div class="do">
+        <p class="tag">Learn chess at a clockwork robot's table.</p>
+        <div id="oops" role="alert" hidden></div>
+        <div id="wind" role="status"><svg viewBox="0 0 100 100" aria-hidden="true"><path fill-rule="evenodd" d="M44 48h12v38q0 6-6 6t-6-6ZM36 66h28v10H36ZM42 30h16v18H42ZM29 6a22 22 0 1 0 .1 0ZM29 18a10 10 0 1 1-.1 0ZM71 6a22 22 0 1 0 .1 0ZM71 18a10 10 0 1 1-.1 0Z"/></svg>Winding up...</div>
+        <button id="btnVR" class="gold" disabled>Enter VR</button>
+        <div id="xrnote" role="status"></div>
+        <button id="btnBack" class="gold" hidden></button>
+        <button id="btnScreen">Take Your Seat</button>
+        <div id="sofar" hidden></div>
+        <div id="savenote" role="status" hidden></div>
+      </div>
+    </div>
+    <div class="foot">
+      <div class="from">Made with <svg viewBox="0 0 24 24" role="img" aria-label="love"><path d="M12 21C5 15.5 2 12 2 8a5.3 5.3 0 0 1 10-2.6A5.3 5.3 0 0 1 22 8c0 4-3 7.5-10 13Z"/></svg> for Colson (and others) from his Dad</div>
+      <div><button id="btnFar" data-about>Play In VR</button><button id="btnNews"><span data-version></span> · What's New</button><button data-about>About</button></div>
+    </div>
+  </div>
+  <div id="about" class="box" role="dialog" aria-label="About">
+    <h2>About</h2>
+    <p>Old Tock is a clockwork chess coach. He teaches you the pieces, sets you puzzles, and plays you at six levels.</p>
+    <p><b>In a headset:</b> Open this page on the Quest to play in VR.</p>
+    <p>Free, with no ads and no accounts. Your progress stays on this device.</p>
+    <p class="hello">Say hello: <a href="mailto:matt@gial.co?subject=Chess%20With%20Old%20Tock" draggable="false">matt@gial.co</a></p>
+    <p><a href="https://github.com/hyphen8d/chess" target="_blank" rel="noopener" draggable="false">GitHub</a> · <a href="https://github.com/hyphen8d/chess#credits" target="_blank" rel="noopener" draggable="false">Credits</a></p>
+    <button class="gold">Back</button>
   </div>
   <div id="news" class="box" role="dialog" aria-label="What's New">
     <h2>What's New</h2>
@@ -199,12 +221,15 @@
 // Until the game is running, this says so on the start card if it can't load or is slow. Written here because it has to work when no other file arrives. main.js calls loading.done()
 window.loading = (() => {
   const $ = (id) => document.getElementById(id), play = $('btnScreen'), was = play.textContent; let over = false;
-  const say = (words) => { $('oops').textContent = words; $('oops').hidden = !words; };
-  const stop = (words) => { if (over) return; say(words); play.textContent = 'Try Again'; play.onclick = () => location.reload(); };
+  const still = () => document.body.classList.remove('winding'); const say = (words) => { $('oops').textContent = words; $('oops').hidden = !words; };
+  const stop = (words) => { if (over) return; still(); say(words); play.textContent = 'Try Again'; play.onclick = () => location.reload(); };
   const failed = (e) => { if (e.target?.type === 'module') stop('The game could not load. Check the internet connection, then try again.'); else if (e.message) stop(/webgl/i.test(e.message) ? 'This device could not start the 3D picture. Close other tabs, then try again.' : 'Something went wrong while the game was loading. Please try again.'); };
   addEventListener('error', failed, true); play.onclick = () => say('One moment. The game is still loading.');
   const slow = setTimeout(() => stop('The game is taking a long time to load. Give it a little longer, or try again.'), 20000);
-  return { done() { over = true; clearTimeout(slow); removeEventListener('error', failed, true); say(''); if (play.textContent === 'Try Again') play.textContent = was; } };
+  // About works even then, so there is always a way to say hello
+  const start = $('start'), about = (on, from) => { start.classList.toggle('about', on); (on ? document.querySelector('#about > button') : from)?.focus({ preventScroll: true, focusVisible: false }); }; let from = null;
+  for (const b of document.querySelectorAll('[data-about]')) b.onclick = () => { from = b; about(true); }; document.querySelector('#about > button').onclick = () => about(false, from); addEventListener('keydown', (e) => { if (e.key === 'Escape' && start.classList.contains('about')) about(false, from); });
+  return { done() { over = true; still(); clearTimeout(slow); removeEventListener('error', failed, true); say(''); if (play.textContent === 'Try Again') play.textContent = was; } };
 })();
 </script>
 <script src="version.js"></script>
