@@ -46,9 +46,10 @@ function shape(i) {
   const H = tall - STAND, S = new THREE.Matrix4().makeScale(H * 1.05, H, H * 1.05).setPosition(0, STAND, 0); for (const { g, matrix } of figure(kind)) put(g, metal, matrix ? S.clone().multiply(matrix) : S); return fuse(parts);
 }
 
-const cap = (s) => s[0].toUpperCase() + s.slice(1), day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+const cap = (s) => s[0].toUpperCase() + s.slice(1);
+export const day = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
 export const winning = (m) => m.promotion ? `Pawn becomes a ${NAME[m.promotion]}` : /^O-O/.test(m.san) ? 'Castles' : `${cap(NAME[m.piece])} ${m.captured ? 'takes' : 'to'} ${m.to}`; // short enough for a small brass plate
-const dated = (d) => new Date(d * 864e5).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+export const dated = (d) => new Date(d * 864e5).toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function engrave(c, id, note) {
   const g = c.getContext('2d'), W = c.width, H = c.height, k = g.createLinearGradient(0, 0, W, H); for (const [p, q] of [[0, '#b08a46'], [0.45, '#c9a45c'], [1, '#94702f']]) k.addColorStop(p, q); g.fillStyle = k; g.fillRect(0, 0, W, H); g.strokeStyle = '#4a3112'; g.lineWidth = 5; g.strokeRect(12, 12, W - 24, H - 24);

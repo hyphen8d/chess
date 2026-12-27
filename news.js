@@ -15,6 +15,7 @@ export const NEWS = [
   { version: '1.0', building: true,
     new: [
       ['front', 'Back to your game in one tap.', 'If a game is waiting, the big button on the start screen takes you there.'],
+      ['boast', 'Show off your win.', 'Beat Old Tock, then press Save A Picture.'],
       ['help', 'Not sure what a button does?', 'Press Help on the menu.'],
       ['jokes', 'Old Tock knows a few jokes.', 'He only tells them when his nose tickles.'],
     ] },

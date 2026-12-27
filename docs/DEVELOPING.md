@@ -120,6 +120,8 @@ shake.js          the handshake when a game is over: your glove on a screen, you
 sparks.js         gold sparks, fireworks and falling gears (two draw calls, only while they're in the air)
 fanfare.js        the sounds of a win, each from its own place in the hall
 trophies.js       a trophy for each level over the fireplace, and the engraving
+boast.js          the "I Beat Old Tock!" picture: Save A Picture after a win and beside each trophy. Never a name on it
+beat-him.jpg      his half of that picture, 806 x 796
 clock.js          the chess clock on the table: Hint and Take Back buttons you can push
 tray.js           captured pieces lined up beside the board
 tock.js           Old Tock: model, clock and gears, moods, reactions, carry(), which moves a piece with his hand, and wear(), which repaints him into another robot (on hold, unused)
