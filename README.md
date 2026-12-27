@@ -142,7 +142,7 @@ Want every detail? It's all in **[the full guide](docs/GUIDE.md)**.
 
 ## How to play
 
-Open **[hyphen8d.github.io/chess](https://hyphen8d.github.io/chess/)** and press Play.
+Open **[hyphen8d.github.io/chess](https://hyphen8d.github.io/chess/)** and press **Take Your Seat**.
 
 | On | Do this |
 | --- | --- |

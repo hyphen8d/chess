@@ -5,7 +5,7 @@
 import { APPLE, ALONE } from './copy.js';
 
 const tip = (icon, label, text) => ({ icon, label, text }), COARSE = matchMedia('(pointer: coarse)').matches;
-const mail = () => document.querySelector('.hello a'); // the address is written in one place, on the start card
+const mail = () => document.querySelector('.hello a'); // the address is written in one place, on the start screen
 
 export function createHelp({ ui, tock, save, inVR, enter, menu, home, places }) {
   const SQUARES = tip('board', 'Squares that glow', 'That is where it can go');

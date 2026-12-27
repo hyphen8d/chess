@@ -14,8 +14,15 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **Old Tock points things out.** The first time a button would help, he says so, once: how to move a piece, Hint when you've been thinking for a while, Take Back when he takes a piece, Look Around, and keeping your progress safe. He never mentions one you've already used, and if you've finished games before, he skips the basics.
 - **Old Tock's Dad Jokes,** a new secret. Honk his nose three times quickly, on any menu, and he brings out his joke machine. He turns the crank, a slip of paper climbs out with the question, and he reads it aloud. Guess, then ask for the answer. There are 174 jokes, some of them knock-knocks, in a random order, and none comes back until you've heard them all. Press **Star It** to keep a favorite, and **My Favorites** to pick one and hear it again.
 
+### Better
+
+- **A new start screen.** The card is gone: the name of the game sits right on the hall, with Old Tock close by at his table and one button, **Take Your Seat**. If a game is waiting, the button says **Back To Your Game** and takes you straight there. It also shows how many levels you've beaten and your daily streak. The email address, GitHub and the credits moved to **About**.
+- **Old Tock's face on the browser tab,** instead of a white knight.
+- **His key turns** while the game loads and while he thinks about his move.
+
 ### Fixed
 
+- **On a phone held upright,** Old Tock's face is back beside his words on the menus.
 - **On an upright iPad,** the hall behind Old Tock's face no longer slips out of its frame when the page around it changes height.
 
 ## RC 1.0
