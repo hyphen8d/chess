@@ -19,6 +19,7 @@ const LOOK = [ // [piece, its metal, how tall the whole trophy is in metres, whe
   ['pawn', shiny(0xc8703f), 0.26, -0.92], ['knight', shiny(0xc3c8ce), 0.3, -0.68], ['bishop', shiny(0xcf9a42), 0.34, -0.44],
   ['rook', shiny(0xf0f2f5), 0.38, 0.44], ['queen', shiny(0xe79a78), 0.43, 0.68], ['king', shiny(0xf8c244), 0.48, 0.92],
 ];
+const TINT = ['#d98450', '#ccd2d9', '#d8a54c', '#f0f2f5', '#eba184', '#ffd05a']; // the same metals, for the pictures on a panel
 const M = (x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(1, 1, 1));
 const SLOPE = 0.3, STAND = 0.1; // how far the base's sides lean back, so you can read it from above; how tall the base is
 
@@ -68,7 +69,7 @@ export function createTrophies({ scene, save }) {
   const a = new THREE.Vector3(), b = new THREE.Vector3();
 
   const api = {
-    made, has, get any() { return LADDER.some(has); }, icon: (id) => LOOK[LADDER.indexOf(id)][0], height: (id) => LOOK[LADDER.indexOf(id)][2], note: (id) => notes[id] || null,
+    made, has, get any() { return LADDER.some(has); }, icon: (id) => LOOK[LADDER.indexOf(id)][0], tint: (id) => TINT[LADDER.indexOf(id)], height: (id) => LOOK[LADDER.indexOf(id)][2], note: (id) => notes[id] || null,
     words: (id) => [notes[id]?.move && `Winning move: *${notes[id].move}*.`, notes[id]?.moves && `Checkmate in *${notes[id].moves}* moves${notes[id].day ? `, on ${dated(notes[id].day)}` : ''}.`].filter(Boolean),
     award(id, m, moves) { extra.add(id); mesh(id); rest(id); if (notes[id]) return; notes[id] = { move: winning(m), moves, day: day() }; keep(); plate(id); },
     ready(id, on) { if (has(id)) return; const m = mesh(id); m.visible = on; m.scale.setScalar(on ? 1e-4 : 1); if (on) m.position.set(0, 1, -0.4); }, // drawn too small to see for a moment, so handing it over later doesn't stutter

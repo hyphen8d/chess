@@ -56,9 +56,11 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   const firstSteps = () => { const next = LESSONS.find(l => !done(l)); return { label: 'Lessons', sub: LESSONS.some(stepsDone) ? `Next: ${next.name}` : 'New to chess? Start here', icon: 'book', kind: 'gold', on: () => lessons() }; };
   function menu(hello = false) {
     enter('menu'); board.set(START());
-    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'What Shall We Do?', hero: rookie() ? firstSteps() : train.hero(),
-      tiles: [{ label: match.saved() ? 'Continue' : 'Play', sub: LEVELS[match.savedRobot()]?.label || 'Six Levels', icon: 'tock', on: () => (match.saved() ? match.open() : match.pick()) }, { label: 'Challenges', sub: 'Find The Move', icon: 'target', on: () => quest.open() }, rookie() ? { ...train.hero(), sub: '10 Minutes', kind: 'blue' } : { label: 'Lessons', sub: 'Moves And Mates', icon: 'book', on: () => lessons() }],
-      buttons: [skills.button(), ...stories.button(), daily.button(), ...(match.saved() && !inVR() ? [{ label: 'New Game', on: () => match.renew() }] : []), ...(match.review.last() ? [{ label: 'Review Last Game', icon: 'chat', on: () => match.review.open() }] : []), help.button(), { label: 'Settings', on: () => settings() }] });
+    const learned = LESSONS.filter(done).length, up = match.next(), fresh = rookie();
+    ui.show({ kicker: 'CHESS WITH OLD TOCK', title: 'What Shall We Do?', bare: true, pairs: true, hero: fresh ? firstSteps() : train.hero(),
+      tiles: [{ label: match.saved() ? 'Continue' : 'Play', kind: 'felt', sub: LEVELS[match.savedRobot()]?.label || (fresh ? 'Six Levels' : up ? `${up.label} Is Next` : 'Pick Any Level'), icon: 'tock', on: () => (match.saved() ? match.open() : match.pick()) }, { label: 'Challenges', kind: 'wine', sub: fresh ? 'Find The Move' : quest.upNext(), icon: 'target', on: () => quest.open() }, daily.tile(),
+        fresh ? { ...train.hero(), sub: '10 Minutes', kind: 'blue' } : { label: 'Lessons', sub: learned === LESSONS.length ? 'All Of Them Done' : learned ? `${learned} Of ${LESSONS.length} Done` : 'Moves And Mates', icon: 'book', on: () => lessons() }],
+      buttons: [skills.button(), ...stories.button(), ...(match.saved() && !inVR() ? [{ label: 'New Game', on: () => match.renew() }] : []), ...(match.review.last() ? [{ label: 'Review Last Game', icon: 'chat', on: () => match.review.open() }] : []), help.button(), { label: 'Settings', on: () => settings() }].map(b => ({ ...b, kind: 'quiet' })) });
     ui.say(hello ? `Hello. I am Old Tock. ${rookie() ? 'New to chess? Start with *Lessons*.' : train.count ? 'Shall we train?' : 'Ten minutes with me, and your gears will shine.'}` : rookie() ? 'A lesson, or a game? You choose.' : train.words()); if (hello) tock.react('nod'); book.wake();
   }
   // ---- settings. The hall (hall.js) and the chess sets (pieces.js) say what they offer; a row is only here if they do.

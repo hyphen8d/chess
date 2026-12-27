@@ -82,12 +82,13 @@ export function createQuest({ board, ui, control, tock, sfx, engine, later, save
   const today = () => quest.day ?? Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5); // a number that goes up by one each day at midnight
   const due = () => Object.keys(S.miss).filter(id => ALL[id] && S.miss[id][1] <= today()).sort((a, b) => S.miss[a][1] - S.miss[b][1]);
   const kick = (r) => solo?.kick || r.kick || `${r.name.toUpperCase()} RANK`, kind = () => rankOf(set().rank).blind ? KINDS.move : KINDS[q.kind], now = () => q.line[step];
+  const upNext = () => { S = state(); const on = going() ? rankOf(S.set.rank) : null, r = RANKS.includes(on) ? on : suggest(); return !Object.keys(S.best).length && !on && !S.start ? 'Find The Move' : r ? `${r.name} Rank Is Next` : 'All Six Ranks'; }; // for the menu
   const suggest = () => RANKS.slice(Math.max(0, RANKS.findIndex(r => r.id === S.start))).find(r => !earned(r)) || RANKS.find(r => !earned(r));
 
   function open() { // the ranks
     solo = null; start('quest'); S = state(); const next = suggest(), on = going() ? rankOf(S.set.rank) : null, old = Math.min(SET, due().length), fresh = !on && !S.start && !Object.keys(S.best).length;
     ui.show({ kicker: 'CHALLENGES', title: 'Pick A Rank', body: [fresh ? 'Not sure where to begin? Find My Rank asks twelve quick questions.' : `Eight positions in a set. Solve *${PASS}* on your own to earn the rank.`],
-      tiles: RANKS.map(r => ({ label: r.name, badge: r.id, state: earned(r) ? 'earned' : 'open', kind: r === next && !fresh ? 'gold' : 'blue', sub: S.best[r.id] ? `Best ${S.best[r.id]} Of ${SET}` : 'New', on: () => begin(r) })).concat({ label: 'Beat The Clock', icon: 'clock', kind: 'teal', sub: run().best ? `Best ${run().best}` : 'New', on: () => run().open() }),
+      tiles: RANKS.map(r => ({ label: r.name, badge: r.id, state: earned(r) ? 'earned' : 'open', kind: r === next && !fresh ? 'gold' : 'wine', sub: S.best[r.id] ? `Best ${S.best[r.id]} Of ${SET}` : 'New', on: () => begin(r) })).concat({ label: 'Beat The Clock', icon: 'clock', kind: 'teal', sub: run().best ? `Best ${run().best}` : 'New', on: () => run().open() }),
       buttons: [...(on ? [{ label: `Continue ${on.name}`, icon: 'next', kind: 'gold', on: ask }] : []), ...(old && on?.id !== 'again' ? [{ label: `Second Look (${old})`, icon: 'again', kind: on ? 'blue' : 'gold', on: again }] : []), { label: 'Find My Rank', icon: 'target', kind: fresh ? 'gold' : 'blue', on: place }, { label: 'Menu', on: () => menu() }] });
     ui.say(!next ? 'All six ranks. My gears are glowing.' : old ? 'Some old friends are back for a second look.' : 'One question each time: what would you play?');
   }
@@ -182,7 +183,7 @@ export function createQuest({ board, ui, control, tock, sfx, engine, later, save
     const more = Math.min(SET, due().length), all = n === size; if (all) { sfx.win(); tock.react('cheer'); } else tock.react('nod'); ui.say(all ? 'Every one. They did not get away this time.' : 'Good hunting. The rest will be back.');
     ui.show({ kicker: 'SECOND LOOK', title: all ? 'All Caught' : 'Set Done', tone: all ? 'win' : null, body: [`*${n}* of ${size} on your own this time.`], buttons: [...(more ? [{ label: `Second Look (${more})`, icon: 'again', kind: 'gold', on: again }] : []), { label: 'All Ranks', kind: more ? 'blue' : 'gold', on: open }, { label: 'Menu', on: () => menu() }] });
   }
-  const quest = { day: null, today, ranks: RANKS.length, open, one, practise, train, get level() { return state().skill; }, solved: (kinds) => { const b = state().best; return RANKS.reduce((n, r) => n + (b[r.id] || 0) * r.mix.filter(k => kinds.includes(k)).length / SET, 0); }, // about how many of these you solved in your best sets, for what happened before there was a notebook
+  const quest = { day: null, today, ranks: RANKS.length, open, upNext, one, practise, train, get level() { return state().skill; }, solved: (kinds) => { const b = state().best; return RANKS.reduce((n, r) => n + (b[r.id] || 0) * r.mix.filter(k => kinds.includes(k)).length / SET, 0); }, // about how many of these you solved in your best sets, for what happened before there was a notebook
     begin: (id) => { const r = RANKS.find(r => r.id === id); id === 'place' ? place() : r ? begin(r) : open(); }, stop() { live = false; turn++; }, missed(id) { S.miss = { ...S.miss, [id]: [0, today() + TUNE.back[0]] }; keep(); }, earned: () => RANKS.filter(earned).length, get due() { if (!live) S = state(); return due(); }, get state() { return S; }, get question() { return q && { ...q, ans: now(), step }; }, get game() { return game; } };
   return quest;
 }

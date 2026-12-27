@@ -14,8 +14,8 @@ const iconFor = (m) => m.icon || (m.tone === 'win' ? 'cup' : m.title === 'Settin
 const SCREWS = [28, 103, 137, 8]; // how far round each screw's slot is, in degrees: top left, top right, bottom left, bottom right. Fixed, so they don't move when a panel redraws
 
 export function brassHTML(m, main, { add, pic, spell }) {
-  const plate = add('div', `plate ${m.tone || ''}`), face = (pic(plate, iconSVG(iconFor(m))), add('div', 'words', '', plate)), top = add('div', 'top', '', face); add('span', 'kick', m.kicker || '', top); add('h2', m.title.length > 17 ? 'small' : '', m.title, face);
-  if (m.dots) { const d = add('span', 'dots', '', top); for (let i = 0; i < m.dots.n; i++) add('i', i < m.dots.done ? 'done' : i === m.dots.done ? 'now' : '', '', d); } for (const a of SCREWS) add('i', 'screw', '', plate).style.setProperty('--turn', a + 'deg');
+  if (!m.bare) { const plate = add('div', `plate ${m.tone || ''}`), face = (pic(plate, iconSVG(iconFor(m))), add('div', 'words', '', plate)), top = add('div', 'top', '', face); add('span', 'kick', m.kicker || '', top); add('h2', m.title.length > 17 ? 'small' : '', m.title, face);
+  if (m.dots) { const d = add('span', 'dots', '', top); for (let i = 0; i < m.dots.n; i++) add('i', i < m.dots.done ? 'done' : i === m.dots.done ? 'now' : '', '', d); } for (const a of SCREWS) add('i', 'screw', '', plate).style.setProperty('--turn', a + 'deg'); }
   if (m.match) { const [name, hue, or] = m.match, e = add('div', 'match'); add('b', '', name, e).style.background = hue; if (or) { add('span', '', 'or', e); add('b', 'any', or, e); } }
   if (m.counts) { const e = add('div', 'counts'); m.counts.forEach((c, i) => { if (i && m.versus) add('span', 'vs', 'vs', e); const o = add('div', '', '', e), d = add('span', 'dial', '', o); d.setAttribute('role', 'text'); for (const x of String(c.n)) add('b', '', x, d); add('small', '', c.label, o); }); }
   if (m.bank) { const e = add('div', 'bank'); for (const c of m.bank) { const o = add('span', '', '', e); pic(o, iconSVG('gear')); add('b', '', String(c.n), o); add('small', '', c.label, o); } }
@@ -40,7 +40,7 @@ function dial(g, cx, y, n) { // one number on clockwork wheels
 }
 export function brassParts(g, m, wide, { wrap, ink, kicker }) {
   const out = [], him = m.tone === 'him', win = m.tone === 'win';
-  out.push({ h: 146, draw(x, y) {
+  if (!m.bare) out.push({ h: 146, draw(x, y) {
     const c = him ? CREAM : DARK; box(g, x, y, wide, 146, 22, slope(g, x, y, wide, 146, him ? STEEL : BRASS), him ? '#20252f' : RIM, 5); box(g, x + 8, y + 8, wide - 16, 130, 16, null, him ? 'rgba(255,255,255,.2)' : 'rgba(255,244,205,.6)', 4);
     for (const [i, [a, b]] of [[24, 24], [wide - 24, 24], [24, 122], [wide - 24, 122]].entries()) { const t = SCREWS[i] * Math.PI / 180, dx = Math.cos(t) * 10, dy = Math.sin(t) * 10; g.beginPath(); g.arc(x + a, y + b, 11, 0, 7); g.fillStyle = '#c99440'; g.fill(); g.strokeStyle = '#4a2c0a'; g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(x + a - dx, y + b - dy); g.lineTo(x + a + dx, y + b + dy); g.stroke(); }
     if (win) { g.beginPath(); g.arc(x + 104, y + 73, 50, 0, 7); g.fillStyle = '#1d6b58'; g.fill(); g.strokeStyle = '#7a4c14'; g.lineWidth = 7; g.stroke(); drawIcon(g, iconFor(m), x + 104, y + 73, 58, '#ffe08a', '#1d6b58'); } else drawIcon(g, iconFor(m), x + 98, y + 73, 76, c, him ? '#5d6675' : '#dba64a');

@@ -52,6 +52,7 @@ export function createDaily({ ui, tock, sfx, save, quest, menu }) {
   return {
     open, get done() { return done(); }, get streak() { return streak(); }, get best() { return bestOf(days); },
     button: () => done() ? { label: 'Daily Puzzle', tick: true, on: open } : { label: streak() ? `Daily: Day ${streak() + 1}` : 'Daily Puzzle', icon: 'calendar', on: open },
+    tile: () => { const n = streak(); return { label: 'Daily Puzzle', icon: 'calendar', kind: 'plum', tick: done(), days: n ? dots(n) : null, sub: done() ? (n > 1 ? `${n} Days In A Row` : 'Day One Done') : n ? `Day ${n + 1} Is Waiting` : 'New Every Day', on: open }; }, // for the menu
     pretend(n) { test = true; days = {}; for (let i = 1; i < n; i++) days[today() - i] = 2; }, // ?daily=N: as if today were day N
   };
 }

@@ -517,7 +517,7 @@ function check(name, t) {
       try {
         await still(t); for (const p of [n.page, t.page]) await p.click('#btnScreen');
         const first = [await n.page.evaluate(hero), await n.page.evaluate(() => window.__chess.ui.model.tiles.map(x => x.label).join()), await t.page.evaluate(hero)].join(' ');
-        first === 'Lessons Play,Challenges,Train Train' ? ok('Lessons is the gold button for a newcomer, Train for everyone else') : fail(`${name}: first menu ${first}`);
+        first === 'Lessons Play,Challenges,Daily Puzzle,Train Train' ? ok('Lessons is the gold button for a newcomer, Train for everyone else') : fail(`${name}: first menu ${first}`);
         const ticks = await t.page.evaluate(() => { window.__chess.play.lessons(); return window.__chess.ui.model.tiles.filter(x => !x.tick).map(x => x.label).join(); });
         ticks === 'How To Win' ? ok('finished lessons keep their ticks') : fail(`${name}: without a tick: ${ticks}`);
         const go = async (a, b) => { await t.page.waitForFunction(() => window.__chess.control.game, null, { timeout: 20000 }); await t.page.evaluate(([a, b]) => { window.__chess.control.tap(a); window.__chess.control.tap(b); }, [a, b]); }, press = (b) => t.page.click(`#card button >> text="${b}"`), won = (s) => t.page.waitForFunction((s) => window.__chess.ui.model.title === s, s, { timeout: 20000 }), said = () => t.page.evaluate(() => document.getElementById('say').textContent);
