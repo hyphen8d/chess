@@ -24,7 +24,7 @@ export const pickDaily = (day) => { const l = lists[weekday(day)]; return l[Math
 export function streakOf(days, today) { let d = days[today] ? today : today - 1, n = 0; while (days[d]) { n++; d--; } return n; }
 export function bestOf(days) { let best = 0; for (const k of Object.keys(days)) if (!days[k - 1]) { let n = 0; while (days[+k + n]) n++; best = Math.max(best, n); } return best; }
 
-export function createDaily({ ui, tock, sfx, save, quest, menu }) {
+export function createDaily({ ui, tock, sfx, save, quest, menu, stories, goals }) {
   let test = false; // ?daily=N: leave the real days out of it
   const saved = () => test ? {} : { ...save.json('daily', {})?.days }, today = () => quest.today();
   let days = saved();
@@ -38,12 +38,12 @@ export function createDaily({ ui, tock, sfx, save, quest, menu }) {
     ui.say(again ? 'Once more, for the fun of it.' : n ? `*Day ${n + 1}.* One position, and all the time you like.` : 'One position a day. Take all the time you like.');
   }
   function solved(day, { alone, words, look }) {
-    const was = bestOf(days); days = { ...saved(), ...days, [day]: alone ? 2 : 1 }; save.set('daily', { days }); // the day it was opened counts, even if midnight has passed since
+    const was = bestOf(days); days = { ...saved(), ...days, [day]: alone ? 2 : 1 }; save.set('daily', { days }); goals().daily(day); // the day it was opened counts, even if midnight has passed since
     const n = streakOf(days, day), big = BIG.includes(n); sfx.win(); tock.react(big ? 'cheer' : 'nod');
     ui.say(big ? `*${n} days* in a row! You keep better time than I do.` : n === 1 ? 'That is day one. Come back tomorrow for the next.' : alone ? 'Found it all by yourself. See you tomorrow?' : 'Well worked out. See you tomorrow?');
-    card(n === 1 ? 'Solved!' : `${n} Days In A Row`, [words, ...(n > 1 && n > was ? ['Your longest streak yet.'] : []), tomorrow()], [look], n);
+    card(n === 1 ? 'Solved!' : `${n} Days In A Row`, [words, ...(n > 1 && n > was ? ['Your longest streak yet.'] : []), tomorrow()], [look], n, stories().also);
   }
-  const card = (title, body, extra = [], n = streak()) => ui.show({ kicker: 'DAILY PUZZLE', title, body, dots: dots(n), buttons: [{ label: 'More Challenges', icon: 'target', kind: 'gold', on: () => quest.open() }, ...extra, { label: 'Menu', on: () => menu() }] });
+  const card = (title, body, extra = [], n = streak(), more = (b) => b) => ui.show({ kicker: 'DAILY PUZZLE', title, body, dots: dots(n), buttons: more([{ label: 'More Challenges', icon: 'target', kind: 'gold', on: () => quest.open() }, ...extra, { label: 'Menu', on: () => menu() }]) });
   function open() {
     days = { ...saved(), ...days }; if (!done()) { play(); return; }
     ui.say('You have solved the one for today. The next arrives at midnight.');

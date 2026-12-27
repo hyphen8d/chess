@@ -13,6 +13,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 - **Help, on the menu.** It opens How It Works: six short pages of pictures and few words about moving a piece, the buttons in a game, what is on the menu, the settings, keeping your progress, and what to do when something is wrong. The words fit what you play on: touch, a mouse, or your hands in the headset.
 - **Old Tock points things out.** The first time a button would help, he says so, once: how to move a piece, Hint when you've been thinking for a while, Take Back when he takes a piece, Look Around, and keeping your progress safe. He never mentions one you've already used, and if you've finished games before, he skips the basics.
 - **Old Tock's Dad Jokes,** a new secret. Honk his nose three times quickly, on any menu, and he brings out his joke machine. He turns the crank, a slip of paper climbs out with the question, and he reads it aloud. Guess, then ask for the answer. There are 174 jokes, some of them knock-knocks, in a random order, and none comes back until you've heard them all. Press **Star It** to keep a favorite, and **My Favorites** to pick one and hear it again.
+- **Old Tock's second book.** When the first twelve stories are told, twelve more begin: The Three Spare Gears. Each one waits for a chess goal, like winning without Take Back or solving the Daily Puzzle on three days, and the **Stories** page shows every goal and how far you are. Goals count in any order. There's a riddle to solve and one very old game to finish, and what you find stays in the hall.
 
 ### Better
 
@@ -25,6 +26,7 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 ### Fixed
 
+- **In his stories,** the row of dots no longer sits on top of the words.
 - **On a phone held upright,** Old Tock's face is back beside his words on the menus.
 - **On an upright iPad,** the hall behind Old Tock's face no longer slips out of its frame when the page around it changes height.
 

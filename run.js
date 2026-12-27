@@ -40,7 +40,7 @@ function createReadout(face, inVR) {
   };
 }
 
-export function createRun({ board, ui, control, tock, sfx, later, save, rulesFor, apply, enter, menu, quest, clock, inVR, book }) {
+export function createRun({ board, ui, control, tock, sfx, later, save, rulesFor, apply, enter, menu, quest, clock, inVR, book, stories, goals }) {
   const state = () => ({ best: 0, runs: 0, seen: [], ...save.json('run', {}) }), face = createReadout(clock.face, inVR);
   let S = state(), turn = 0, live = false, ticking = false, left = 0, solved = 0, missed = 0, was = 0, used = [], q = null, game = null, step = 0; // ticking: it is your turn. was: the best before this run
   const keep = () => save.set('run', S), soon = (secs, fn) => { const t = turn; later(secs, () => { if (live && t === turn) fn(); }); };
@@ -79,11 +79,11 @@ export function createRun({ board, ui, control, tock, sfx, later, save, rulesFor
     soon(0.5, () => { board.sync(game); soon(0.25, () => { const m = apply(game, q.line[step]); board.trail([[m.from, 'good'], [m.to, 'good']]); soon(1.5, () => missed < RULES.misses ? ask() : finish('missed')); }); });
   }
   function finish(why) {
-    const n = solved, gone = missed, best = n > was; enter('run'); S.runs++; keep(); face.show(mmss(left), n, gone, false, true);
+    const n = solved, gone = missed, best = n > was; enter('run'); S.runs++; keep(); goals().run(n); face.show(mmss(left), n, gone, false, true);
     if (best) { sfx.win(); tock.react('cheer'); } else tock.react('nod');
     ui.say(best ? (was ? 'A new best! The whole hall heard that tick.' : 'A fine first run. Now there is a number to beat.') : n === was && n ? 'Level with your best. One more next time.' : 'Good run. The clock is ready when you are.');
     ui.show({ kicker: 'BEAT THE CLOCK', title: best ? 'New Best!' : { time: 'Time Is Up', missed: 'Three Misses', ended: 'Run Done' }[why], tone: best ? 'win' : null, body: [`You solved *${n}*. ${best ? (was ? `Your old best was ${was}.` : 'That is your first best.') : `Your best is *${S.best}*.`}`, ...(gone ? [`${gone === 1 ? 'The one' : `The ${gone}`} you missed will be back tomorrow in Second Look.`] : [])],
-      buttons: [{ label: 'Go Again', icon: 'again', kind: 'gold', on: begin }, { label: 'All Ranks', on: () => quest.open() }, { label: 'Menu', on: () => menu() }] });
+      buttons: stories().also([{ label: 'Go Again', icon: 'again', kind: 'gold', on: begin }, { label: 'All Ranks', on: () => quest.open() }, { label: 'Menu', on: () => menu() }]) });
   }
   return {
     open, begin, stop() { live = ticking = false; turn++; face.hide(); },

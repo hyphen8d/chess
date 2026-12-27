@@ -67,7 +67,7 @@ export function questCheck() {
   for (const r of RANKS) if (new Set(makeSet(r, 600)).size !== SET) bad.push(r.id + ': set is short'); return { n, bad };
 }
 
-export function createQuest({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, run, book }) {
+export function createQuest({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, run, book, stories }) {
   // saved (chess:quest): skill = hidden rating, best = most solved alone in one set per rank, seen = last ids, set = the one in progress (rank: a rank's id, 'place' or 'again'),
   // miss = { id: [times found since, day it is due] }, start = the rank the placement round picked
   const state = () => ({ skill: 550, best: {}, seen: [], set: null, miss: {}, start: null, ...save.json('quest', {}) });
@@ -177,7 +177,7 @@ export function createQuest({ board, ui, control, tock, sfx, engine, later, save
   }
   function drilled(n, size) {
     const { name, again, then } = solo, all = n === size; if (all) { sfx.win(); tock.react('cheer'); } else tock.react('nod'); ui.say(all ? 'It will not get away from you next time.' : 'Better already. They will be back in your Second Look.');
-    ui.show({ kicker: 'PRACTICE', title: name, body: [`*${n}* of ${size} on your own.`, all ? 'Now look for it in your next game.' : 'What you missed comes back another day.'], buttons: [...(then ? [{ ...then, kind: 'gold' }] : []), { label: 'Three More', icon: 'again', kind: then ? 'blue' : 'gold', on: again }, { label: 'Menu', on: () => menu() }] });
+    ui.show({ kicker: 'PRACTICE', title: name, body: [`*${n}* of ${size} on your own.`, all ? 'Now look for it in your next game.' : 'What you missed comes back another day.'], buttons: stories().also([...(then ? [{ ...then, kind: 'gold' }] : []), { label: 'Three More', icon: 'again', kind: then ? 'blue' : 'gold', on: again }, { label: 'Menu', on: () => menu() }]) });
   }
   function caught(n, size) {
     const more = Math.min(SET, due().length), all = n === size; if (all) { sfx.win(); tock.react('cheer'); } else tock.react('nod'); ui.say(all ? 'Every one. They did not get away this time.' : 'Good hunting. The rest will be back.');

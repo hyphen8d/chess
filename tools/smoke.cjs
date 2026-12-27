@@ -23,7 +23,7 @@ const PARTS = [
   ['game'],
   ['secret', 'scarf', 'tree', 'lights', 'trouble', 'front', 'progress guard', 'help', 'jokes'],
   ['colors', 'chimes', 'engine', 'saved progress', 'stories'],
-  ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall'],
+  ['notebook', 'train', 'skills', 'pokes', 'lessons', 'recall', 'book two'],
 ];
 const PART = process.argv[2];
 if (PART && !PARTS.some((_, i) => PART === `${i + 1}/${PARTS.length}`)) { console.error(`unknown part ${PART}: there are ${PARTS.length} (see PARTS)`); process.exit(1); }
@@ -581,6 +581,32 @@ function check(name, t) {
         vr === '1,2,true,true,false,0' ? ok('in the headset a pinch or the plate brings the next line, and the view never moves') : fail(`${name}: headset ${vr}`);
         const t2 = await open(browser, base, '?story=1'); await t2.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const link = await t2.page.evaluate(() => { const C = window.__chess; C.begin('screen'); const T = C.play.stories, on = T.on; T.end(true); return [on, T.offer([])[0]?.label, localStorage.getItem('chess:stories')].join(); });
         link === 'true,Hear A Story,' ? ok('?story=1 opens it, the next one is ready, and nothing is saved') : fail(`${name}: test link ${link}`); check(name, t2); await t2.page.close();
+      } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
+      check(name, t); await t.page.close();
+    }
+    if (mine('book two')) {
+      // Book Two: its goals count only once the first book is told and never go down, the stories open in order, the riddle and Mabel's game can be missed and tried again, the twelve are told in view and under the budget, and what they leave stays in the hall
+      const name = 'book two'; console.log(name); const t = await open(browser, base, '', { seed: { 'chess:schema': '1', 'chess:stories': '{"told":11,"since":0}', 'chess:wins': '{"zenith":{"won":1,"lost":0,"drawn":0}}' } });
+      try {
+        await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.setViewportSize({ width: 1180, height: 820 });
+        await t.page.evaluate(() => { const C = window.__chess; C.draw = C.renderer.render.bind(C.renderer); C.renderer.render = () => {}; C.begin('screen'); C.fly.stop(); C.screen.frame(); window.T = C.play.stories; window.G = C.play.goals; window.saved = (k) => localStorage.getItem(`chess:${k}`); window.labels = () => (C.ui.model?.buttons || []).map(b => b.label); window.hush = () => { for (let i = 0; i < 30; i++) { C.voice.update(performance.now() + i * 400); T.update(0.1); } }; window.until = async (f) => { for (let i = 0; i < 1200 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return !!f(); };
+          window.hear = (i) => { let end = 0; T.tell(i, () => { end = 1; }); for (let n = 0; n < 14 && T.on; n++) { hush(); if (T.asking) document.querySelector('#story .ask button').click(); else T.tap(); } return end; }; });
+        const goals = await t.page.evaluate(() => { const C = window.__chess, out = [], next = () => { C.play.menu(); return labels().includes('New Story'); }, game = (moves, side, robot, result, clean) => G.played({ robot, moves: moves.split(' '), side, result }, clean);
+          G.train(); G.run(20); out.push(saved('book2')); hear(11); out.push(saved('stories'), next(), T.page.on); hear(12); out.push(next()); G.train(); out.push(next()); hear(13); // nothing before the first book is told counts
+          game('e2e4 e7e5 f1c4 g8f6 c4f7 e8f7', 'w', 'tock', 'lost', true); out.push(G.S.fool, G.done(2)); game('e2e4 b7b5 f1b5 g8f6 b5d7 b8d7', 'w', 'zenith', 'won', false); out.push(G.S.fool, G.S.top, G.S.clean, G.S.white, G.S.black); game('e2e4', 'b', 'tock', 'won', true); out.push(G.S.fool, G.S.clean, G.S.black);
+          G.daily('a'); G.daily('a'); G.daily('b'); out.push(G.at(3).have); const kind = C.play.quest && G.S.gear.id; out.push(typeof kind); G.run(9); G.run(4); out.push(G.S.run); G.fixed('8/8/8/8/8/8/8/K1k5 w - - 0 1'); G.fixed('8/8/8/8/8/8/8/K1k5 w - - 5 9'); out.push(G.S.fix.length); out.push(JSON.parse(saved('book2')).run, G.at(7).wait, G.at(11).wait); return out.join('|'); });
+        goals === '|{"told":12,"since":0}|true|false|false|true|1|false|2|1|0|1|0|2|0|1|2|string|9|1|9|true|true' ? ok('the goals of Book Two count once the first book is told, each thing once, and never go down') : fail(`${name}: goals ${goals}`);
+        const pages = await t.page.evaluate(() => { const C = window.__chess, out = []; T.open(); out.push(C.ui.model.title, labels()[0]); T.page.press(3); out.push(C.ui.model.title, labels()[0]); C.ui.press(labels().indexOf('Back')); T.page.press(7); out.push(labels().includes('Solve The Riddle')); T.open(undefined, 0); out.push(C.ui.model.title); T.page.press(2); out.push(T.on); T.end(true); out.push(C.ui.model.kicker); return out.join('|'); });
+        pages === 'Two Told|Hear A Story|To Hear This One|Daily Puzzle|false|All Twelve Told|true|STORIES' ? ok('two pages, a goal behind every locked story, and a button that goes there') : fail(`${name}: pages ${pages}`);
+        const played = await t.page.evaluate(async () => { const C = window.__chess, out = [], tile = (s) => C.ui.model.tiles.find(x => x.label === s).on(); G.riddle(); ['E L', 'B', 'M A'].forEach(tile); out.push(G.S.riddle, C.ui.model.title); ['M A', 'B', 'E L'].forEach(tile); out.push(G.S.riddle, C.ui.model.title);
+          G.mabel(); out.push(C.play.view, C.control.game.drop('e6', 'e5')); await until(() => C.ui.model.title === 'Not Yet'); out.push(G.S.mabel, labels()[0]); C.ui.press(0); out.push(G.game.turn()); C.control.game.drop('d6', 'e5'); await until(() => labels().includes('Menu')); out.push(G.S.mabel, G.game.get('e5')?.type, C.ui.model.title); C.play.menu(); return out.join('|'); });
+        played === '0|Put Them In Order|1|MABEL|ask|true|0|Try Again|b|1|n|That Is The Move!' ? ok('the riddle and Mabel\'s game: a miss is only a miss, and the right answer is kept') : fail(`${name}: played ${played}`);
+        const all = await t.page.evaluate(async () => { const C = window.__chess, { BOOK2 } = await import(performance.getEntriesByType('resource').find(r => /\/tales2\.js/.test(r.name)).name), I = C.renderer.info.render, V = C.camera.position.constructor, out = { tris: 0, calls: 0, lost: [], ends: 0 }, stands = () => Object.keys(C.board.things).sort().join(); C.play.menu(); const before = stands();
+          for (const [i, s] of BOOK2.entries()) { let seen = !s.while; T.tell(12 + i, () => { out.ends++; }); for (let n = 0; n < 14 && T.on; n++) { hush(); C.scene.updateMatrixWorld(true); if (T.there && !seen) { const v = new V(...s.there[1]).project(C.camera); seen = Math.abs(v.x) < 0.3 && Math.abs(v.y) < 0.4 && v.z < 1; } C.draw(C.scene, C.camera); if (I.triangles > out.tris) out.at = i; out.tris = Math.max(out.tris, I.triangles); out.calls = Math.max(out.calls, I.calls); if (T.asking) document.querySelector('#story .ask button').click(); else T.tap(); } if (!seen) out.lost.push(i); }
+          out.board = stands() === before; out.told = JSON.parse(saved('stories')).told; out.left = [C.tock.spare, C.tock.offer].join(); C.play.menu(); out.menu = labels().includes('Stories'); return out; });
+        all.ends === 12 && !all.lost.length && all.board && all.told === 24 && all.left === '3,' && all.menu && all.tris <= BUDGET.tris && all.calls <= BUDGET.calls ? ok(`the twelve of Book Two: ${Math.round(all.tris / 1000)}k tris, ${all.calls} draws at most, the board is put back, and his three gears stay`) : fail(`${name}: ${JSON.stringify(all)}`);
+        const t2 = await open(browser, base, '?mabel=1'); await t2.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); const link = await t2.page.evaluate(() => { const C = window.__chess; C.begin('screen'); C.play.goals.train(); return [C.ui.model?.kicker, localStorage.getItem('chess:book2')].join(); });
+        link === 'MABEL\'S GAME,' ? ok('?mabel=1 opens her game, and nothing is saved') : fail(`${name}: test link ${link}`); check(name, t2); await t2.page.close();
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }

@@ -33,7 +33,7 @@ export function topic(bad) {
   return Object.keys(sum).sort((a, b) => (a === 'move') - (b === 'move') || sum[b].n - sum[a].n || sum[b].loss - sum[a].loss)[0] || null; // 'move' (no clear idea) only when there is nothing better to say
 }
 
-export function createReview({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, again, closer, practise }) {
+export function createReview({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, again, closer, practise, goals, stories }) {
   let run = 0; const retry = createRetry({ board, ui, control, tock, sfx, engine, soon: (secs, fn) => { const r = run; later(secs, () => { if (r === run) fn(); }); }, rulesFor, apply, closer, menu });
   const last = () => { const r = save.json('review', null); return r && Array.isArray(r.moves) && r.moves.length > 1 && LEVELS[r.robot] ? r : null; };
   const at = (steps, n) => { const g = new Chess(); for (const s of steps.slice(0, n)) g.move(s.m.lan); return g; };
@@ -70,7 +70,7 @@ export function createReview({ board, ui, control, tock, sfx, engine, later, sav
     }
     // the position before your mistake, and you find the better move (retry.js)
     function fix(k) {
-      const x = L[k]; retry.open({ fen: steps[x.i].fen, pre: steps[x.i - 1]?.m, before: evals[x.i], after: evals[x.i + 1], bad: x, tell, kicker: `GAME REVIEW: ${k + 1} OF ${L.length}`, title: `Fix Move ${Math.floor(x.i / 2) + 1}`, back: () => show(k), solved: () => fixed.add(k), next: nav(k) });
+      const x = L[k]; retry.open({ fen: steps[x.i].fen, pre: steps[x.i - 1]?.m, before: evals[x.i], after: evals[x.i + 1], bad: x, tell, kicker: `GAME REVIEW: ${k + 1} OF ${L.length}`, title: `Fix Move ${Math.floor(x.i / 2) + 1}`, back: () => show(k), solved: () => { fixed.add(k); goals().fixed(steps[x.i].fen); }, next: () => stories().also(nav(k)) });
     }
     // the same moment with the move he would have played
     function better(k) {

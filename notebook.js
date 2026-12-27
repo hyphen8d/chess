@@ -36,7 +36,7 @@ export function readMove(fen, m, before, after) {
   return inDanger(new Chess(fen), m.color) ? { kind: 'save', score: 2 } : null;
 }
 
-export function createNotebook({ save, engine, resting }) {
+export function createNotebook({ save, engine, resting, solved }) { // solved(kind, score): told of every puzzle
   const blank = () => ({ log: {}, tally: {}, aided: [], ...save.json('skills', {}) }), list = () => { const g = save.json('games', []); return Array.isArray(g) ? g : []; };
   const answers = new Map(); let last = 0, busy = false; // answers: what the engine already said about a game waiting to be read
   function write(S, kind, score, from, how) { // one line, and the totals that never go down
@@ -66,7 +66,7 @@ export function createNotebook({ save, engine, resting }) {
   }
 
   const api = {
-    puzzle(kind, score, from, rating = 0) { const S = blank(); write(S, kind, score, from, rating); save.set('skills', S); },
+    puzzle(kind, score, from, rating = 0) { const S = blank(); write(S, kind, score, from, rating); save.set('skills', S); solved?.(kind, score); },
     hinted: (fen) => aid(fen, [1]), caught(fen, m, before, after, loss) { const s = slipOf(fen, m, before, after, loss); aid(fen, [0, s.kind, s.loss, s.piece]); },
     fresh() { const S = blank(); if (S.aided.length) save.set('skills', { ...S, aided: [] }); }, // a new game: the help in the last one no longer counts
     finished(rec, seen) { const S = blank(); last = Date.now(); answers.set(last, new Map(seen)); save.set('games', [...list(), { at: last, ...rec, moves: rec.moves.join(' '), aided: S.aided, todo: 1 }].slice(-KEEP.games)); save.set('skills', { ...S, aided: [] }); },
