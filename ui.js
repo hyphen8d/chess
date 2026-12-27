@@ -3,6 +3,7 @@
 //   ui.show({ kicker, title, body: [..], dots: { n, done }, buttons: [{ label, kind, tick, on }], tiles, rows })   ui.say('...')
 //   a button with long: true holds a whole sentence (jokes.js): smaller words, a row to itself, two lines if it needs them. Screen only: in VR words shrink anyway
 //   tiles: big choices with a picture: [{ label, sub, icon | badge, state, kind, tick, on }] (no `on` = can't be pressed yet)
+//   bare: no headline plate, he asks the question himself   pairs: the tiles two by two   ladder: the tiles under each other, on a screen. A tile can have a tint (its picture's color), days: { n, done } (a row of dots) and end (words at the far end of a ladder's step)
 //   hero: one big gold choice above the tiles: { label, sub, icon, on }   plan: steps to follow: [{ label, sub, icon, state: 'done' | 'now' }]   goal: one thing to remember: { label, sub, icon }
 //   rows:  settings: [{ label, icon, options: [{ label, sel, on }] }] or [{ label, icon, value, level, less, more }] (level 0 to 4)
 //   long: true, for a page of many tips (help.js): packed closer, and the whole page on an upright iPad or phone
@@ -14,7 +15,7 @@ import { drawIcon, iconSVG, drawBadge, badgeSVG } from './icons.js';
 import { brassHTML, brassParts, wood, sunk, enamel } from './brass.js';
 
 const INK = '#152033', CREAM = '#fbf4e4', GOLD = '#f2b84b', TEAL = '#3fd0c0', BLUE = '#2c4f73', NIGHT = '#2f1d15', SOFT = '#efdcc0', COPPER = '#a8420c'; // words worth noticing are GOLD on the dark card and COPPER on the pale bubble (gold can't be read there): .key in index.html
-const KIND = { gold: ['#ffc23d', '#2b1808'], blue: [BLUE, CREAM], teal: [TEAL, INK], dim: ['#2b2522', '#a08e7c'] };
+const KIND = { gold: ['#ffc23d', '#2b1808'], blue: [BLUE, CREAM], teal: [TEAL, INK], dim: ['#2b2522', '#a08e7c'], felt: ['#1d6b58', CREAM], wine: ['#87293a', CREAM], plum: ['#57408f', CREAM], quiet: ['#17100c', '#ecc98a'], step: ['#17100c', CREAM] }; // felt = Play, wine = Challenges, plum = the Daily Puzzle, blue = Lessons; quiet = the small print; step = a level (match.js). The same ones are in index.html
 const LILITA = '"Lilita One", system-ui, sans-serif', PLAIN = '700 {px}px system-ui, sans-serif';
 const W = 1200, H = 1130, CW = 0.6, PAD = 56;        // the card: pixels, and metres wide
 const BW = 900, BH = 330, BM = 0.52;                  // the bubble
@@ -52,7 +53,7 @@ export function createUI({ scene, card: el, bubble: bel, onPress, onSay, onLayou
     // measure everything first: the card is only as tall as it needs to be, and its bottom edge never moves
     const bh = 100, gap = 20, lines = [[]], parts = brassParts(g, m, wide, { wrap, ink, kicker: 34 }); let x = 0;
     g.font = `48px ${LILITA}`; btns.forEach((b, i) => { const w = Math.min(wide, Math.max(210, g.measureText(b.label).width + 76 + (b.tick || iconOf(b) ? 58 : 0))); if (x && x + w > wide) { lines.push([]); x = 0; } lines.at(-1).push({ b, i, w }); x += w + gap; }); if (!btns.length) lines.pop();
-    const extra = (m.goal ? 158 : 0) + (m.plan ? m.plan.length * 122 + 14 : 0) + (m.hero ? 206 : 0), cols = tiles.length > 6 ? 4 : 3, trs = Math.ceil(tiles.length / cols), th = tiles.length > 6 ? 212 : tiles.length > 3 ? 262 : m.hero ? 256 : 330, rh = rows.length > 8 ? 80 : rows.length > 6 ? 90 : rows.length > 2 && rows.length < 6 ? 124 : 100;
+    const extra = (m.goal ? 158 : 0) + (m.plan ? m.plan.length * 122 + 14 : 0) + (m.hero ? 206 : 0), cols = m.pairs ? 2 : tiles.length > 6 ? 4 : 3, trs = Math.ceil(tiles.length / cols), th = m.pairs ? 238 : tiles.length > 6 ? 212 : tiles.length > 3 ? 262 : m.hero ? 256 : 330, rh = rows.length > 8 ? 80 : rows.length > 6 ? 90 : rows.length > 2 && rows.length < 6 ? 124 : 100;
     const head = 40 + parts.reduce((n, p) => n + p.h + 18, 0) + 4, tall = Math.min(H - 16, head + extra + trs * (th + gap) + rows.length * rh + (rows.length ? 18 : 0) + lines.length * (bh + gap) - gap + 48), y0 = H - 8 - tall; zones.top = y0;
     wood(g, 8, y0, W - 16, tall, 52); let y = y0 + 40; for (const p of parts) { p.draw(PAD, y); y += p.h + 18; } y = y0 + head;
     const fitp = (t, px, w, f) => { g.font = f(px); while (g.measureText(t).width > w && px > 20) g.font = f(--px); }, LF = (px) => `${px}px ${LILITA}`, PF = (px) => PLAIN.replace('{px}', px); g.textAlign = 'left';
@@ -61,7 +62,7 @@ export function createUI({ scene, card: el, bubble: bel, onPress, onSay, onLayou
     if (m.hero) { enamel(g, PAD, y, wide, 186, 34, '#ffc23d'); drawIcon(g, m.hero.icon, PAD + 118, y + 93, 134, INK, GOLD); g.fillStyle = INK; g.font = LF(82); g.fillText(m.hero.label, PAD + 220, y + 70); fitp(m.hero.sub, 42, wide - 250, PF); g.fillText(m.hero.sub, PAD + 220, y + 135); zone(pressables(m).length - 1, PAD, y, wide, 186, 34); y += 206; }
     tiles.forEach((b, k) => {
       const row = Math.floor(k / cols), n = Math.min(cols, tiles.length - row * cols), w = (wide - gap * (n - 1)) / n, X = PAD + (k % cols) * (w + gap), Y = y + row * (th + gap), [f, c] = KIND[b.on ? b.kind || 'blue' : 'dim'], pic = th * (b.badge ? 0.6 : 0.46), big = th > 300 ? 54 : 42;
-      enamel(g, X, Y, w, th, 34, f); const cx = X + w / 2, py = Y + th * (b.sub ? 0.34 : 0.4); b.badge ? drawBadge(g, b.badge, cx, py, pic, b.state) : drawIcon(g, b.icon, cx, py, pic, c, f);
+      enamel(g, X, Y, w, th, 34, f); const cx = X + w / 2, py = Y + th * (b.sub ? 0.34 : 0.4); b.badge ? drawBadge(g, b.badge, cx, py, pic, b.state) : drawIcon(g, b.icon, cx, py, pic, b.on && b.kind !== 'gold' && b.tint || c, f);
       if (b.tick) { g.beginPath(); g.arc(X + w - 36, Y + 36, 24, 0, 7); g.fillStyle = TEAL; g.fill(); drawIcon(g, 'check', X + w - 36, Y + 36, 28, INK, TEAL); }
       g.textAlign = 'center'; g.fillStyle = c; let px = big; g.font = `${px}px ${LILITA}`; while (g.measureText(b.label).width > w - 24) g.font = `${px -= 2}px ${LILITA}`; g.fillText(b.label, cx, Y + th * (b.sub ? 0.73 : 0.83));
       if (b.sub) { px = 32; g.font = PLAIN.replace('{px}', px); while (g.measureText(b.sub).width > w - 24) g.font = PLAIN.replace('{px}', px -= 1); g.fillText(b.sub, cx, Y + th * 0.89); } g.textAlign = 'left';
@@ -99,7 +100,7 @@ export function createUI({ scene, card: el, bubble: bel, onPress, onSay, onLayou
     if (m.plan) { const l = add('div', 'plan'); for (const b of m.plan) { const e = add('div', `st ${b.state || ''}`, '', l); pic(e, iconSVG(b.state === 'done' ? 'check' : b.icon)); const t = add('div', '', '', e); add('b', '', b.label, t); add('small', '', b.sub, t); } }
     if (m.hero) { const e = add('button', 'gold hero'); pic(e, iconSVG(m.hero.icon)); const t = add('span', '', '', e); add('b', '', m.hero.label, t); add('small', '', m.hero.sub, t); e.onclick = () => press(pressables(m).length - 1); }
     const nb = m.buttons?.length || 0; let at = nb + (m.tiles?.length || 0);
-    if (m.tiles?.length) { const box = add('div', `tiles${m.tiles.length > 6 ? ' many' : m.tiles.length > 3 ? ' some' : ''}`); m.tiles.forEach((b, k) => { const e = add('button', `tile ${b.kind || 'blue'}`, '', box); pic(e, b.badge ? badgeSVG(b.badge, b.state) : iconSVG(b.icon), b.badge ? 'bd' : 'ic'); add('b', '', b.label, e); if (b.sub) add('small', '', b.sub, e); if (b.tick) { pic(e, iconSVG('check'), 'tick'); e.setAttribute('aria-label', `${b.label}, done`); } e.disabled = !b.on; e.onclick = () => press(nb + k); }); }
+    if (m.tiles?.length) { const box = add('div', `tiles${m.pairs ? ' pairs' : m.ladder ? ' ladder' : m.tiles.length > 6 ? ' many' : m.tiles.length > 3 ? ' some' : ''}`); m.tiles.forEach((b, k) => { const e = add('button', `tile ${b.kind || 'blue'}`, '', box); pic(e, b.badge ? badgeSVG(b.badge, b.state) : iconSVG(b.icon), b.badge ? 'bd' : 'ic').style.color = b.on && b.kind !== 'gold' && b.tint || ''; add('b', '', b.label, e); if (b.sub) add('small', '', b.sub, e); if (b.end) add('u', '', b.end, e); if (b.days) { const d = add('span', 'days', '', e); d.setAttribute('aria-hidden', 'true'); for (let i = 0; i < b.days.n; i++) add('i', i < b.days.done ? 'done' : '', '', d); } if (b.tick) { pic(e, iconSVG('check'), 'tick'); e.setAttribute('aria-label', `${b.label}, done`); } e.disabled = !b.on; e.onclick = () => press(nb + k); }); }
     for (const r of m.rows || []) {
       const line = add('div', 'row'), name = add('div', 'what', '', line); if (r.icon) pic(name, iconSVG(r.icon)); add('span', '', r.label, name); const box = add('div', r.options ? 'opts' : 'step', '', line);
       const b = (text, cls, i, say) => { const e = add('button', cls, text, box); if (say) e.setAttribute('aria-label', say); e.onclick = () => press(i); return e; };

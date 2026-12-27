@@ -104,8 +104,9 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
   // the ladder: every level, with the ones you have not reached yet greyed out
   function ladder(words = '') {
     enter('ladder'); const at = LADDER.findLastIndex((_, i) => open_(i)), going = savedRobot();
-    ui.show({ kicker: 'PLAY A GAME', title: 'Pick A Level', body: [going ? `You are ${COLOUR[savedSide()]} in your ${LEVELS[going].label} game.` : at === LADDER.length - 1 ? 'Every level is open.' : `Beat *${LEVELS[LADDER[at]].label}* to open the next one.`],
-      tiles: LADDER.map((r, i) => { const R = LEVELS[r], ok = open_(i), w = wins(r); return { label: R.label, sub: !ok ? `Beat ${LEVELS[LADDER[i - 1]].label}` : r === going ? 'Continue' : R.tag, icon: ok ? 'tock' : 'lock', tick: w.won > 0, kind: r === going || (!going && i === at) ? 'gold' : 'blue', on: ok ? () => (going && r !== going ? swap(r, going) : open(false, r)) : null }; }),
+    const piece = (i) => { const p = trophies.icon(LADDER[i]); return p[0].toUpperCase() + p.slice(1); };
+    ui.show({ kicker: 'PLAY A GAME', title: 'Pick A Level', ladder: true, // each level wears the trophy it gives
+      tiles: LADDER.map((r, i) => { const R = LEVELS[r], ok = open_(i), w = wins(r), now = r === going || (!going && i === at); return { label: R.label, sub: !ok ? `Beat ${LEVELS[LADDER[i - 1]].label}` : r === going ? `Continue As ${COLOUR[savedSide()]}` : now && !w.won ? `${R.tag}. Win The ${piece(i)}` : R.tag, icon: trophies.icon(r), tint: trophies.tint(r), end: w.won ? `Won ${w.won}` : ok ? '' : 'Locked', tick: w.won > 0, kind: now ? 'gold' : 'step', on: ok ? () => (going && r !== going ? swap(r, going) : open(false, r)) : null }; }),
       rows: [sideRow(ladder)], buttons: [...(trophies.any ? [{ label: 'Trophies', icon: 'cup', on: () => cups() }] : []), { label: 'Menu', on: () => menu() }] });
     ui.say(words || (going ? 'One game at a time. That is the rule of the hall.' : at ? 'How tightly shall I wind my springs?' : 'Start here. I will go easy.'));
   }
@@ -132,5 +133,5 @@ export function createMatch({ board, ui, control, tock, sfx, engine, later, save
     if (me === 'w') { go(); soon(Math.max(0.6, plan(hi).words.at(-2) - 0.15), () => tock.react('luck')); } else { card(); control.use(null); soon(1.3, go); }
   }
   const review = createReview({ board, ui, control, tock, sfx, engine, later, save, rulesFor, apply, enter, menu, closer, practise, again: (r) => { const going = savedRobot(); going ? swap(r, going) : open(true, r); } }); // an unfinished game is never thrown away without asking
-  const api = { last: null, open, pick: () => ladder(), renew, review, saved, savedRobot, wins, cups, cup, almost(who, later) { open(true, who, 'w', ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']); again = later; ui.say('One move from beating me. Queen takes f7!'); }, unlocked: () => LADDER.filter((_, i) => open_(i)), stop() { turn++; game = null; reactions.thinking(false); reactions.read(); review.stop(); }, get game() { return game; }, get robot() { return robot; }, get id() { return id; }, get side() { return me; } }; return api;
+  const api = { last: null, open, pick: () => ladder(), renew, review, saved, savedRobot, wins, cups, cup, almost(who, later) { open(true, who, 'w', ['e2e4', 'e7e5', 'd1h5', 'b8c6', 'f1c4', 'g8f6']); again = later; ui.say('One move from beating me. Queen takes f7!'); }, next: () => LEVELS[LADDER.find(r => !wins(r).won)] || null, unlocked: () => LADDER.filter((_, i) => open_(i)), stop() { turn++; game = null; reactions.thinking(false); reactions.read(); review.stop(); }, get game() { return game; }, get robot() { return robot; }, get id() { return id; }, get side() { return me; } }; return api;
 }
