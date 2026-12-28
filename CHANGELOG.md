@@ -27,7 +27,8 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 ### Fixed
 
 - **In his stories,** the row of dots no longer sits on top of the words.
-- **On a phone held upright,** Old Tock's face is back beside his words on the menus.
+- **On a phone held upright,** Old Tock's face is back beside his words on the menus. Tap it three times quickly for his jokes.
+- **Honking his nose more than three times** no longer sends the joke machine away.
 - **On an upright iPad,** the hall behind Old Tock's face no longer slips out of its frame when the page around it changes height.
 
 ## RC 1.0
