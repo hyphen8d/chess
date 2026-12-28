@@ -55,7 +55,7 @@ export function createPlay({ board, ui, control, tock, sfx, voice, engine, later
   // ---- the menu
   // someone who has not finished the lessons, solved a puzzle, trained or won a game yet: the gold button is Lessons, and Train waits below
   const rookie = () => !LESSONS.every(done) && !['quest', 'daily', 'run', 'train'].some(k => Save.json(k)) && !Object.values(Save.json('wins') || {}).some(w => w?.won);
-  const firstSteps = () => { const next = LESSONS.find(l => !done(l)); return { label: 'Lessons', sub: LESSONS.some(stepsDone) ? `Next: ${next.name}` : 'New to chess? Start here', icon: 'book', kind: 'gold', on: () => lessons() }; };
+  const firstSteps = () => { const next = LESSONS.find(l => !done(l)); return { label: 'Lessons', sub: LESSONS.some(stepsDone) ? `Next: ${next.name}` : 'New to chess? Start here.', icon: 'book', kind: 'gold', on: () => lessons() }; };
   function menu(hello = false) {
     enter('menu'); board.set(START());
     const learned = LESSONS.filter(done).length, up = match.next(), fresh = rookie();

@@ -28,6 +28,8 @@ From Beta 2 on, its notes are sorted into **New**, **Better** and **Fixed**. Eve
 
 - **In his stories,** the row of dots no longer sits on top of the words.
 - **On a phone held upright,** Old Tock's face is back beside his words on the menus.
+- **On the skill machine,** the name plates no longer touch the row of lamps under them.
+- **Missing periods** are back, on the level list, the menu, the help pages and the training goals.
 - **On an upright iPad,** the hall behind Old Tock's face no longer slips out of its frame when the page around it changes height.
 
 ## RC 1.0

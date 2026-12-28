@@ -113,7 +113,7 @@ export function createTrain({ board, ui, tock, sfx, save, enter, menu, book, que
   const now = (game, me) => { const g = S.on.goal, id = 'qr'.includes(g) && !game.findPiece({ type: g, color: me }).length ? 'all' : g, s = score(game, me, from, id); return { ...s, id, all: base + s.moves }; }; // once the queen is traded, he watches the rest
   function look(game, me) { // what the card adds
     if (!live || !S.on) return {}; const s = now(game, me), G = GOALS[s.id];
-    const sub = s.id === 'free' ? (s.took ? `${s.took} taken so far` : `Look at every ${me === 'w' ? 'black' : 'white'} piece`) : s.run > 1 ? `Safe for ${s.run} moves so far` : s.lost && !s.run ? 'That one got away. Watch the next' : left(s.all);
+    const sub = s.id === 'free' ? (s.took ? `${s.took} taken so far` : `Look at every ${me === 'w' ? 'black' : 'white'} piece.`) : s.run > 1 ? `Safe for ${s.run} moves so far` : s.lost && !s.run ? 'That one got away. Watch the next.' : left(s.all);
     return { kicker: `TRAINING 3 OF 3: ${level().label.toUpperCase()}`, goal: { label: G.label, icon: G.icon, sub } };
   }
   const best = (s) => { // the kindest true thing to say about today
