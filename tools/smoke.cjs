@@ -672,13 +672,13 @@ function check(name, t) {
     }
 
     if (mine('jokes')) {
-      // Dad Jokes: three real honks of his nose bring out the machine, two don't. The answer waits for you, a joke told is kept and doesn't come back, all of them fit the paper, and a fingertip works in the headset
+      // Dad Jokes: three real honks of his nose (or more) bring out the machine, two don't. The answer waits for you, a joke told is kept and doesn't come back, all of them fit the paper, and a fingertip works in the headset
       const name = 'jokes'; console.log(name); const t = await open(browser, base, '');
       try {
         await t.page.waitForFunction(() => window.__chess, null, { timeout: 60000 }); await t.page.setViewportSize({ width: 1180, height: 820 });
         await t.page.evaluate(() => { const C = window.__chess; C.draw = C.renderer.render.bind(C.renderer); C.renderer.render = () => {}; window.J = C.play.jokes; window.until = async (f) => { for (let i = 0; i < 800 && !f(); i++) await new Promise(r => setTimeout(r, 25)); return !!f(); }; window.kept = () => JSON.parse(localStorage.getItem('chess:jokes')); C.begin('screen'); C.fly.stop(); C.screen.frame(); }); await settle(t.page, 700);
         const honk = async () => { const at = await t.page.evaluate(() => { const C = window.__chess, s = C.pokes.ALL.find(s => s.id === 'nose'); C.scene.updateMatrixWorld(true); const v = s.bone.localToWorld(s.c.clone()).project(C.camera); return [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; }); await t.page.mouse.click(...at); await settle(t.page, 250); };
-        await honk(); await honk(); await settle(t.page, 4600); const two = await t.page.evaluate(() => window.__chess.play.view); for (let i = 0; i < 3; i++) await honk();
+        await honk(); await honk(); await settle(t.page, 4600); const two = await t.page.evaluate(() => window.__chess.play.view); for (let i = 0; i < 6; i++) await honk(); // and three more on top, which must not call it off
         const a = await t.page.evaluate(async () => { const C = window.__chess, S = () => J.state, out = {}; out.open = await until(() => J.on && S().phase === 'ask' && S().out >= S().goal - 1e-6); out.waits = kept() === null; C.scene.updateMatrixWorld(); C.draw(C.scene, C.camera); const r = C.renderer.info.render; out.draw = [r.triangles, r.calls]; const v = C.camera.position.clone().set(0, 0.9, 0.06).project(C.camera); out.at = [(v.x + 1) / 2 * innerWidth, (1 - v.y) / 2 * innerHeight]; out.steps = S().parts.length; return out; });
         await t.page.mouse.click(...a.at); // the machine itself: the same as the gold button
         const b = await t.page.evaluate(async () => {
@@ -690,7 +690,9 @@ function check(name, t) {
           S().kept.heard = JOKES.map((_, i) => i).filter(i => i !== 7); C.ui.press(by('New Joke')); await until(() => S().phase === 'ask'); out.fresh = S().joke; C.play.menu(); out.back = C.board.root.visible && !C.tock.both && !J.on;
           C.leave(); C.begin('vr'); const K = C.control, h = K.hands[1], real = K.update, was = h.fingers.update; K.update = () => {}; J.open(22); await until(() => S().phase === 'ask' && S().out >= S().goal - 1e-6); C.dolly.position.set(0, 0, 0); C.dolly.rotation.set(0, 0, 0); h.aimAt.visible = false; h.src = { handedness: 'right', hand: {} }; h.fingers.update = () => true;
           for (const z of [-0.03, -0.045, -0.09]) { h.fingers.point.set(0, 0.83, z); real(); } out.finger = S().phase; h.fingers.update = was; h.src = null; K.update = real; C.play.menu(); C.leave(); return out; });
-        two === 'menu' && a.open && a.waits && b.told && b.kept && !b.long.length && b.n > 100 && !b.twice && !b.odd && b.fresh === 7 && b.faves && b.back && b.finger === 'last' && a.draw[0] <= BUDGET.tris && a.draw[1] <= BUDGET.calls ? ok(`Dad Jokes: three honks, a guess, the answer, none twice, a favorite starred and told again; ${b.n} that fit (${Math.round(a.draw[0] / 1000)}k tris, ${a.draw[1]} draws)`) : fail(`${name}: ${JSON.stringify([two, a, b])}`);
+        // a phone held upright has only his picture on the menu: three taps on it
+        await t.page.setViewportSize({ width: 390, height: 844 }); await t.page.evaluate(() => { const C = window.__chess; C.begin('screen'); C.fly.stop(); C.screen.frame(); }); await settle(t.page, 900); for (let i = 0; i < 3; i++) { await t.page.click('#talk img', { timeout: 5000 }); await settle(t.page, 250); } b.phone = await t.page.evaluate(() => until(() => J.on));
+        two === 'menu' && b.phone && a.open && a.waits && b.told && b.kept && !b.long.length && b.n > 100 && !b.twice && !b.odd && b.fresh === 7 && b.faves && b.back && b.finger === 'last' && a.draw[0] <= BUDGET.tris && a.draw[1] <= BUDGET.calls ? ok(`Dad Jokes: three honks, a guess, the answer, none twice, a favorite starred and told again; ${b.n} that fit (${Math.round(a.draw[0] / 1000)}k tris, ${a.draw[1]} draws)`) : fail(`${name}: ${JSON.stringify([two, a, b])}`);
       } catch (e) { fail(`${name}: ${e.message.split('\n')[0]}`); }
       check(name, t); await t.page.close();
     }

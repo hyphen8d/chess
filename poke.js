@@ -50,7 +50,7 @@ function createNoises(sfx) {
 export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
   const P = tock.parts, SPOTS = spots(P, tock.arms), BOXES = boxes(P), ALL = [...SPOTS, ...BOXES], noise = createNoises(sfx), age = {}, turn = {}, at = new THREE.Vector3(), ray = new THREE.Raycaster(), inv = new THREE.Matrix4(), local = new THREE.Ray();
   let calm = 0, quiet = 0, time = 0, tugs = 0, tugged = -9, honks = 0, honked = -9, guard = -9, spoke = -9, last = '', told = '', queue = []; // age: seconds since each part was poked, by name and side
-  const since = (id, side = 1) => age[id + side] ?? 99, open = () => calm > 0.3 && quiet <= 0 && play.resting, later = (t, fn) => queue.push({ t, fn, model: ui.model }); // dropped if he has moved on to another page
+  const since = (id, side = 1) => age[id + side] ?? 99, open = () => calm > 0.3 && quiet <= 0 && play.resting, later = (t, fn, keep = false) => queue.push({ t, fn, keep, model: ui.model }); // dropped if he has moved on to another page
   const line = (id) => { const L = LINES[id], n = turn[id] = (turn[id] ?? -1) + 1; return L[n % L.length]; }, say = (words) => { spoke = time; ui.say(words); }, fresh = (id) => { const ok = id !== last || time - spoke > 1.6; last = id; return ok; }; // quick taps all get their sound and movement, but he finishes his sentence
   const clockSays = () => { const d = new Date(); return `${d.getHours() % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
@@ -60,7 +60,7 @@ export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
       tugs = time - tugged > 4 ? 1 : tugs + 1; tugged = time; noise.mustache();
       if (tugs >= ENOUGH) { tugs = 0; guard = time + 3.4; last = 'swat'; noise.swat(); tock.react('swat', side); say(line('swat')); } else if (fresh('mustache')) { tock.mood('wow', 0.9); say(line('mustache')); }
     },
-    nose() { const talk = fresh('nose'); honks = time - honked > 4 ? 1 : honks + 1; honked = time; noise.nose(); tock.mood('wow', 0.55); if (honks >= HONKS) { honks = 0; tock.mood('wow', 1.4); say('Ha! Stop! That *tickles*!'); return later(1.5, () => play.jokes.open()); } // his secret joke machine (jokes.js)
+    nose() { const talk = fresh('nose'); honks = time - honked > 4 ? 1 : honks + 1; honked = time; noise.nose(); tock.mood('wow', 0.55); if (honks >= HONKS) { honks = 0; tock.mood('wow', 1.4); say('Ha! Stop! That *tickles*!'); return later(1.5, () => play.jokes.open(), true); } // his secret joke machine (jokes.js)
       if (talk) { spoke = time; later(0.6, () => { tock.lookAt(at.set(1.5, 1.75, 0.3), 2.2); tock.mood('curious', 2.2); say(line('nose')); }); } }, // a moment of horror, then he looks at the ceiling. The old words stay until then: an empty bubble would make the buttons jump
     clock() { noise.clock(); tock.lookAt(P.torso.localToWorld(at.set(0, 0.2, 0.6)), 1); tock.mood('happy', 1.6); if (!fresh('clock')) return; const t = clockSays(); say(line(t === told ? 'still' : 'clock').replace('{t}', t)); told = t; },
     eye() { noise.eye(); tock.mood('worry', 1.2); if (fresh('eye')) say(line('eye')); }, ear() { noise.ear(); tock.mood('happy', 1.4); if (fresh('ear')) say(line('ear')); },
@@ -69,7 +69,8 @@ export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
   };
   const api = {
     ALL, since, get open() { return open(); }, hush(secs) { quiet = secs; queue = []; }, heat() {}, // nothing lights up: he's for finding out
-    press(i) { const s = ALL[i]; if (!s || !open() || since(s.id, s.side) < 0.1) return; queue = []; age[s.id + s.side] = 0; DO[s.id](s.side); },
+    // once the joke machine is on its way, more honks only honk: a child who keeps going must not call it off
+    press(i) { const s = ALL[i]; if (!s || !open() || since(s.id, s.side) < 0.1) return; if (queue.some(q => q.keep)) { if (s.id === 'nose') { age.nose1 = 0; noise.nose(); } return; } queue = []; age[s.id + s.side] = 0; DO[s.id](s.side); },
     ray(r) { // hands first (they're in front), then the part of his face you're closest to, then the clock, then plain brass
       if (!open() || key.ray(r)) return null; let best = null, rank = 9;
       SPOTS.forEach((s, i) => { const k = Math.sqrt(r.distanceSqToPoint(s.bone.localToWorld(at.copy(s.c)))) / s.r, q = k + (s.id === 'hand' ? 0 : s.id === 'clock' ? 4 : 2); if (k <= 1 && q < rank) { rank = q; best = { d: at.distanceTo(r.origin), i }; } }); if (best) return best;
@@ -94,5 +95,6 @@ export function createPokes({ tock, ui, sfx, play, mug, face, key }) {
     },
   };
   face.addEventListener('pointerdown', (e) => { const b = face.getBoundingClientRect(); ray.setFromCamera({ x: (e.clientX - b.left) / b.width * 2 - 1, y: 1 - (e.clientY - b.top) / b.height * 2 }, mug()); const c = api.ray(ray.ray); if (c) api.press(c.i); });
+  document.querySelector('#talk img').addEventListener('pointerdown', () => api.press(ALL.findIndex(s => s.id === 'nose'))); // a phone held upright has only his picture on the menu, so all of it is his nose
   return api;
 }
